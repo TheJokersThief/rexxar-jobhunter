@@ -44,6 +44,18 @@ A job hunting service. The backend is in Go. The frontend is in TypeScript with 
 2. Run `just gen`.
 3. Update the backend and the frontend.
 
+## Releases
+
+All parts of the repository have one version.
+
+1. Write each pull request title as a [Conventional Commit](https://www.conventionalcommits.org/). Squash the pull request when you merge it.
+2. [release-please](https://github.com/googleapis/release-please) opens a release pull request. It contains the new version and the release notes.
+3. Merge the release pull request. This makes the Git tag and the GitHub release.
+
+Do not edit `CHANGELOG.md`, `version.txt` or `.release-please-manifest.json` by hand.
+
+CI does not start on the release pull request, because GitHub does not start workflows for pull requests that `GITHUB_TOKEN` opens. To start CI, close and open the pull request.
+
 ## Coding agents
 
 `AGENTS.md` gives instructions to coding agents. `CLAUDE.md` imports it.
