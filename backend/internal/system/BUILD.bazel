@@ -1,0 +1,26 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "system",
+    srcs = ["system.go"],
+    importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/internal/system",
+    visibility = ["//backend:__subpackages__"],
+    deps = [
+        "//backend/gen/proto/rexxar/system/v1:system",
+        "//backend/gen/proto/rexxar/system/v1/systemv1connect",
+        "//backend/internal/store",
+        "@com_connectrpc_connect//:connect",
+    ],
+)
+
+go_test(
+    name = "system_test",
+    srcs = ["system_test.go"],
+    deps = [
+        ":system",
+        "//backend/gen/proto/rexxar/system/v1:system",
+        "//backend/gen/proto/rexxar/system/v1/systemv1connect",
+        "//backend/internal/store",
+        "@com_connectrpc_connect//:connect",
+    ],
+)

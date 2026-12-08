@@ -1,0 +1,15 @@
+load("@bazel_gazelle//:def.bzl", "gazelle")
+load("@npm//:defs.bzl", "npm_link_all_packages")
+
+# gazelle:prefix github.com/TheJokersThief/rexxar-jobhunter
+# Generated Go is checked in, so Gazelle must not derive go_proto_library rules.
+# gazelle:proto disable
+# gazelle:exclude frontend
+gazelle(name = "gazelle")
+
+npm_link_all_packages(name = "node_modules")
+
+exports_files([
+    "package.json",
+    "pnpm-workspace.yaml",
+])

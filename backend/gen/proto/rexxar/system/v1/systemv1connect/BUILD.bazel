@@ -1,0 +1,12 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "systemv1connect",
+    srcs = ["system.connect.go"],
+    importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/gen/proto/rexxar/system/v1/systemv1connect",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//backend/gen/proto/rexxar/system/v1:system",
+        "@com_connectrpc_connect//:connect",
+    ],
+)

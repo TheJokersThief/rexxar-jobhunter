@@ -1,0 +1,11 @@
+# aspect_rules_js reports usage data to its vendor unless told not to.
+common --repo_env=DO_NOT_TRACK=1
+common --repo_env=ASPECT_TOOLS_TELEMETRY=-all
+
+# The SQLite driver is pure Go, so no C toolchain is needed.
+build --@io_bazel_rules_go//go/config:pure
+build --incompatible_strict_action_env
+
+test --test_output=errors
+
+try-import %workspace%/.bazelrc.user

@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package rexxar.system.v1;
+
+// SystemService reports on the health of the backend.
+service SystemService {
+  // GetStatus succeeds even when the database is down, so callers can show why.
+  rpc GetStatus(GetStatusRequest) returns (GetStatusResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+}
+
+message GetStatusRequest {}
+
+message GetStatusResponse {
+  string version = 1;
+  bool database_reachable = 2;
+  // Number of the newest applied migration. Zero when the database is down.
+  int64 schema_version = 3;
+}
