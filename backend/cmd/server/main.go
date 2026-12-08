@@ -17,7 +17,8 @@ import (
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/system"
 )
 
-var version = "dev"
+// release-please rewrites this line, which keeps it in step with version.txt.
+var version = "0.0.0" // x-release-please-version
 
 func main() {
 	addr := flag.String("addr", "127.0.0.1:8080", "address to listen on")
