@@ -1,7 +1,9 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
-  "files": { "includes": ["**", "!frontend/src/gen"] },
+  "files": {
+    "includes": ["**", "!frontend/src/gen", "!CHANGELOG.md", "!.release-please-manifest.json"]
+  },
   "formatter": { "indentStyle": "space", "lineWidth": 100 },
   "linter": { "rules": { "preset": "recommended" } }
 }
