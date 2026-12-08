@@ -1,0 +1,63 @@
+load("@aspect_rules_js//js:defs.bzl", "js_library")
+load("@npm//:defs.bzl", "npm_link_all_packages")
+load("@npm//frontend:typescript/package_json.bzl", typescript_bin = "bin")
+load("@npm//frontend:vite/package_json.bzl", vite_bin = "bin")
+load("@npm//frontend:vitest/package_json.bzl", vitest_bin = "bin")
+
+npm_link_all_packages(name = "node_modules")
+
+js_library(
+    name = "sources",
+    srcs = glob(["src/**"]) + [
+        "index.html",
+        "package.json",
+        "tsconfig.json",
+        "vite.config.ts",
+    ],
+    data = [
+        ":node_modules/@bufbuild/protobuf",
+        ":node_modules/@connectrpc/connect",
+        ":node_modules/@connectrpc/connect-web",
+        ":node_modules/@testing-library/dom",
+        ":node_modules/@testing-library/react",
+        ":node_modules/@types/react",
+        ":node_modules/@types/react-dom",
+        ":node_modules/@vitejs/plugin-react",
+        ":node_modules/jsdom",
+        ":node_modules/react",
+        ":node_modules/react-dom",
+        ":node_modules/vite",
+        ":node_modules/vitest",
+    ],
+)
+
+vite_bin.vite(
+    name = "build",
+    srcs = [":sources"],
+    args = ["build"],
+    chdir = package_name(),
+    out_dirs = ["dist"],
+    # Vite's native bundler resolves the sandbox's symlinked inputs to paths
+    # outside the sandbox, which breaks the HTML entry point.
+    tags = ["no-sandbox"],
+)
+
+typescript_bin.tsc_test(
+    name = "typecheck",
+    size = "small",
+    args = [
+        "-p",
+        "tsconfig.json",
+    ],
+    chdir = package_name(),
+    data = [":sources"],
+)
+
+vitest_bin.vitest_test(
+    name = "test",
+    args = ["run"],
+    chdir = package_name(),
+    data = [":sources"],
+    # Same native-resolver symlink escape as the build above.
+    tags = ["no-sandbox"],
+)

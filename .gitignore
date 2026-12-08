@@ -1,0 +1,9 @@
+/bazel-*
+/.bazelrc.user
+/.data/
+/.worktrees/
+/.superlite/
+node_modules/
+dist/
+/.fallow/
+/.claude/settings.local.json

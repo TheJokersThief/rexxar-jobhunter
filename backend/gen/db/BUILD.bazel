@@ -1,0 +1,12 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "db",
+    srcs = [
+        "app_metadata.sql.go",
+        "db.go",
+        "models.go",
+    ],
+    importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/gen/db",
+    visibility = ["//visibility:public"],
+)

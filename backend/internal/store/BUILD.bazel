@@ -1,0 +1,20 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "store",
+    srcs = ["store.go"],
+    embedsrcs = ["migrations/00001_app_metadata.sql"],
+    importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/internal/store",
+    visibility = ["//backend:__subpackages__"],
+    deps = [
+        "//backend/gen/db",
+        "@com_github_pressly_goose_v3//:goose",
+        "@org_modernc_sqlite//:sqlite",
+    ],
+)
+
+go_test(
+    name = "store_test",
+    srcs = ["store_test.go"],
+    deps = [":store"],
+)

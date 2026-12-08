@@ -1,0 +1,12 @@
+# Go and Node must match the versions Bazel downloads (go.mod and MODULE.bazel),
+# so that editors and linters see what the build sees.
+[tools]
+go = "1.27.4"
+node = "24.22.1"
+pnpm = "12.26.0"
+bazelisk = "1.31.0"
+just = "1.59.0"
+buf = "1.76.0"
+sqlc = "1.31.1"
+golangci-lint = "2.15.0"
+buildifier = "10.2.0"

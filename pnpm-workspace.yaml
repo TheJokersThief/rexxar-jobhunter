@@ -1,0 +1,4 @@
+packages:
+  - frontend
+# No dependency may run install scripts. Add one here only after reviewing it.
+allowBuilds: {}

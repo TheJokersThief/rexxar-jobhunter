@@ -1,0 +1,39 @@
+# AGENTS.md
+
+This file gives coding agents project-specific context. Keep it short and update it when workflows change.
+
+## Project Overview
+
+- A job hunting service: a Go backend and a React frontend. Protocol Buffers with Connect define the calls between them.
+- Entry points: `backend/cmd/server/main.go` and `frontend/src/main.tsx`.
+- Important directories:
+  - `proto/`: the contract between the backend and the frontend.
+  - `backend/internal/<module>/`: one Go module of behaviour in each directory.
+  - `frontend/src/`: the single-page application.
+
+## Architecture Notes
+
+- There is one `go.mod`. A "module" in the design sense is a Go package with a small interface.
+- `backend/cmd/server` only connects modules. Put behaviour in `backend/internal/`.
+- `backend/internal/store` is the only package that knows about SQLite.
+- Add an interface in front of a module only when a second adapter exists.
+- Test a module through its interface.
+- Generated code: `backend/gen/` and `frontend/src/gen/`. It is in Git. Change the `.proto` or `.sql` source, then run `just gen`.
+
+## Commands
+
+- Install: `just setup`
+- Run: `just dev`
+- Build: `just build`
+- Test: `just test`
+- Typecheck: `just test` includes `//frontend:typecheck`
+- Lint and format: `just lint`, `just fmt`
+- Regenerate code and BUILD files: `just gen`
+- All CI checks: `just check` (needs a clean Git tree)
+
+## Agent Rules
+
+- Do not edit: `backend/gen/`, `frontend/src/gen/`, lock files.
+- Always ask before: you add a dependency that runs an install script (`allowBuilds`).
+- Preferred style: write documentation in Simplified Technical English.
+- Fallow analyzes TypeScript only. `.fallowrc.json` configures it. Use `just lint` and `just test` for Go.
