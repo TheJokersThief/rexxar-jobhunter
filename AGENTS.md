@@ -34,8 +34,9 @@ This file gives coding agents project-specific context. Keep it short and update
 ## Commits and Pull Requests
 
 - Write each commit message and each pull request title as a [Conventional Commit](https://www.conventionalcommits.org/): `<type>(<optional scope>): <description>`.
-- Use `feat` for a new function and `fix` for a bug fix. Other types are `build`, `chore`, `ci`, `docs`, `perf`, `refactor`, `style` and `test`.
+- Use `feat` for a new function and `fix` for a bug fix. Other types are `build`, `chore`, `ci`, `docs`, `perf`, `refactor`, `revert`, `style` and `test`.
 - For a breaking change, put `!` before the colon.
+- A pull request title must be a Conventional Commit. The `PR title` check in CI fails if it is not.
 - Squash a pull request when you merge it. release-please makes the release notes from the titles on `main`.
 
 ## Agent Rules

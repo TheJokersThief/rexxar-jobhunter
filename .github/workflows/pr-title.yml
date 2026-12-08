@@ -1,0 +1,25 @@
+name: PR title
+
+# A separate workflow, so that a title edit does not run the full build again.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  conventional-commit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check that the title is a Conventional Commit
+        env:
+          # Passed as a variable, never inlined into the script, because
+          # anyone who opens a pull request chooses this text.
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([^()]+\))?!?: [^ ].*$'
+          if [[ ! "$TITLE" =~ $pattern ]]; then
+            echo "::error::Use '<type>(<optional scope>): <description>'. See AGENTS.md."
+            exit 1
+          fi
