@@ -46,16 +46,6 @@ A job hunting service. The backend is in Go. The frontend is in TypeScript with 
 
 ## Coding agents
 
-[Fallow](https://fallow.tools/docs/) examines the TypeScript code. It does not examine the Go code.
+`AGENTS.md` gives instructions to coding agents. `CLAUDE.md` imports it.
 
-The repository contains this setup for Claude Code:
-
-| File                           | Purpose                                                                                                  |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| `AGENTS.md`                    | Instructions for agents. `CLAUDE.md` imports this file.                                                  |
-| `.claude/skills/`              | The fallow skills.                                                                                       |
-| `.mcp.json`                    | The fallow MCP server. Claude Code asks you for approval before it starts the server.                    |
-| `.claude/hooks/fallow-gate.sh` | Examines changes before `git commit` and `git push`. It stops the command if fallow finds a new problem. |
-| `.fallowrc.json`               | The fallow configuration.                                                                                |
-
-To examine the state of the setup, run `fallow agent status`. After you change the fallow version in `mise.toml`, run `fallow agent install --harness claude`.
+[Fallow](https://fallow.tools/docs/) examines the TypeScript code. It does not examine the Go code. `.fallowrc.json` contains the configuration for this repository. Install fallow and its agent tools on your computer, not in this repository.
