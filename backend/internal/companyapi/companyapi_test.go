@@ -1,0 +1,270 @@
+package companyapi_test
+
+import (
+	"net/http"
+	"net/http/httptest"
+	"path/filepath"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"connectrpc.com/connect"
+
+	companyv1 "github.com/TheJokersThief/rexxar-jobhunter/backend/gen/proto/rexxar/company/v1"
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/gen/proto/rexxar/company/v1/companyv1connect"
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/ats"
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/companyapi"
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/store"
+)
+
+// board serves every token with two postings, except the named failures.
+type board struct {
+	mu    sync.Mutex
+	paths []string
+}
+
+func (b *board) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	b.paths = append(b.paths, r.URL.EscapedPath())
+	switch r.URL.Path {
+	case "/v1/boards/missing/jobs":
+		http.NotFound(w, r)
+	case "/v1/boards/broken/jobs":
+		http.Error(w, "boom", http.StatusInternalServerError)
+	case "/v1/boards/busy/jobs":
+		w.WriteHeader(http.StatusTooManyRequests)
+	default:
+		_, _ = w.Write([]byte(`{"jobs":[{"id":1},{"id":2}],"meta":{"total":2}}`))
+	}
+}
+
+func (b *board) requests() []string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return append([]string(nil), b.paths...)
+}
+
+func setup(t *testing.T) (companyv1connect.CompanyServiceClient, *store.Store, *board) {
+	t.Helper()
+	db, err := store.Open(t.Context(), filepath.Join(t.TempDir(), "test.db"))
+	if err != nil {
+		t.Fatalf("Open: %v", err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	b := &board{}
+	boardServer := httptest.NewServer(b)
+	t.Cleanup(boardServer.Close)
+
+	mux := http.NewServeMux()
+	mux.Handle(companyapi.Handler(db, &ats.Client{BaseURL: boardServer.URL}))
+	server := httptest.NewServer(mux)
+	t.Cleanup(server.Close)
+	return companyv1connect.NewCompanyServiceClient(server.Client(), server.URL), db, b
+}
+
+func add(t *testing.T, c companyv1connect.CompanyServiceClient, url, name string) (*companyv1.AddCompanyResponse, error) {
+	t.Helper()
+	res, err := c.AddCompany(t.Context(), connect.NewRequest(&companyv1.AddCompanyRequest{Url: url, Name: name}))
+	if err != nil {
+		return nil, err
+	}
+	return res.Msg, nil
+}
+
+func companies(t *testing.T, c companyv1connect.CompanyServiceClient) []*companyv1.Company {
+	t.Helper()
+	res, err := c.ListCompanies(t.Context(), connect.NewRequest(&companyv1.ListCompaniesRequest{}))
+	if err != nil {
+		t.Fatalf("ListCompanies: %v", err)
+	}
+	return res.Msg.GetCompanies()
+}
+
+func TestAddCompanyAcceptsBoardURLs(t *testing.T) {
+	urls := []string{
+		"https://boards.greenhouse.io/acme",
+		"https://boards.greenhouse.io/acme/",
+		"https://job-boards.greenhouse.io/acme",
+		"https://job-boards.greenhouse.io/acme/?gh_src=x#top",
+		"https://boards-api.greenhouse.io/v1/boards/acme",
+		"https://boards-api.greenhouse.io/v1/boards/acme/",
+		"https://boards-api.greenhouse.io/v1/boards/acme/jobs",
+		"https://boards-api.greenhouse.io/v1/boards/acme/jobs/?content=true",
+		"  https://boards.greenhouse.io/acme\n",
+	}
+	for _, url := range urls {
+		t.Run(url, func(t *testing.T) {
+			client, _, b := setup(t)
+			res, err := add(t, client, url, "")
+			if err != nil {
+				t.Fatalf("AddCompany: %v", err)
+			}
+			got := res.GetCompany()
+			if got.GetSlug() != "acme" || got.GetName() != "acme" || !got.GetEnabled() ||
+				got.GetAtsKind() != companyv1.AtsKind_ATS_KIND_GREENHOUSE || got.GetId() == 0 {
+				t.Errorf("company = %v", got)
+			}
+			if res.GetPostingsFound() != 2 {
+				t.Errorf("postings found = %d, want 2", res.GetPostingsFound())
+			}
+			if paths := b.requests(); len(paths) != 1 || paths[0] != "/v1/boards/acme/jobs" {
+				t.Errorf("board requests = %q", paths)
+			}
+		})
+	}
+}
+
+func TestAddCompanyRejectsURLs(t *testing.T) {
+	urls := []string{
+		"",
+		"acme",
+		"boards.greenhouse.io/acme",
+		"http://boards.greenhouse.io/acme",
+		"ftp://boards.greenhouse.io/acme",
+		"https://boards.greenhouse.io",
+		"https://boards.greenhouse.io/",
+		"https://boards.greenhouse.io@evil.com/x",
+		"https://user:pass@boards.greenhouse.io/acme",
+		"https://boards.greenhouse.io.evil.com/acme",
+		"https://evilboards.greenhouse.io/acme",
+		"https://boards.greenhouse.io./acme",
+		"https://boards.greenhouse.io:8443/acme",
+		"https://boards.greenhouse.io/..",
+		"https://boards.greenhouse.io/.",
+		"https://boards.greenhouse.io/%2e%2e",
+		"https://boards.greenhouse.io/acme%2F..%2Fx",
+		"https://boards.greenhouse.io/acme/../other",
+		"https://boards.greenhouse.io//acme",
+		"https://boards.greenhouse.io/acme%3Fx=1",
+		"https://boards.greenhouse.io/acme/jobs/123",
+		"https://boards-api.greenhouse.io/acme",
+		"https://boards-api.greenhouse.io/v1/boards/",
+		"https://boards-api.greenhouse.io/v1/boards/../jobs",
+		"https://boards-api.greenhouse.io/v2/boards/acme",
+		"https://boards-api.greenhouse.io/v1/boards/acme/departments",
+		"https://jobs.lever.co/acme",
+		"https://jobs.ashbyhq.com/acme",
+		"https://127.0.0.1/acme",
+		"https://boards.greenhouse.io/%zz",
+	}
+	client, _, b := setup(t)
+	for _, url := range urls {
+		t.Run(url, func(t *testing.T) {
+			_, err := add(t, client, url, "")
+			if code := connect.CodeOf(err); code != connect.CodeInvalidArgument {
+				t.Errorf("code = %v (%v), want invalid_argument", code, err)
+			}
+		})
+	}
+	if paths := b.requests(); len(paths) != 0 {
+		t.Errorf("board requests = %q, want none", paths)
+	}
+	if got := companies(t, client); len(got) != 0 {
+		t.Errorf("companies = %v, want none", got)
+	}
+}
+
+func TestAddCompanyErrors(t *testing.T) {
+	tests := []struct {
+		slug string
+		want connect.Code
+	}{
+		{"missing", connect.CodeNotFound},
+		{"broken", connect.CodeFailedPrecondition},
+		{"busy", connect.CodeFailedPrecondition},
+	}
+	for _, tt := range tests {
+		t.Run(tt.slug, func(t *testing.T) {
+			client, db, _ := setup(t)
+			_, err := add(t, client, "https://boards.greenhouse.io/"+tt.slug, "")
+			if code := connect.CodeOf(err); code != tt.want {
+				t.Errorf("code = %v (%v), want %v", code, err, tt.want)
+			}
+			if got := companies(t, client); len(got) != 0 {
+				t.Errorf("companies = %v, want none", got)
+			}
+			_, err = db.ClaimWorkItem(t.Context(), []string{"poll"}, time.Now(), time.Minute)
+			if err == nil {
+				t.Error("a poll was queued")
+			}
+		})
+	}
+}
+
+func TestAddCompanyDuplicateAndName(t *testing.T) {
+	client, db, _ := setup(t)
+	res, err := add(t, client, "https://boards.greenhouse.io/acme", "  Acme Corp  ")
+	if err != nil {
+		t.Fatalf("AddCompany: %v", err)
+	}
+	if got := res.GetCompany().GetName(); got != "Acme Corp" {
+		t.Errorf("name = %q", got)
+	}
+	_, err = add(t, client, "https://job-boards.greenhouse.io/acme", "Again")
+	if code := connect.CodeOf(err); code != connect.CodeAlreadyExists {
+		t.Errorf("code = %v (%v), want already_exists", code, err)
+	}
+
+	item, err := db.ClaimWorkItem(t.Context(), []string{"poll"}, time.Now(), time.Minute)
+	if err != nil {
+		t.Fatalf("no poll queued: %v", err)
+	}
+	if item.Payload != `{"company_id":1}` {
+		t.Errorf("payload = %s", item.Payload)
+	}
+	// The key is the scheduler's, so the two never queue the same poll twice.
+	id, err := db.Enqueue(t.Context(), "poll", item.Payload, "poll:1", time.Now(), time.Now())
+	if err != nil || id != 0 {
+		t.Errorf("second enqueue = %d, %v, want a duplicate", id, err)
+	}
+}
+
+func TestSetCompanyEnabled(t *testing.T) {
+	client, _, _ := setup(t)
+	res, err := add(t, client, "https://boards.greenhouse.io/acme", "")
+	if err != nil {
+		t.Fatalf("AddCompany: %v", err)
+	}
+	id := res.GetCompany().GetId()
+
+	for _, enabled := range []bool{false, true} {
+		got, err := client.SetCompanyEnabled(t.Context(), connect.NewRequest(&companyv1.SetCompanyEnabledRequest{Id: id, Enabled: enabled}))
+		if err != nil {
+			t.Fatalf("SetCompanyEnabled: %v", err)
+		}
+		if got.Msg.GetCompany().GetEnabled() != enabled || companies(t, client)[0].GetEnabled() != enabled {
+			t.Errorf("enabled is not %t", enabled)
+		}
+	}
+
+	_, err = client.SetCompanyEnabled(t.Context(), connect.NewRequest(&companyv1.SetCompanyEnabledRequest{Id: 999}))
+	if code := connect.CodeOf(err); code != connect.CodeNotFound {
+		t.Errorf("code = %v (%v), want not_found", code, err)
+	}
+}
+
+// A web page can send these to another origin without a preflight request, so
+// none of them may reach the service.
+func TestAddCompanyRefusesSimpleCrossOriginRequests(t *testing.T) {
+	db, err := store.Open(t.Context(), filepath.Join(t.TempDir(), "test.db"))
+	if err != nil {
+		t.Fatalf("Open: %v", err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	path, handler := companyapi.Handler(db, &ats.Client{})
+
+	for _, contentType := range []string{"", "text/plain", "application/x-www-form-urlencoded", "multipart/form-data"} {
+		req := httptest.NewRequest(http.MethodPost, path+"AddCompany",
+			strings.NewReader(`{"url":"https://boards.greenhouse.io/acme"}`))
+		if contentType != "" {
+			req.Header.Set("Content-Type", contentType)
+		}
+		res := httptest.NewRecorder()
+		handler.ServeHTTP(res, req)
+		if res.Code != http.StatusUnsupportedMediaType {
+			t.Errorf("content type %q: status = %d, want 415", contentType, res.Code)
+		}
+	}
+}

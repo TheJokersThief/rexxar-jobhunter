@@ -1,0 +1,12 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "jobv1connect",
+    srcs = ["job.connect.go"],
+    importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/gen/proto/rexxar/job/v1/jobv1connect",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//backend/gen/proto/rexxar/job/v1:job",
+        "@com_connectrpc_connect//:connect",
+    ],
+)

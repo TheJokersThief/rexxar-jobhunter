@@ -47,7 +47,7 @@ func (sc *Scheduler) Tick(ctx context.Context) (int, error) {
 	queued := 0
 	for _, c := range due {
 		runAfter := now.Add(time.Duration(float64(sc.cfg.Jitter) * sc.cfg.Rand()))
-		id, err := sc.s.Enqueue(ctx, "poll", fmt.Sprintf(`{"company_id":%d}`, c.ID), fmt.Sprintf("poll:%d", c.ID), runAfter, now)
+		id, err := EnqueuePoll(ctx, sc.s, c.ID, runAfter, now)
 		if err != nil {
 			return queued, err
 		}
@@ -56,4 +56,10 @@ func (sc *Scheduler) Tick(ctx context.Context) (int, error) {
 		}
 	}
 	return queued, nil
+}
+
+// EnqueuePoll queues the poll item of one Company. It returns 0 and no error
+// when the Company already has an open one.
+func EnqueuePoll(ctx context.Context, s *store.Store, companyID int64, runAfter, now time.Time) (int64, error) {
+	return s.Enqueue(ctx, "poll", fmt.Sprintf(`{"company_id":%d}`, companyID), fmt.Sprintf("poll:%d", companyID), runAfter, now)
 }
