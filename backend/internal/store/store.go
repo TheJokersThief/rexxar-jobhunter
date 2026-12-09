@@ -39,10 +39,13 @@ func Open(ctx context.Context, path string) (*Store, error) {
 	}
 
 	// A URI keeps characters such as "?" in the path from being read as options.
+	// A transaction takes the write lock when it starts. With a deferred one, a
+	// read followed by a write fails with SQLITE_BUSY if another writer committed
+	// in between, and busy_timeout does not retry that.
 	dsn := url.URL{
 		Scheme:   "file",
 		Path:     abs,
-		RawQuery: "_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=foreign_keys(1)",
+		RawQuery: "_txlock=immediate&_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=foreign_keys(1)",
 	}
 	conn, err := sql.Open("sqlite", dsn.String())
 	if err != nil {

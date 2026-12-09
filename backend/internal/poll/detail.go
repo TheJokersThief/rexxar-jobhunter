@@ -44,7 +44,8 @@ func (p *Poller) HandleDetail(ctx context.Context, item store.WorkItem) error {
 
 	have, err := p.Store.GetJobDetail(ctx, pl.JobID)
 	if err == nil && have.SourceUpdatedAt == src.UpdatedAt {
-		return nil
+		// A retry after a failed Enqueue ends here.
+		return p.queueNormalize(ctx, pl.SnapshotID)
 	}
 	if err != nil && !errors.Is(err, store.ErrNotFound) {
 		return err
@@ -80,5 +81,17 @@ func (p *Poller) HandleDetail(ctx context.Context, item store.WorkItem) error {
 	if err != nil {
 		return err
 	}
-	return p.Store.SaveJobDetail(ctx, pl.JobID, src.UpdatedAt, data, p.Now())
+	if err := p.Store.SaveJobDetail(ctx, pl.JobID, src.UpdatedAt, data, p.Now()); err != nil {
+		return err
+	}
+	return p.queueNormalize(ctx, pl.SnapshotID)
+}
+
+// queueNormalize makes the normalizer run again, because the detail can arrive
+// after the first run and carries the salary.
+func (p *Poller) queueNormalize(ctx context.Context, snapshotID int64) error {
+	now := p.Now()
+	_, err := p.Store.Enqueue(ctx, "normalize", fmt.Sprintf(`{"snapshot_id":%d}`, snapshotID),
+		fmt.Sprintf("normalize-detail:%d", snapshotID), now, now)
+	return err
 }

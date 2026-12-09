@@ -64,6 +64,34 @@ func TestDetailSkippedWhenCurrent(t *testing.T) {
 	}
 }
 
+// A detail item that failed after the save is retried and finds the detail
+// current, so that path must queue the normalize item too.
+func TestDetailQueuesNormalize(t *testing.T) {
+	e, item := detailEnv(t)
+	e.serveDetail(`{}`)
+	claim := func() (n int) {
+		for {
+			it, err := e.s.ClaimWorkItem(t.Context(), []string{"normalize"}, e.now, time.Hour)
+			if err != nil {
+				return n
+			}
+			if err := e.s.CompleteWorkItem(t.Context(), it.ID); err != nil {
+				t.Fatal(err)
+			}
+			n++
+		}
+	}
+	claim()
+	for _, run := range []string{"fetch", "already current"} {
+		if err := e.p.HandleDetail(t.Context(), item); err != nil {
+			t.Fatal(err)
+		}
+		if n := claim(); n != 1 {
+			t.Errorf("%s: normalize items = %d, want 1", run, n)
+		}
+	}
+}
+
 func TestDetailRefetchOnUpdate(t *testing.T) {
 	e, item := detailEnv(t)
 	if err := e.s.SaveJobDetail(t.Context(), 1, "2025-01-01T00:00:00Z", []byte(`{"v":0}`), e.now); err != nil {
