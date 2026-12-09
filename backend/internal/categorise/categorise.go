@@ -39,6 +39,8 @@ type Rules struct {
 type mode struct {
 	name     string
 	matchers []*regexp.Regexp
+	// header matchers read the title and the locations only.
+	header []*regexp.Regexp
 }
 
 type flag struct {
@@ -72,18 +74,30 @@ func RedFlags(title, description string, hasSalary bool) []store.RedFlag {
 
 // WorkMode is the method form of the package function.
 func (r *Rules) WorkMode(title string, locations []string, description string) string {
-	text := clean(strings.Join(append([]string{title}, locations...), "\n") + "\n" + description)
-	// The mark keeps the words on each side from joining into a phrase.
-	for _, re := range r.ignore {
-		text = re.ReplaceAllString(text, "|")
-	}
+	header := r.strip(strings.Join(append([]string{title}, locations...), "\n"))
+	body := r.strip(description)
 	// The list is in order of precedence.
 	for _, m := range r.modes {
-		if slices.ContainsFunc(m.matchers, func(re *regexp.Regexp) bool { return re.MatchString(text) }) {
+		matches := func(text string) func(*regexp.Regexp) bool {
+			return func(re *regexp.Regexp) bool { return re.MatchString(text) }
+		}
+		if slices.ContainsFunc(m.header, matches(header)) ||
+			slices.ContainsFunc(m.matchers, matches(header)) ||
+			slices.ContainsFunc(m.matchers, matches(body)) {
 			return m.name
 		}
 	}
 	return ""
+}
+
+// strip removes the text that says nothing about the work mode.
+func (r *Rules) strip(text string) string {
+	text = clean(text)
+	// The mark keeps the words on each side from joining into a phrase.
+	for _, re := range r.ignore {
+		text = re.ReplaceAllString(text, "|")
+	}
+	return text
 }
 
 // RedFlags is the method form of the package function.
@@ -150,10 +164,11 @@ func evidence(text string, from, to int) string {
 // Load compiles and validates the two lists.
 func Load(workMode, redFlags []byte) (*Rules, error) {
 	var wm struct {
-		Ignore matcherList `yaml:"ignore"`
-		Hybrid matcherList `yaml:"hybrid"`
-		Remote matcherList `yaml:"remote"`
-		Onsite matcherList `yaml:"onsite"`
+		Ignore       matcherList `yaml:"ignore"`
+		HybridHeader matcherList `yaml:"hybrid_header"`
+		Hybrid       matcherList `yaml:"hybrid"`
+		Remote       matcherList `yaml:"remote"`
+		Onsite       matcherList `yaml:"onsite"`
 	}
 	if err := decode(workMode, &wm); err != nil {
 		return nil, fmt.Errorf("work mode list: %w", err)
@@ -171,7 +186,11 @@ func Load(workMode, redFlags []byte) (*Rules, error) {
 		if err != nil {
 			return nil, fmt.Errorf("work mode %s: %w", m.name, err)
 		}
-		r.modes = append(r.modes, mode{m.name, matchers})
+		r.modes = append(r.modes, mode{name: m.name, matchers: matchers})
+	}
+	// Hybrid is the first mode.
+	if r.modes[0].header, err = compile(wm.HybridHeader); err != nil {
+		return nil, fmt.Errorf("work mode hybrid_header: %w", err)
 	}
 
 	var rf struct {

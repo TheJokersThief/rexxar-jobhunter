@@ -14,7 +14,7 @@ import (
 // A list change must raise Version, so that stored Jobs are normalized again.
 // When this fails, raise Version and record the new hash.
 func TestListChangeRaisesVersion(t *testing.T) {
-	const wantVersion, wantHash = 2, "50a56547320387ed84ffce410a2de59213e864b6efefc020333e4a792889137a"
+	const wantVersion, wantHash = 3, "d01f83e43c942b312f3f3f6d49f2085645209e016d0cb9c1fc3522f208880c53"
 	workMode, redFlags := categorise.Lists()
 	sum := sha256.Sum256(slices.Concat(workMode, redFlags))
 	if got := hex.EncodeToString(sum[:]); normalize.Version != wantVersion || got != wantHash {

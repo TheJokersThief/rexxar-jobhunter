@@ -15,7 +15,7 @@ import (
 
 // Version is the version of the normalization rules. Raise it when they or the
 // lists of package categorise change, so that Jobs are normalized again.
-const Version = 2
+const Version = 3
 
 // Normalizer handles "normalize" work items.
 type Normalizer struct {

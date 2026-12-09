@@ -43,6 +43,58 @@ func TestWorkMode(t *testing.T) {
 	}
 }
 
+// A description uses "hybrid" for many things other than the work arrangement.
+func TestWorkModeHybridNeedsContextInDescription(t *testing.T) {
+	for _, tc := range []struct {
+		title, location, description, want string
+	}{
+		{location: "Remote, Ireland", description: "Experience with cloud and hybrid architectures.", want: "remote"},
+		{location: "Remote, Ireland", description: "Deploy to cloud, hybrid and self-managed environments.", want: "remote"},
+		{location: "Remote, Ireland", description: "Lead teams in a remote or hybrid setting.", want: "remote"},
+		{description: "Experience with cloud and hybrid architectures.", want: ""},
+		{description: "Our customers are hybrid.", want: ""},
+		{description: "We train hybrid models.", want: ""},
+		{description: "We run hybrid workloads.", want: ""},
+		{description: "Your work: cloud, hybrid and edge.", want: ""},
+		{title: "Engineer (Hybrid)", want: "hybrid"},
+		{title: "Engineer", location: "Dublin - Hybrid", want: "hybrid"},
+		{location: "Hybrid", description: "A remote team.", want: "hybrid"},
+		{location: "Remote", description: "This is a hybrid role.", want: "hybrid"},
+		{description: "We work a hybrid model.", want: "hybrid"},
+		{description: "Hybrid working, 2 days in the office.", want: "hybrid"},
+		{description: "A hybrid position.", want: "hybrid"},
+		{description: "A hybrid job.", want: "hybrid"},
+		{description: "We offer hybrid work.", want: "hybrid"},
+		{description: "A hybrid schedule.", want: "hybrid"},
+		{description: "A hybrid arrangement.", want: "hybrid"},
+		{description: "Our hybrid-office policy.", want: "hybrid"},
+		{description: "This is hybrid.", want: "hybrid"},
+		{description: "This role is hybrid.", want: "hybrid"},
+		{description: "Location: Dublin (Hybrid)", want: "hybrid"},
+		{description: "Location: Hybrid", want: "hybrid"},
+		{description: "Location: Dublin, hybrid", want: "hybrid"},
+		{description: "Work type: hybrid", want: "hybrid"},
+		{description: "We're hybrid.", want: "hybrid"},
+		{description: "We’re hybrid.", want: "hybrid"},
+		{description: "We are hybrid.", want: "hybrid"},
+		{description: "We are a hybrid-first company.", want: "hybrid"},
+		{description: "Offered on a hybrid basis.", want: "hybrid"},
+		{description: "We have hybrid roles.", want: "hybrid"},
+		{description: "Both are hybrid positions.", want: "hybrid"},
+		{description: "Based in Dublin (Hybrid)", want: "hybrid"},
+		{description: "The team sits in New York (Hybrid).\nApply now.", want: "hybrid"},
+		{description: "About the job\nHybrid\nFull time", want: "hybrid"},
+		{description: "We deploy to cloud (hybrid) and on premises.", want: ""},
+		{location: "Remote", description: "Experience managing teams in remote or hybrid work environments.", want: "remote"},
+		{location: "Remote", description: "You will lead engineers across remote and hybrid teams.", want: "remote"},
+	} {
+		got := categorise.WorkMode(tc.title, []string{tc.location}, tc.description)
+		if got != tc.want {
+			t.Errorf("WorkMode(%q, %q, %q) = %q, want %q", tc.title, tc.location, tc.description, got, tc.want)
+		}
+	}
+}
+
 func TestRedFlagEvidence(t *testing.T) {
 	desc := strings.Repeat("é ", 100) + "We Work Hard, Play Hard here. " + strings.Repeat("ü ", 100) + "Work hard, play hard."
 	got := categorise.RedFlags("Engineer", desc, false)
