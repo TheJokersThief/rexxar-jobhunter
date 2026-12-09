@@ -1,0 +1,105 @@
+syntax = "proto3";
+
+package rexxar.rules.v1;
+
+// RuleSet is a named group of Rules. Its JSON form is also how it is stored.
+message RuleSet {
+  string name = 1;
+  // The version of this format. The current version is 1.
+  int32 schema_version = 2;
+  repeated Rule rules = 3;
+}
+
+// Rule is one test of a Job, or one weighted criterion.
+message Rule {
+  RuleKind kind = 1;
+  // Count a Job as a match when it lacks the data that the criterion needs.
+  bool include_unknown = 2;
+  // The signed number that a weight Rule adds to the Score. Zero for the other
+  // kinds.
+  int32 weight = 3;
+  oneof criterion {
+    AgeCriterion age = 4;
+    LocationCriterion location = 5;
+    TitleCriterion title = 6;
+    SalaryCriterion salary = 7;
+    CategoryCriterion category = 8;
+    RedFlagCriterion red_flag = 9;
+  }
+}
+
+enum RuleKind {
+  RULE_KIND_UNSPECIFIED = 0;
+  // A Job that does not match is dropped.
+  RULE_KIND_REQUIRE = 1;
+  // A Job that matches is dropped.
+  RULE_KIND_EXCLUDE = 2;
+  // A Job that matches gets the weight added to its Score.
+  RULE_KIND_WEIGHT = 3;
+}
+
+// AgeCriterion matches a Job whose age basis is at most max_days old.
+message AgeCriterion {
+  int32 max_days = 1;
+}
+
+// LocationCriterion matches a Job that meets any one of its entries. Text is
+// compared without case.
+message LocationCriterion {
+  // Equal to the country of a location.
+  repeated string countries = 1;
+  // Equal to the city of a location.
+  repeated string cities = 2;
+  // Contained in the location text as the board wrote it.
+  repeated string texts = 3;
+  // A remote Job matches, whatever its locations are.
+  bool allow_remote = 4;
+}
+
+// TitleCriterion matches a title that contains any of the values, without case.
+message TitleCriterion {
+  repeated string values = 1;
+  // Match a title that contains none of the values.
+  bool not_contains = 2;
+}
+
+// SalaryCriterion matches a Job that lists a salary. With min_amount, the top
+// of the yearly range must also reach it, in the same currency.
+message SalaryCriterion {
+  optional int64 min_amount = 1;
+  // A three letter code such as "EUR". Required with min_amount.
+  string currency = 2;
+}
+
+// CategoryCriterion matches a Job whose value on a dimension is one of values.
+message CategoryCriterion {
+  CategoryDimension dimension = 1;
+  // work mode: onsite, hybrid, remote.
+  // maturity: startup, scale-up, established, old-school.
+  // employment type: full_time, part_time, contract, temporary, intern.
+  repeated string values = 2;
+}
+
+enum CategoryDimension {
+  CATEGORY_DIMENSION_UNSPECIFIED = 0;
+  CATEGORY_DIMENSION_WORK_MODE = 1;
+  CATEGORY_DIMENSION_MATURITY = 2;
+  CATEGORY_DIMENSION_EMPLOYMENT_TYPE = 3;
+}
+
+// RedFlagCriterion matches a Job with a Red Flag that the user did not dismiss.
+message RedFlagCriterion {
+  oneof match {
+    // Any flag of this severity or a higher one.
+    RedFlagSeverity min_severity = 1;
+    // The flag with this id.
+    string flag_id = 2;
+  }
+}
+
+enum RedFlagSeverity {
+  RED_FLAG_SEVERITY_UNSPECIFIED = 0;
+  RED_FLAG_SEVERITY_INFO = 1;
+  RED_FLAG_SEVERITY_WARN = 2;
+  RED_FLAG_SEVERITY_HIGH = 3;
+}

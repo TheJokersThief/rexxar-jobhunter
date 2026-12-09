@@ -1,0 +1,22 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
+
+go_test(
+    name = "rules_test",
+    srcs = ["rules_test.go"],
+    deps = [
+        ":rules",
+        "//backend/gen/proto/rexxar/rules/v1:rules",
+        "@org_golang_google_protobuf//proto",
+    ],
+)
+
+go_library(
+    name = "rules",
+    srcs = [
+        "rules.go",
+        "validate.go",
+    ],
+    importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/internal/rules",
+    visibility = ["//backend:__subpackages__"],
+    deps = ["//backend/gen/proto/rexxar/rules/v1:rules"],
+)
