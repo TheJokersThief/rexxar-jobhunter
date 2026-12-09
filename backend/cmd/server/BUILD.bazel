@@ -1,4 +1,4 @@
-load("@io_bazel_rules_go//go:def.bzl", "go_binary", "go_library")
+load("@io_bazel_rules_go//go:def.bzl", "go_binary", "go_library", "go_test")
 
 go_library(
     name = "server_lib",
@@ -17,6 +17,7 @@ go_library(
         "//backend/internal/rulesetapi",
         "//backend/internal/store",
         "//backend/internal/system",
+        "//backend/internal/webui",
     ],
 )
 
@@ -24,4 +25,18 @@ go_binary(
     name = "server",
     embed = [":server_lib"],
     visibility = ["//visibility:public"],
+)
+
+go_test(
+    name = "server_test",
+    srcs = ["main_test.go"],
+    data = [
+        ":server",
+        "//frontend:build",
+    ],
+    embed = [":server_lib"],
+    env = {
+        "FRONTEND_DIST": "$(rootpath //frontend:build)",
+        "SERVER_BINARY": "$(rootpath :server)",
+    },
 )

@@ -5,5 +5,7 @@
 /.superlite/
 node_modules/
 dist/
+# The placeholder page that plain Go tools embed in place of the frontend build.
+!/backend/internal/webui/dist/
 /.fallow/
 /.claude/settings.local.json

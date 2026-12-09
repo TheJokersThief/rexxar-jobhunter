@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"log/slog"
 	"math/rand/v2"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -26,6 +27,7 @@ import (
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/rulesetapi"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/store"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/system"
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/webui"
 )
 
 // release-please rewrites this line, which keeps it in step with version.txt.
@@ -80,11 +82,17 @@ func run(addr, dbPath string) error {
 	mux.Handle(jobapi.Handler(db))
 	mux.Handle(rulesetapi.Handler(db))
 	mux.Handle(pipelineapi.Handler(db))
+	mux.Handle("/", webui.Handler(webui.Files()))
 
-	server := &http.Server{Addr: addr, Handler: localonly.Handler(addr, mux), ReadHeaderTimeout: 10 * time.Second}
+	// The log gives the address in use, which differs from addr when the port is 0.
+	listener, err := net.Listen("tcp", addr)
+	if err != nil {
+		return fmt.Errorf("listen: %w", err)
+	}
+	server := &http.Server{Handler: localonly.Handler(addr, mux), ReadHeaderTimeout: 10 * time.Second}
 	failed := make(chan error, 1)
-	go func() { failed <- server.ListenAndServe() }()
-	slog.Info("listening", "addr", addr)
+	go func() { failed <- server.Serve(listener) }()
+	slog.Info("listening", "addr", listener.Addr().String())
 
 	select {
 	case err := <-failed:

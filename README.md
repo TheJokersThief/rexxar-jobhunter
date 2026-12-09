@@ -22,6 +22,8 @@ A job hunting service. The backend is in Go. The frontend is in TypeScript with 
 | `just gen`   | Regenerates code and BUILD files.                              |
 | `just check` | Runs all CI checks. Commit your changes first.                 |
 
+The server program also serves the web UI. After `just build`, run `bazel-bin/backend/cmd/server/server_/server` and open <http://127.0.0.1:8080>. Only a Bazel build contains the web UI. A `go build` binary shows a placeholder page.
+
 ## Layout
 
 | Path                  | Contents                                                               |
