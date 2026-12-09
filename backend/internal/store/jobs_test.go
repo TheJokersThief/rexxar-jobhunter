@@ -2,6 +2,8 @@ package store
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"path/filepath"
 	"testing"
@@ -115,7 +117,17 @@ func TestSnapshotRevertMigration(t *testing.T) {
 	if _, err := s.provider.DownTo(t.Context(), 3); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.UpsertJob(t.Context(), cid, FetchedJob{"a1", "u", []byte("A")}, t0); err != nil {
+	// The rows are inserted by hand: the current queries need the newest schema.
+	hash := sha256.Sum256([]byte("A"))
+	if _, err := s.conn.ExecContext(t.Context(),
+		`INSERT INTO jobs (company_id, external_id, url, state, first_seen_at, last_seen_at, content_changed_at)
+		 VALUES (?, 'a1', 'u', 'open', ?, ?, ?)`, cid, formatTime(t0), formatTime(t0), formatTime(t0)); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.conn.ExecContext(t.Context(),
+		`INSERT INTO snapshots (job_id, content_hash, payload, fetched_at)
+		 SELECT id, ?, ?, ? FROM jobs WHERE external_id = 'a1'`,
+		hex.EncodeToString(hash[:]), []byte("A"), formatTime(t0)); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := s.provider.Up(t.Context()); err != nil {

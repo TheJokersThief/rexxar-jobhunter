@@ -55,6 +55,7 @@ type Job struct {
 	SalaryPeriod      string
 	EmploymentType    string
 	NormalizerVersion int64
+	NormalizedInput   string
 }
 
 type JobAttribute struct {

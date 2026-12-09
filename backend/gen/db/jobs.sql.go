@@ -46,7 +46,7 @@ func (q *Queries) CloseJobsNotSeen(ctx context.Context, arg CloseJobsNotSeenPara
 }
 
 const getJob = `-- name: GetJob :one
-SELECT id, company_id, external_id, url, state, first_seen_at, last_seen_at, closed_at, content_changed_at, board_created_at, board_updated_at, title, department, team, description, salary_min, salary_max, salary_currency, salary_period, employment_type, normalizer_version FROM jobs WHERE id = ?1
+SELECT id, company_id, external_id, url, state, first_seen_at, last_seen_at, closed_at, content_changed_at, board_created_at, board_updated_at, title, department, team, description, salary_min, salary_max, salary_currency, salary_period, employment_type, normalizer_version, normalized_input FROM jobs WHERE id = ?1
 `
 
 func (q *Queries) GetJob(ctx context.Context, id int64) (Job, error) {
@@ -74,12 +74,13 @@ func (q *Queries) GetJob(ctx context.Context, id int64) (Job, error) {
 		&i.SalaryPeriod,
 		&i.EmploymentType,
 		&i.NormalizerVersion,
+		&i.NormalizedInput,
 	)
 	return i, err
 }
 
 const getJobByExternalID = `-- name: GetJobByExternalID :one
-SELECT id, company_id, external_id, url, state, first_seen_at, last_seen_at, closed_at, content_changed_at, board_created_at, board_updated_at, title, department, team, description, salary_min, salary_max, salary_currency, salary_period, employment_type, normalizer_version FROM jobs WHERE company_id = ?1 AND external_id = ?2
+SELECT id, company_id, external_id, url, state, first_seen_at, last_seen_at, closed_at, content_changed_at, board_created_at, board_updated_at, title, department, team, description, salary_min, salary_max, salary_currency, salary_period, employment_type, normalizer_version, normalized_input FROM jobs WHERE company_id = ?1 AND external_id = ?2
 `
 
 type GetJobByExternalIDParams struct {
@@ -112,6 +113,7 @@ func (q *Queries) GetJobByExternalID(ctx context.Context, arg GetJobByExternalID
 		&i.SalaryPeriod,
 		&i.EmploymentType,
 		&i.NormalizerVersion,
+		&i.NormalizedInput,
 	)
 	return i, err
 }
@@ -121,7 +123,7 @@ INSERT INTO jobs (company_id, external_id, url, state, first_seen_at, last_seen_
                   board_created_at, board_updated_at)
 VALUES (?1, ?2, ?3, 'open', ?4, ?4,
         ?4, ?5, ?6)
-RETURNING id, company_id, external_id, url, state, first_seen_at, last_seen_at, closed_at, content_changed_at, board_created_at, board_updated_at, title, department, team, description, salary_min, salary_max, salary_currency, salary_period, employment_type, normalizer_version
+RETURNING id, company_id, external_id, url, state, first_seen_at, last_seen_at, closed_at, content_changed_at, board_created_at, board_updated_at, title, department, team, description, salary_min, salary_max, salary_currency, salary_period, employment_type, normalizer_version, normalized_input
 `
 
 type InsertJobParams struct {
@@ -165,6 +167,7 @@ func (q *Queries) InsertJob(ctx context.Context, arg InsertJobParams) (Job, erro
 		&i.SalaryPeriod,
 		&i.EmploymentType,
 		&i.NormalizerVersion,
+		&i.NormalizedInput,
 	)
 	return i, err
 }
