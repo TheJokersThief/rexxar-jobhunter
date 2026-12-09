@@ -1,7 +1,9 @@
 # Keyword rules for the work mode. Phrases match whole words, without case.
 # When more than one mode matches, hybrid wins over remote, and remote over
 # onsite. Text that matches "ignore" is removed first: a denied mode, or a term
-# that says nothing about where the work is done.
+# that says nothing about where the work is done. "hybrid_header" adds to
+# "hybrid" in the title and the locations only: a description also uses the
+# word for systems and teams, so there it needs words about the arrangement.
 # Change normalize.Version when you change this file.
 ignore:
   patterns:
@@ -10,10 +12,22 @@ ignore:
     - '\bhybrid(?:[ \t\p{Zs}]+(?:and|or)[ \t\p{Zs}]+multi)?[ \t\p{Zs}-]*(?:cloud|apps?|mobile|search|vehicles?|infrastructure)\b'
     - '\bremote[ \t\p{Zs}-]+(?:sensing|procedure|servers?|access|control(?:led)?|desktop)\b'
     - '\bon-?site[ \t\p{Zs}]+(?:interviews?|gym|parking|canteen|catering|lunch(?:es)?|childcare)\b'
-hybrid:
+    # The experience of leading other teams, not this Job.
+    - '\b(?:manag(?:e|es|ing)|lead(?:s|ing)?)\b[^.\n]{0,40}?\b(?:remote|hybrid)[\s\p{Zs}]+(?:and|or)[\s\p{Zs}]+(?:remote|hybrid)[\s\p{Zs}-]+(?:(?:work(?:ing)?[\s\p{Zs}]+)?(?:environments?|settings?)|teams?)\b'
+hybrid_header:
   phrases:
     - hybrid
+hybrid:
   patterns:
+    - '\bwe(?:''re|[\s\p{Zs}]+are)[\s\p{Zs}]+hybrid\b'
+    # After a place name, at the end of a line.
+    - '(?m)(?-i:\p{Lu})\p{L}+[\s\p{Zs}]*\(hybrid\)[\s\p{Zs}]*\.?[\s\p{Zs}]*$'
+    - '(?m)^[\s\p{Zs}]*hybrid[\s\p{Zs}]*$'
+    - '\bhybrid[\s\p{Zs}-]+(?:roles?|positions?|job|basis|first|work|working|schedule|model|arrangement|office)\b'
+    - '\b(?:this|role|position|job)[\s\p{Zs}]+is[\s\p{Zs}]+hybrid\b'
+    - '\b(?:location|role|position|work(?:ing|place)?(?:[\s\p{Zs}]+(?:type|mode|model|arrangement|style|policy))?)\b[^\n.]{0,40}\([\s\p{Zs}]*hybrid[\s\p{Zs}]*\)'
+    - '\blocation[\s\p{Zs}]*:[\s\p{Zs}]*(?:[^\n.:;()]{0,30}[,/|–-][\s\p{Zs}]*)?hybrid\b'
+    - '\b(?:work(?:ing|place)?[\s\p{Zs}]+(?:type|mode|model|arrangement|style|policy)|workplace)[\s\p{Zs}]*:[\s\p{Zs}]*hybrid\b'
     - '\b(?:[1-4]\+?|one|two|three|four)\s+days?\s+(?:(?:a|per|each)\s+week\s+)?(?:in|at|from)[\s-]+(?:(?:the|our)\s+)?office\b'
     - '\b(?:[1-4]\+?|one|two|three|four)\s+days?\s+(?:(?:a|per|each)\s+week\s+)?(?:on-?site|in-office)\b'
 remote:
