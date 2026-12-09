@@ -20,6 +20,10 @@ _Avoid_: Raw job, Payload
 One fetch of one Company's job board. A Poll produces Snapshots.
 _Avoid_: Crawl, Scrape, Sync
 
+**Open**:
+The state of a Job that appeared in the latest successful Poll. A Closed Job returns to Open if it reappears under the same id.
+_Avoid_: Active, Live
+
 **Closed**:
 The state of a Job that is absent from a successful Poll. A failed Poll never closes a Job. A Closed Job is kept.
 _Avoid_: Deleted, Expired
@@ -55,3 +59,11 @@ _Avoid_: Analysis, Review
 **Fit**:
 The LLM's rating of how well a Job matches the Goals. Part of an Assessment.
 _Avoid_: Match, Suitability
+
+**Override**:
+A value the user sets by hand on a Job or Company, such as work mode, maturity, a dismissed Red Flag, or ignore. It is kept apart from computed values and always wins over them.
+_Avoid_: Edit, Correction
+
+**Work Item**:
+One unit of queued pipeline work, either a poll of one Company or the normalization of one Snapshot.
+_Avoid_: Task, Message, Event
