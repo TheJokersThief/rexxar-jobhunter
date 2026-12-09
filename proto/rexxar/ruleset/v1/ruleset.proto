@@ -1,0 +1,100 @@
+syntax = "proto3";
+
+package rexxar.ruleset.v1;
+
+import "google/protobuf/timestamp.proto";
+import "rexxar/rules/v1/rules.proto";
+
+// RuleSetService manages the saved Rule Sets.
+service RuleSetService {
+  rpc ListRuleSets(ListRuleSetsRequest) returns (ListRuleSetsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+
+  rpc GetRuleSet(GetRuleSetRequest) returns (GetRuleSetResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+
+  // The first Rule Set becomes the default.
+  rpc CreateRuleSet(CreateRuleSetRequest) returns (CreateRuleSetResponse);
+
+  rpc UpdateRuleSet(UpdateRuleSetRequest) returns (UpdateRuleSetResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
+
+  // The default Rule Set cannot be deleted while others exist.
+  rpc DeleteRuleSet(DeleteRuleSetRequest) returns (DeleteRuleSetResponse);
+
+  rpc SetDefaultRuleSet(SetDefaultRuleSetRequest) returns (SetDefaultRuleSetResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
+
+  // MarkRuleSetSeen moves the "last viewed" time of a Rule Set to now. Jobs
+  // first seen before it are not New any more.
+  rpc MarkRuleSetSeen(MarkRuleSetSeenRequest) returns (MarkRuleSetSeenResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
+}
+
+message SavedRuleSet {
+  int64 id = 1;
+  string name = 2;
+  bool is_default = 3;
+  // Absent when load_error is set.
+  rexxar.rules.v1.RuleSet rule_set = 4;
+  // Why the stored Rule Set does not load. It can be replaced or deleted.
+  string load_error = 5;
+  google.protobuf.Timestamp last_viewed_time = 6;
+}
+
+message ListRuleSetsRequest {}
+
+message ListRuleSetsResponse {
+  // By name.
+  repeated SavedRuleSet rule_sets = 1;
+}
+
+message GetRuleSetRequest {
+  int64 id = 1;
+}
+
+message GetRuleSetResponse {
+  SavedRuleSet rule_set = 1;
+}
+
+message CreateRuleSetRequest {
+  rexxar.rules.v1.RuleSet rule_set = 1;
+}
+
+message CreateRuleSetResponse {
+  SavedRuleSet rule_set = 1;
+}
+
+message UpdateRuleSetRequest {
+  int64 id = 1;
+  rexxar.rules.v1.RuleSet rule_set = 2;
+}
+
+message UpdateRuleSetResponse {
+  SavedRuleSet rule_set = 1;
+}
+
+message DeleteRuleSetRequest {
+  int64 id = 1;
+}
+
+message DeleteRuleSetResponse {}
+
+message SetDefaultRuleSetRequest {
+  int64 id = 1;
+}
+
+message SetDefaultRuleSetResponse {}
+
+message MarkRuleSetSeenRequest {
+  int64 id = 1;
+}
+
+message MarkRuleSetSeenResponse {
+  SavedRuleSet rule_set = 1;
+}

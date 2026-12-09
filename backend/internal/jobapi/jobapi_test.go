@@ -240,38 +240,3 @@ func TestListJobsWorkModeAndRedFlags(t *testing.T) {
 		t.Errorf("flag = %v", f)
 	}
 }
-
-func TestRerunNormalizer(t *testing.T) {
-	db := openStore(t)
-	c, err := db.CreateCompany(t.Context(), store.NewCompany{Name: "Acme", ATSKind: store.Greenhouse, Slug: "acme"})
-	if err != nil {
-		t.Fatal(err)
-	}
-	addJob(t, db, c.ID, "Engineer", 1, 0)
-	client := newClient(t, db)
-	rerun := func(companyID int64) int32 {
-		t.Helper()
-		res, err := client.RerunNormalizer(t.Context(), connect.NewRequest(&jobv1.RerunNormalizerRequest{CompanyId: companyID}))
-		if err != nil {
-			t.Fatal(err)
-		}
-		return res.Msg.GetQueued()
-	}
-	// The item that the new Snapshot queued is still waiting, so nothing is added.
-	if got := rerun(0); got != 0 {
-		t.Errorf("queued = %d with an item waiting", got)
-	}
-	item, err := db.ClaimWorkItem(t.Context(), []string{"normalize"}, time.Now(), time.Minute)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := db.CompleteWorkItem(t.Context(), item.ID); err != nil {
-		t.Fatal(err)
-	}
-	if got := rerun(c.ID + 1); got != 0 {
-		t.Errorf("queued = %d for another Company", got)
-	}
-	if got := rerun(c.ID); got != 1 {
-		t.Errorf("queued = %d", got)
-	}
-}

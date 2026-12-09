@@ -86,7 +86,7 @@ UPDATE work_items
 SET last_error = ?1,
     lease_expires_at = NULL,
     status = CASE WHEN attempts >= max_attempts THEN 'dead' ELSE 'queued' END,
-    run_after = CASE WHEN attempts >= max_attempts THEN run_after ELSE ?2 END
+    run_after = ?2
 WHERE id = ?3 AND status = 'leased'
 `
 

@@ -43,6 +43,17 @@ func (s *Store) DismissRedFlag(ctx context.Context, jobID int64, flagID string) 
 	return nil
 }
 
+// UndismissRedFlag shows a dismissed flag again. A flag that was not dismissed
+// is not an error.
+func (s *Store) UndismissRedFlag(ctx context.Context, jobID int64, flagID string) error {
+	_, err := s.conn.ExecContext(ctx,
+		`DELETE FROM job_dismissed_red_flags WHERE job_id = ? AND flag_id = ?`, jobID, flagID)
+	if err != nil {
+		return fmt.Errorf("undismiss red flag: %w", err)
+	}
+	return nil
+}
+
 // GetJobOverrides returns the zero value when the user has set no overrides.
 func (s *Store) GetJobOverrides(ctx context.Context, jobID int64) (JobOverrides, error) {
 	var out JobOverrides

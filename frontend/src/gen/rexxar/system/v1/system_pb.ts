@@ -4,13 +4,15 @@
 
 import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { Timestamp } from "@bufbuild/protobuf/wkt";
+import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file rexxar/system/v1/system.proto.
  */
 export const file_rexxar_system_v1_system: GenFile = /*@__PURE__*/
-  fileDesc("Ch1yZXh4YXIvc3lzdGVtL3YxL3N5c3RlbS5wcm90bxIQcmV4eGFyLnN5c3RlbS52MSISChBHZXRTdGF0dXNSZXF1ZXN0IlgKEUdldFN0YXR1c1Jlc3BvbnNlEg8KB3ZlcnNpb24YASABKAkSGgoSZGF0YWJhc2VfcmVhY2hhYmxlGAIgASgIEhYKDnNjaGVtYV92ZXJzaW9uGAMgASgDMmoKDVN5c3RlbVNlcnZpY2USWQoJR2V0U3RhdHVzEiIucmV4eGFyLnN5c3RlbS52MS5HZXRTdGF0dXNSZXF1ZXN0GiMucmV4eGFyLnN5c3RlbS52MS5HZXRTdGF0dXNSZXNwb25zZSIDkAIBQt0BChRjb20ucmV4eGFyLnN5c3RlbS52MUILU3lzdGVtUHJvdG9QAVpWZ2l0aHViLmNvbS9UaGVKb2tlcnNUaGllZi9yZXh4YXItam9iaHVudGVyL2JhY2tlbmQvZ2VuL3Byb3RvL3JleHhhci9zeXN0ZW0vdjE7c3lzdGVtdjGiAgNSU1iqAhBSZXh4YXIuU3lzdGVtLlYxygIQUmV4eGFyXFN5c3RlbVxWMeICHFJleHhhclxTeXN0ZW1cVjFcR1BCTWV0YWRhdGHqAhJSZXh4YXI6OlN5c3RlbTo6VjFiBnByb3RvMw");
+  fileDesc("Ch1yZXh4YXIvc3lzdGVtL3YxL3N5c3RlbS5wcm90bxIQcmV4eGFyLnN5c3RlbS52MSISChBHZXRTdGF0dXNSZXF1ZXN0IroBChFHZXRTdGF0dXNSZXNwb25zZRIPCgd2ZXJzaW9uGAEgASgJEhoKEmRhdGFiYXNlX3JlYWNoYWJsZRgCIAEoCBIWCg5zY2hlbWFfdmVyc2lvbhgDIAEoAxITCgtxdWV1ZV9kZXB0aBgEIAEoAxIXCg9kZWFkX2l0ZW1fY291bnQYBSABKAMSMgoObGFzdF9wb2xsX3RpbWUYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wMmoKDVN5c3RlbVNlcnZpY2USWQoJR2V0U3RhdHVzEiIucmV4eGFyLnN5c3RlbS52MS5HZXRTdGF0dXNSZXF1ZXN0GiMucmV4eGFyLnN5c3RlbS52MS5HZXRTdGF0dXNSZXNwb25zZSIDkAIBQt0BChRjb20ucmV4eGFyLnN5c3RlbS52MUILU3lzdGVtUHJvdG9QAVpWZ2l0aHViLmNvbS9UaGVKb2tlcnNUaGllZi9yZXh4YXItam9iaHVudGVyL2JhY2tlbmQvZ2VuL3Byb3RvL3JleHhhci9zeXN0ZW0vdjE7c3lzdGVtdjGiAgNSU1iqAhBSZXh4YXIuU3lzdGVtLlYxygIQUmV4eGFyXFN5c3RlbVxWMeICHFJleHhhclxTeXN0ZW1cVjFcR1BCTWV0YWRhdGHqAhJSZXh4YXI6OlN5c3RlbTo6VjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message rexxar.system.v1.GetStatusRequest
@@ -45,6 +47,27 @@ export type GetStatusResponse = Message<"rexxar.system.v1.GetStatusResponse"> & 
    * @generated from field: int64 schema_version = 3;
    */
   schemaVersion: bigint;
+
+  /**
+   * Work Items that wait or run.
+   *
+   * @generated from field: int64 queue_depth = 4;
+   */
+  queueDepth: bigint;
+
+  /**
+   * Work Items that failed too often and run no more.
+   *
+   * @generated from field: int64 dead_item_count = 5;
+   */
+  deadItemCount: bigint;
+
+  /**
+   * Absent before the first Poll.
+   *
+   * @generated from field: google.protobuf.Timestamp last_poll_time = 6;
+   */
+  lastPollTime?: Timestamp | undefined;
 };
 
 /**

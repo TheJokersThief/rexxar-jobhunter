@@ -3,17 +3,33 @@ syntax = "proto3";
 package rexxar.job.v1;
 
 import "google/protobuf/timestamp.proto";
+import "rexxar/rules/v1/rules.proto";
 
-// JobService reads Jobs and runs actions on them.
+// JobService reads Jobs and records the user's Overrides on them.
 service JobService {
-  // ListJobs returns Open Jobs that the user did not ignore, newest first.
+  // ListJobs scores Jobs with a Rule Set and returns one page of them.
   rpc ListJobs(ListJobsRequest) returns (ListJobsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
 
-  // RerunNormalizer queues each Job that an older version of the rules
-  // normalized.
-  rpc RerunNormalizer(RerunNormalizerRequest) returns (RerunNormalizerResponse) {
+  rpc GetJob(GetJobRequest) returns (GetJobResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+
+  // SetJobIgnored hides a Job from the list, or shows it again.
+  rpc SetJobIgnored(SetJobIgnoredRequest) returns (SetJobIgnoredResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
+
+  rpc SetJobWorkMode(SetJobWorkModeRequest) returns (SetJobWorkModeResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
+
+  rpc DismissRedFlag(DismissRedFlagRequest) returns (DismissRedFlagResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
+
+  rpc UndismissRedFlag(UndismissRedFlagRequest) returns (UndismissRedFlagResponse) {
     option idempotency_level = IDEMPOTENT;
   }
 }
@@ -39,6 +55,34 @@ message Job {
   string work_mode = 14;
   // The flags that the user did not dismiss, the most severe first.
   repeated RedFlag red_flags = 15;
+  // The sum of the weights of the Rules that applied.
+  int64 score = 16;
+  // One entry for each Rule, in the order of the Rule Set. Only ListJobs sets
+  // it.
+  repeated RuleMatch matches = 17;
+  // First seen after the saved Rule Set was last marked as seen. Only ListJobs
+  // with a saved Rule Set sets it.
+  bool is_new = 18;
+  bool closed = 19;
+  bool ignored = 20;
+  bool company_disabled = 21;
+}
+
+// RuleMatch is what one Rule found on one Job.
+message RuleMatch {
+  RuleOutcome outcome = 1;
+  // The Rule counted the Job as a match.
+  bool applied = 2;
+  // What the Rule added to the Score.
+  int32 points = 3;
+}
+
+enum RuleOutcome {
+  RULE_OUTCOME_UNSPECIFIED = 0;
+  RULE_OUTCOME_NOT_MATCHED = 1;
+  RULE_OUTCOME_MATCHED = 2;
+  // The Job lacks the data to tell.
+  RULE_OUTCOME_UNKNOWN = 3;
 }
 
 // RedFlag is a warning on a Job.
@@ -56,20 +100,102 @@ message ListJobsRequest {
   int32 page_size = 1;
   // Empty for the first page, else next_page_token of the page before.
   string page_token = 2;
+  // Neither means the default Rule Set, or newest first when none is saved.
+  oneof rule_set {
+    int64 rule_set_id = 3;
+    // A Rule Set that is not saved. It needs no name or schema version.
+    rexxar.rules.v1.RuleSet definition = 4;
+  }
+  bool show_closed = 5;
+  bool show_ignored = 6;
+  bool show_disabled_companies = 7;
+  JobSort sort = 8;
+}
+
+enum JobSort {
+  // The same as JOB_SORT_SCORE.
+  JOB_SORT_UNSPECIFIED = 0;
+  // Score, then newest.
+  JOB_SORT_SCORE = 1;
+  // Newest first.
+  JOB_SORT_AGE = 2;
+  JOB_SORT_TITLE = 3;
 }
 
 message ListJobsResponse {
   repeated Job jobs = 1;
   // Empty on the last page.
   string next_page_token = 2;
+  // Number of Jobs on all pages.
+  int32 total_count = 3;
+  // The saved Rule Set that was used. Zero for a definition or for none.
+  int64 rule_set_id = 4;
 }
 
-message RerunNormalizerRequest {
-  // Zero means all Companies.
-  int64 company_id = 1;
+message GetJobRequest {
+  int64 id = 1;
 }
 
-message RerunNormalizerResponse {
-  // Number of Jobs that were added to the queue.
-  int32 queued = 1;
+message GetJobResponse {
+  Job job = 1;
+  string description = 2;
+  // One for each dimension.
+  repeated Category categories = 3;
+  // All flags, dismissed or not, the most severe first.
+  repeated JobRedFlag red_flags = 4;
+  // Oldest first. At most the newest 50.
+  repeated SnapshotEntry snapshots = 5;
 }
+
+// Category is the effective value of a Job on one dimension.
+message Category {
+  rexxar.rules.v1.CategoryDimension dimension = 1;
+  // "unknown" when no source gives a value.
+  string value = 2;
+  // "override", "ats", "llm" or "keyword". Empty for an unknown value.
+  string source = 3;
+}
+
+message JobRedFlag {
+  RedFlag flag = 1;
+  // "rule" or "llm".
+  string source = 2;
+  bool dismissed = 3;
+}
+
+// SnapshotEntry is one point of the history of a Job.
+message SnapshotEntry {
+  google.protobuf.Timestamp fetched_time = 1;
+  // Fields that differ from the Snapshot before. Empty for the first one, and
+  // for a change that is in no field that the app reads.
+  repeated string changed_fields = 2;
+}
+
+message SetJobIgnoredRequest {
+  int64 id = 1;
+  bool ignored = 2;
+}
+
+message SetJobIgnoredResponse {}
+
+message SetJobWorkModeRequest {
+  int64 id = 1;
+  // "onsite", "hybrid" or "remote". Empty removes the Override.
+  string work_mode = 2;
+}
+
+message SetJobWorkModeResponse {}
+
+message DismissRedFlagRequest {
+  int64 job_id = 1;
+  string flag_id = 2;
+}
+
+message DismissRedFlagResponse {}
+
+message UndismissRedFlagRequest {
+  int64 job_id = 1;
+  string flag_id = 2;
+}
+
+message UndismissRedFlagResponse {}

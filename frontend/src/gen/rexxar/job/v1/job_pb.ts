@@ -2,17 +2,19 @@
 // @generated from file rexxar/job/v1/job.proto (package rexxar.job.v1, syntax proto3)
 /* eslint-disable */
 
-import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
-import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
+import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
+import type { CategoryDimension, RuleSet } from "../../rules/v1/rules_pb";
+import { file_rexxar_rules_v1_rules } from "../../rules/v1/rules_pb";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file rexxar/job/v1/job.proto.
  */
 export const file_rexxar_job_v1_job: GenFile = /*@__PURE__*/
-  fileDesc("ChdyZXh4YXIvam9iL3YxL2pvYi5wcm90bxINcmV4eGFyLmpvYi52MSKnAwoDSm9iEgoKAmlkGAEgASgDEhIKCmNvbXBhbnlfaWQYAiABKAMSFAoMY29tcGFueV9uYW1lGAMgASgJEg0KBXRpdGxlGAQgASgJEgsKA3VybBgFIAEoCRISCgpkZXBhcnRtZW50GAYgASgJEhEKCWxvY2F0aW9ucxgHIAMoCRIXCgpzYWxhcnlfbWluGAggASgDSACIAQESFwoKc2FsYXJ5X21heBgJIAEoA0gBiAEBEhcKD3NhbGFyeV9jdXJyZW5jeRgKIAEoCRIXCg9lbXBsb3ltZW50X3R5cGUYCyABKAkSMwoPZmlyc3Rfc2Vlbl90aW1lGAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIyCg5hZ2VfYmFzaXNfdGltZRgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEQoJd29ya19tb2RlGA4gASgJEikKCXJlZF9mbGFncxgPIAMoCzIWLnJleHhhci5qb2IudjEuUmVkRmxhZ0INCgtfc2FsYXJ5X21pbkINCgtfc2FsYXJ5X21heCJJCgdSZWRGbGFnEgoKAmlkGAEgASgJEhAKCHNldmVyaXR5GAIgASgJEg4KBnJlYXNvbhgDIAEoCRIQCghldmlkZW5jZRgEIAEoCSI4Cg9MaXN0Sm9ic1JlcXVlc3QSEQoJcGFnZV9zaXplGAEgASgFEhIKCnBhZ2VfdG9rZW4YAiABKAkiTQoQTGlzdEpvYnNSZXNwb25zZRIgCgRqb2JzGAEgAygLMhIucmV4eGFyLmpvYi52MS5Kb2ISFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIiwKFlJlcnVuTm9ybWFsaXplclJlcXVlc3QSEgoKY29tcGFueV9pZBgBIAEoAyIpChdSZXJ1bk5vcm1hbGl6ZXJSZXNwb25zZRIOCgZxdWV1ZWQYASABKAUyxQEKCkpvYlNlcnZpY2USUAoITGlzdEpvYnMSHi5yZXh4YXIuam9iLnYxLkxpc3RKb2JzUmVxdWVzdBofLnJleHhhci5qb2IudjEuTGlzdEpvYnNSZXNwb25zZSIDkAIBEmUKD1JlcnVuTm9ybWFsaXplchIlLnJleHhhci5qb2IudjEuUmVydW5Ob3JtYWxpemVyUmVxdWVzdBomLnJleHhhci5qb2IudjEuUmVydW5Ob3JtYWxpemVyUmVzcG9uc2UiA5ACAkLFAQoRY29tLnJleHhhci5qb2IudjFCCEpvYlByb3RvUAFaUGdpdGh1Yi5jb20vVGhlSm9rZXJzVGhpZWYvcmV4eGFyLWpvYmh1bnRlci9iYWNrZW5kL2dlbi9wcm90by9yZXh4YXIvam9iL3YxO2pvYnYxogIDUkpYqgINUmV4eGFyLkpvYi5WMcoCDVJleHhhclxKb2JcVjHiAhlSZXh4YXJcSm9iXFYxXEdQQk1ldGFkYXRh6gIPUmV4eGFyOjpKb2I6OlYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
+  fileDesc("ChdyZXh4YXIvam9iL3YxL2pvYi5wcm90bxINcmV4eGFyLmpvYi52MSKsBAoDSm9iEgoKAmlkGAEgASgDEhIKCmNvbXBhbnlfaWQYAiABKAMSFAoMY29tcGFueV9uYW1lGAMgASgJEg0KBXRpdGxlGAQgASgJEgsKA3VybBgFIAEoCRISCgpkZXBhcnRtZW50GAYgASgJEhEKCWxvY2F0aW9ucxgHIAMoCRIXCgpzYWxhcnlfbWluGAggASgDSACIAQESFwoKc2FsYXJ5X21heBgJIAEoA0gBiAEBEhcKD3NhbGFyeV9jdXJyZW5jeRgKIAEoCRIXCg9lbXBsb3ltZW50X3R5cGUYCyABKAkSMwoPZmlyc3Rfc2Vlbl90aW1lGAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIyCg5hZ2VfYmFzaXNfdGltZRgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEQoJd29ya19tb2RlGA4gASgJEikKCXJlZF9mbGFncxgPIAMoCzIWLnJleHhhci5qb2IudjEuUmVkRmxhZxINCgVzY29yZRgQIAEoAxIpCgdtYXRjaGVzGBEgAygLMhgucmV4eGFyLmpvYi52MS5SdWxlTWF0Y2gSDgoGaXNfbmV3GBIgASgIEg4KBmNsb3NlZBgTIAEoCBIPCgdpZ25vcmVkGBQgASgIEhgKEGNvbXBhbnlfZGlzYWJsZWQYFSABKAhCDQoLX3NhbGFyeV9taW5CDQoLX3NhbGFyeV9tYXgiWQoJUnVsZU1hdGNoEisKB291dGNvbWUYASABKA4yGi5yZXh4YXIuam9iLnYxLlJ1bGVPdXRjb21lEg8KB2FwcGxpZWQYAiABKAgSDgoGcG9pbnRzGAMgASgFIkkKB1JlZEZsYWcSCgoCaWQYASABKAkSEAoIc2V2ZXJpdHkYAiABKAkSDgoGcmVhc29uGAMgASgJEhAKCGV2aWRlbmNlGAQgASgJIv0BCg9MaXN0Sm9ic1JlcXVlc3QSEQoJcGFnZV9zaXplGAEgASgFEhIKCnBhZ2VfdG9rZW4YAiABKAkSFQoLcnVsZV9zZXRfaWQYAyABKANIABIuCgpkZWZpbml0aW9uGAQgASgLMhgucmV4eGFyLnJ1bGVzLnYxLlJ1bGVTZXRIABITCgtzaG93X2Nsb3NlZBgFIAEoCBIUCgxzaG93X2lnbm9yZWQYBiABKAgSHwoXc2hvd19kaXNhYmxlZF9jb21wYW5pZXMYByABKAgSJAoEc29ydBgIIAEoDjIWLnJleHhhci5qb2IudjEuSm9iU29ydEIKCghydWxlX3NldCJ3ChBMaXN0Sm9ic1Jlc3BvbnNlEiAKBGpvYnMYASADKAsyEi5yZXh4YXIuam9iLnYxLkpvYhIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkSEwoLdG90YWxfY291bnQYAyABKAUSEwoLcnVsZV9zZXRfaWQYBCABKAMiGwoNR2V0Sm9iUmVxdWVzdBIKCgJpZBgBIAEoAyLSAQoOR2V0Sm9iUmVzcG9uc2USHwoDam9iGAEgASgLMhIucmV4eGFyLmpvYi52MS5Kb2ISEwoLZGVzY3JpcHRpb24YAiABKAkSKwoKY2F0ZWdvcmllcxgDIAMoCzIXLnJleHhhci5qb2IudjEuQ2F0ZWdvcnkSLAoJcmVkX2ZsYWdzGAQgAygLMhkucmV4eGFyLmpvYi52MS5Kb2JSZWRGbGFnEi8KCXNuYXBzaG90cxgFIAMoCzIcLnJleHhhci5qb2IudjEuU25hcHNob3RFbnRyeSJgCghDYXRlZ29yeRI1CglkaW1lbnNpb24YASABKA4yIi5yZXh4YXIucnVsZXMudjEuQ2F0ZWdvcnlEaW1lbnNpb24SDQoFdmFsdWUYAiABKAkSDgoGc291cmNlGAMgASgJIlUKCkpvYlJlZEZsYWcSJAoEZmxhZxgBIAEoCzIWLnJleHhhci5qb2IudjEuUmVkRmxhZxIOCgZzb3VyY2UYAiABKAkSEQoJZGlzbWlzc2VkGAMgASgIIlkKDVNuYXBzaG90RW50cnkSMAoMZmV0Y2hlZF90aW1lGAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIWCg5jaGFuZ2VkX2ZpZWxkcxgCIAMoCSIzChRTZXRKb2JJZ25vcmVkUmVxdWVzdBIKCgJpZBgBIAEoAxIPCgdpZ25vcmVkGAIgASgIIhcKFVNldEpvYklnbm9yZWRSZXNwb25zZSI2ChVTZXRKb2JXb3JrTW9kZVJlcXVlc3QSCgoCaWQYASABKAMSEQoJd29ya19tb2RlGAIgASgJIhgKFlNldEpvYldvcmtNb2RlUmVzcG9uc2UiOAoVRGlzbWlzc1JlZEZsYWdSZXF1ZXN0Eg4KBmpvYl9pZBgBIAEoAxIPCgdmbGFnX2lkGAIgASgJIhgKFkRpc21pc3NSZWRGbGFnUmVzcG9uc2UiOgoXVW5kaXNtaXNzUmVkRmxhZ1JlcXVlc3QSDgoGam9iX2lkGAEgASgDEg8KB2ZsYWdfaWQYAiABKAkiGgoYVW5kaXNtaXNzUmVkRmxhZ1Jlc3BvbnNlKn0KC1J1bGVPdXRjb21lEhwKGFJVTEVfT1VUQ09NRV9VTlNQRUNJRklFRBAAEhwKGFJVTEVfT1VUQ09NRV9OT1RfTUFUQ0hFRBABEhgKFFJVTEVfT1VUQ09NRV9NQVRDSEVEEAISGAoUUlVMRV9PVVRDT01FX1VOS05PV04QAypdCgdKb2JTb3J0EhgKFEpPQl9TT1JUX1VOU1BFQ0lGSUVEEAASEgoOSk9CX1NPUlRfU0NPUkUQARIQCgxKT0JfU09SVF9BR0UQAhISCg5KT0JfU09SVF9USVRMRRADMr0ECgpKb2JTZXJ2aWNlElAKCExpc3RKb2JzEh4ucmV4eGFyLmpvYi52MS5MaXN0Sm9ic1JlcXVlc3QaHy5yZXh4YXIuam9iLnYxLkxpc3RKb2JzUmVzcG9uc2UiA5ACARJKCgZHZXRKb2ISHC5yZXh4YXIuam9iLnYxLkdldEpvYlJlcXVlc3QaHS5yZXh4YXIuam9iLnYxLkdldEpvYlJlc3BvbnNlIgOQAgESXwoNU2V0Sm9iSWdub3JlZBIjLnJleHhhci5qb2IudjEuU2V0Sm9iSWdub3JlZFJlcXVlc3QaJC5yZXh4YXIuam9iLnYxLlNldEpvYklnbm9yZWRSZXNwb25zZSIDkAICEmIKDlNldEpvYldvcmtNb2RlEiQucmV4eGFyLmpvYi52MS5TZXRKb2JXb3JrTW9kZVJlcXVlc3QaJS5yZXh4YXIuam9iLnYxLlNldEpvYldvcmtNb2RlUmVzcG9uc2UiA5ACAhJiCg5EaXNtaXNzUmVkRmxhZxIkLnJleHhhci5qb2IudjEuRGlzbWlzc1JlZEZsYWdSZXF1ZXN0GiUucmV4eGFyLmpvYi52MS5EaXNtaXNzUmVkRmxhZ1Jlc3BvbnNlIgOQAgISaAoQVW5kaXNtaXNzUmVkRmxhZxImLnJleHhhci5qb2IudjEuVW5kaXNtaXNzUmVkRmxhZ1JlcXVlc3QaJy5yZXh4YXIuam9iLnYxLlVuZGlzbWlzc1JlZEZsYWdSZXNwb25zZSIDkAICQsUBChFjb20ucmV4eGFyLmpvYi52MUIISm9iUHJvdG9QAVpQZ2l0aHViLmNvbS9UaGVKb2tlcnNUaGllZi9yZXh4YXItam9iaHVudGVyL2JhY2tlbmQvZ2VuL3Byb3RvL3JleHhhci9qb2IvdjE7am9idjGiAgNSSliqAg1SZXh4YXIuSm9iLlYxygINUmV4eGFyXEpvYlxWMeICGVJleHhhclxKb2JcVjFcR1BCTWV0YWRhdGHqAg9SZXh4YXI6OkpvYjo6VjFiBnByb3RvMw", [file_google_protobuf_timestamp, file_rexxar_rules_v1_rules]);
 
 /**
  * @generated from message rexxar.job.v1.Job
@@ -101,6 +103,44 @@ export type Job = Message<"rexxar.job.v1.Job"> & {
    * @generated from field: repeated rexxar.job.v1.RedFlag red_flags = 15;
    */
   redFlags: RedFlag[];
+
+  /**
+   * The sum of the weights of the Rules that applied.
+   *
+   * @generated from field: int64 score = 16;
+   */
+  score: bigint;
+
+  /**
+   * One entry for each Rule, in the order of the Rule Set. Only ListJobs sets
+   * it.
+   *
+   * @generated from field: repeated rexxar.job.v1.RuleMatch matches = 17;
+   */
+  matches: RuleMatch[];
+
+  /**
+   * First seen after the saved Rule Set was last marked as seen. Only ListJobs
+   * with a saved Rule Set sets it.
+   *
+   * @generated from field: bool is_new = 18;
+   */
+  isNew: boolean;
+
+  /**
+   * @generated from field: bool closed = 19;
+   */
+  closed: boolean;
+
+  /**
+   * @generated from field: bool ignored = 20;
+   */
+  ignored: boolean;
+
+  /**
+   * @generated from field: bool company_disabled = 21;
+   */
+  companyDisabled: boolean;
 };
 
 /**
@@ -109,6 +149,39 @@ export type Job = Message<"rexxar.job.v1.Job"> & {
  */
 export const JobSchema: GenMessage<Job> = /*@__PURE__*/
   messageDesc(file_rexxar_job_v1_job, 0);
+
+/**
+ * RuleMatch is what one Rule found on one Job.
+ *
+ * @generated from message rexxar.job.v1.RuleMatch
+ */
+export type RuleMatch = Message<"rexxar.job.v1.RuleMatch"> & {
+  /**
+   * @generated from field: rexxar.job.v1.RuleOutcome outcome = 1;
+   */
+  outcome: RuleOutcome;
+
+  /**
+   * The Rule counted the Job as a match.
+   *
+   * @generated from field: bool applied = 2;
+   */
+  applied: boolean;
+
+  /**
+   * What the Rule added to the Score.
+   *
+   * @generated from field: int32 points = 3;
+   */
+  points: number;
+};
+
+/**
+ * Describes the message rexxar.job.v1.RuleMatch.
+ * Use `create(RuleMatchSchema)` to create a new message.
+ */
+export const RuleMatchSchema: GenMessage<RuleMatch> = /*@__PURE__*/
+  messageDesc(file_rexxar_job_v1_job, 1);
 
 /**
  * RedFlag is a warning on a Job.
@@ -146,7 +219,7 @@ export type RedFlag = Message<"rexxar.job.v1.RedFlag"> & {
  * Use `create(RedFlagSchema)` to create a new message.
  */
 export const RedFlagSchema: GenMessage<RedFlag> = /*@__PURE__*/
-  messageDesc(file_rexxar_job_v1_job, 1);
+  messageDesc(file_rexxar_job_v1_job, 2);
 
 /**
  * @generated from message rexxar.job.v1.ListJobsRequest
@@ -165,6 +238,47 @@ export type ListJobsRequest = Message<"rexxar.job.v1.ListJobsRequest"> & {
    * @generated from field: string page_token = 2;
    */
   pageToken: string;
+
+  /**
+   * Neither means the default Rule Set, or newest first when none is saved.
+   *
+   * @generated from oneof rexxar.job.v1.ListJobsRequest.rule_set
+   */
+  ruleSet: {
+    /**
+     * @generated from field: int64 rule_set_id = 3;
+     */
+    value: bigint;
+    case: "ruleSetId";
+  } | {
+    /**
+     * A Rule Set that is not saved. It needs no name or schema version.
+     *
+     * @generated from field: rexxar.rules.v1.RuleSet definition = 4;
+     */
+    value: RuleSet;
+    case: "definition";
+  } | { case: undefined; value?: undefined };
+
+  /**
+   * @generated from field: bool show_closed = 5;
+   */
+  showClosed: boolean;
+
+  /**
+   * @generated from field: bool show_ignored = 6;
+   */
+  showIgnored: boolean;
+
+  /**
+   * @generated from field: bool show_disabled_companies = 7;
+   */
+  showDisabledCompanies: boolean;
+
+  /**
+   * @generated from field: rexxar.job.v1.JobSort sort = 8;
+   */
+  sort: JobSort;
 };
 
 /**
@@ -172,7 +286,7 @@ export type ListJobsRequest = Message<"rexxar.job.v1.ListJobsRequest"> & {
  * Use `create(ListJobsRequestSchema)` to create a new message.
  */
 export const ListJobsRequestSchema: GenMessage<ListJobsRequest> = /*@__PURE__*/
-  messageDesc(file_rexxar_job_v1_job, 2);
+  messageDesc(file_rexxar_job_v1_job, 3);
 
 /**
  * @generated from message rexxar.job.v1.ListJobsResponse
@@ -189,6 +303,20 @@ export type ListJobsResponse = Message<"rexxar.job.v1.ListJobsResponse"> & {
    * @generated from field: string next_page_token = 2;
    */
   nextPageToken: string;
+
+  /**
+   * Number of Jobs on all pages.
+   *
+   * @generated from field: int32 total_count = 3;
+   */
+  totalCount: number;
+
+  /**
+   * The saved Rule Set that was used. Zero for a definition or for none.
+   *
+   * @generated from field: int64 rule_set_id = 4;
+   */
+  ruleSetId: bigint;
 };
 
 /**
@@ -196,54 +324,377 @@ export type ListJobsResponse = Message<"rexxar.job.v1.ListJobsResponse"> & {
  * Use `create(ListJobsResponseSchema)` to create a new message.
  */
 export const ListJobsResponseSchema: GenMessage<ListJobsResponse> = /*@__PURE__*/
-  messageDesc(file_rexxar_job_v1_job, 3);
-
-/**
- * @generated from message rexxar.job.v1.RerunNormalizerRequest
- */
-export type RerunNormalizerRequest = Message<"rexxar.job.v1.RerunNormalizerRequest"> & {
-  /**
-   * Zero means all Companies.
-   *
-   * @generated from field: int64 company_id = 1;
-   */
-  companyId: bigint;
-};
-
-/**
- * Describes the message rexxar.job.v1.RerunNormalizerRequest.
- * Use `create(RerunNormalizerRequestSchema)` to create a new message.
- */
-export const RerunNormalizerRequestSchema: GenMessage<RerunNormalizerRequest> = /*@__PURE__*/
   messageDesc(file_rexxar_job_v1_job, 4);
 
 /**
- * @generated from message rexxar.job.v1.RerunNormalizerResponse
+ * @generated from message rexxar.job.v1.GetJobRequest
  */
-export type RerunNormalizerResponse = Message<"rexxar.job.v1.RerunNormalizerResponse"> & {
+export type GetJobRequest = Message<"rexxar.job.v1.GetJobRequest"> & {
   /**
-   * Number of Jobs that were added to the queue.
-   *
-   * @generated from field: int32 queued = 1;
+   * @generated from field: int64 id = 1;
    */
-  queued: number;
+  id: bigint;
 };
 
 /**
- * Describes the message rexxar.job.v1.RerunNormalizerResponse.
- * Use `create(RerunNormalizerResponseSchema)` to create a new message.
+ * Describes the message rexxar.job.v1.GetJobRequest.
+ * Use `create(GetJobRequestSchema)` to create a new message.
  */
-export const RerunNormalizerResponseSchema: GenMessage<RerunNormalizerResponse> = /*@__PURE__*/
+export const GetJobRequestSchema: GenMessage<GetJobRequest> = /*@__PURE__*/
   messageDesc(file_rexxar_job_v1_job, 5);
 
 /**
- * JobService reads Jobs and runs actions on them.
+ * @generated from message rexxar.job.v1.GetJobResponse
+ */
+export type GetJobResponse = Message<"rexxar.job.v1.GetJobResponse"> & {
+  /**
+   * @generated from field: rexxar.job.v1.Job job = 1;
+   */
+  job?: Job | undefined;
+
+  /**
+   * @generated from field: string description = 2;
+   */
+  description: string;
+
+  /**
+   * One for each dimension.
+   *
+   * @generated from field: repeated rexxar.job.v1.Category categories = 3;
+   */
+  categories: Category[];
+
+  /**
+   * All flags, dismissed or not, the most severe first.
+   *
+   * @generated from field: repeated rexxar.job.v1.JobRedFlag red_flags = 4;
+   */
+  redFlags: JobRedFlag[];
+
+  /**
+   * Oldest first. At most the newest 50.
+   *
+   * @generated from field: repeated rexxar.job.v1.SnapshotEntry snapshots = 5;
+   */
+  snapshots: SnapshotEntry[];
+};
+
+/**
+ * Describes the message rexxar.job.v1.GetJobResponse.
+ * Use `create(GetJobResponseSchema)` to create a new message.
+ */
+export const GetJobResponseSchema: GenMessage<GetJobResponse> = /*@__PURE__*/
+  messageDesc(file_rexxar_job_v1_job, 6);
+
+/**
+ * Category is the effective value of a Job on one dimension.
+ *
+ * @generated from message rexxar.job.v1.Category
+ */
+export type Category = Message<"rexxar.job.v1.Category"> & {
+  /**
+   * @generated from field: rexxar.rules.v1.CategoryDimension dimension = 1;
+   */
+  dimension: CategoryDimension;
+
+  /**
+   * "unknown" when no source gives a value.
+   *
+   * @generated from field: string value = 2;
+   */
+  value: string;
+
+  /**
+   * "override", "ats", "llm" or "keyword". Empty for an unknown value.
+   *
+   * @generated from field: string source = 3;
+   */
+  source: string;
+};
+
+/**
+ * Describes the message rexxar.job.v1.Category.
+ * Use `create(CategorySchema)` to create a new message.
+ */
+export const CategorySchema: GenMessage<Category> = /*@__PURE__*/
+  messageDesc(file_rexxar_job_v1_job, 7);
+
+/**
+ * @generated from message rexxar.job.v1.JobRedFlag
+ */
+export type JobRedFlag = Message<"rexxar.job.v1.JobRedFlag"> & {
+  /**
+   * @generated from field: rexxar.job.v1.RedFlag flag = 1;
+   */
+  flag?: RedFlag | undefined;
+
+  /**
+   * "rule" or "llm".
+   *
+   * @generated from field: string source = 2;
+   */
+  source: string;
+
+  /**
+   * @generated from field: bool dismissed = 3;
+   */
+  dismissed: boolean;
+};
+
+/**
+ * Describes the message rexxar.job.v1.JobRedFlag.
+ * Use `create(JobRedFlagSchema)` to create a new message.
+ */
+export const JobRedFlagSchema: GenMessage<JobRedFlag> = /*@__PURE__*/
+  messageDesc(file_rexxar_job_v1_job, 8);
+
+/**
+ * SnapshotEntry is one point of the history of a Job.
+ *
+ * @generated from message rexxar.job.v1.SnapshotEntry
+ */
+export type SnapshotEntry = Message<"rexxar.job.v1.SnapshotEntry"> & {
+  /**
+   * @generated from field: google.protobuf.Timestamp fetched_time = 1;
+   */
+  fetchedTime?: Timestamp | undefined;
+
+  /**
+   * Fields that differ from the Snapshot before. Empty for the first one, and
+   * for a change that is in no field that the app reads.
+   *
+   * @generated from field: repeated string changed_fields = 2;
+   */
+  changedFields: string[];
+};
+
+/**
+ * Describes the message rexxar.job.v1.SnapshotEntry.
+ * Use `create(SnapshotEntrySchema)` to create a new message.
+ */
+export const SnapshotEntrySchema: GenMessage<SnapshotEntry> = /*@__PURE__*/
+  messageDesc(file_rexxar_job_v1_job, 9);
+
+/**
+ * @generated from message rexxar.job.v1.SetJobIgnoredRequest
+ */
+export type SetJobIgnoredRequest = Message<"rexxar.job.v1.SetJobIgnoredRequest"> & {
+  /**
+   * @generated from field: int64 id = 1;
+   */
+  id: bigint;
+
+  /**
+   * @generated from field: bool ignored = 2;
+   */
+  ignored: boolean;
+};
+
+/**
+ * Describes the message rexxar.job.v1.SetJobIgnoredRequest.
+ * Use `create(SetJobIgnoredRequestSchema)` to create a new message.
+ */
+export const SetJobIgnoredRequestSchema: GenMessage<SetJobIgnoredRequest> = /*@__PURE__*/
+  messageDesc(file_rexxar_job_v1_job, 10);
+
+/**
+ * @generated from message rexxar.job.v1.SetJobIgnoredResponse
+ */
+export type SetJobIgnoredResponse = Message<"rexxar.job.v1.SetJobIgnoredResponse"> & {
+};
+
+/**
+ * Describes the message rexxar.job.v1.SetJobIgnoredResponse.
+ * Use `create(SetJobIgnoredResponseSchema)` to create a new message.
+ */
+export const SetJobIgnoredResponseSchema: GenMessage<SetJobIgnoredResponse> = /*@__PURE__*/
+  messageDesc(file_rexxar_job_v1_job, 11);
+
+/**
+ * @generated from message rexxar.job.v1.SetJobWorkModeRequest
+ */
+export type SetJobWorkModeRequest = Message<"rexxar.job.v1.SetJobWorkModeRequest"> & {
+  /**
+   * @generated from field: int64 id = 1;
+   */
+  id: bigint;
+
+  /**
+   * "onsite", "hybrid" or "remote". Empty removes the Override.
+   *
+   * @generated from field: string work_mode = 2;
+   */
+  workMode: string;
+};
+
+/**
+ * Describes the message rexxar.job.v1.SetJobWorkModeRequest.
+ * Use `create(SetJobWorkModeRequestSchema)` to create a new message.
+ */
+export const SetJobWorkModeRequestSchema: GenMessage<SetJobWorkModeRequest> = /*@__PURE__*/
+  messageDesc(file_rexxar_job_v1_job, 12);
+
+/**
+ * @generated from message rexxar.job.v1.SetJobWorkModeResponse
+ */
+export type SetJobWorkModeResponse = Message<"rexxar.job.v1.SetJobWorkModeResponse"> & {
+};
+
+/**
+ * Describes the message rexxar.job.v1.SetJobWorkModeResponse.
+ * Use `create(SetJobWorkModeResponseSchema)` to create a new message.
+ */
+export const SetJobWorkModeResponseSchema: GenMessage<SetJobWorkModeResponse> = /*@__PURE__*/
+  messageDesc(file_rexxar_job_v1_job, 13);
+
+/**
+ * @generated from message rexxar.job.v1.DismissRedFlagRequest
+ */
+export type DismissRedFlagRequest = Message<"rexxar.job.v1.DismissRedFlagRequest"> & {
+  /**
+   * @generated from field: int64 job_id = 1;
+   */
+  jobId: bigint;
+
+  /**
+   * @generated from field: string flag_id = 2;
+   */
+  flagId: string;
+};
+
+/**
+ * Describes the message rexxar.job.v1.DismissRedFlagRequest.
+ * Use `create(DismissRedFlagRequestSchema)` to create a new message.
+ */
+export const DismissRedFlagRequestSchema: GenMessage<DismissRedFlagRequest> = /*@__PURE__*/
+  messageDesc(file_rexxar_job_v1_job, 14);
+
+/**
+ * @generated from message rexxar.job.v1.DismissRedFlagResponse
+ */
+export type DismissRedFlagResponse = Message<"rexxar.job.v1.DismissRedFlagResponse"> & {
+};
+
+/**
+ * Describes the message rexxar.job.v1.DismissRedFlagResponse.
+ * Use `create(DismissRedFlagResponseSchema)` to create a new message.
+ */
+export const DismissRedFlagResponseSchema: GenMessage<DismissRedFlagResponse> = /*@__PURE__*/
+  messageDesc(file_rexxar_job_v1_job, 15);
+
+/**
+ * @generated from message rexxar.job.v1.UndismissRedFlagRequest
+ */
+export type UndismissRedFlagRequest = Message<"rexxar.job.v1.UndismissRedFlagRequest"> & {
+  /**
+   * @generated from field: int64 job_id = 1;
+   */
+  jobId: bigint;
+
+  /**
+   * @generated from field: string flag_id = 2;
+   */
+  flagId: string;
+};
+
+/**
+ * Describes the message rexxar.job.v1.UndismissRedFlagRequest.
+ * Use `create(UndismissRedFlagRequestSchema)` to create a new message.
+ */
+export const UndismissRedFlagRequestSchema: GenMessage<UndismissRedFlagRequest> = /*@__PURE__*/
+  messageDesc(file_rexxar_job_v1_job, 16);
+
+/**
+ * @generated from message rexxar.job.v1.UndismissRedFlagResponse
+ */
+export type UndismissRedFlagResponse = Message<"rexxar.job.v1.UndismissRedFlagResponse"> & {
+};
+
+/**
+ * Describes the message rexxar.job.v1.UndismissRedFlagResponse.
+ * Use `create(UndismissRedFlagResponseSchema)` to create a new message.
+ */
+export const UndismissRedFlagResponseSchema: GenMessage<UndismissRedFlagResponse> = /*@__PURE__*/
+  messageDesc(file_rexxar_job_v1_job, 17);
+
+/**
+ * @generated from enum rexxar.job.v1.RuleOutcome
+ */
+export enum RuleOutcome {
+  /**
+   * @generated from enum value: RULE_OUTCOME_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: RULE_OUTCOME_NOT_MATCHED = 1;
+   */
+  NOT_MATCHED = 1,
+
+  /**
+   * @generated from enum value: RULE_OUTCOME_MATCHED = 2;
+   */
+  MATCHED = 2,
+
+  /**
+   * The Job lacks the data to tell.
+   *
+   * @generated from enum value: RULE_OUTCOME_UNKNOWN = 3;
+   */
+  UNKNOWN = 3,
+}
+
+/**
+ * Describes the enum rexxar.job.v1.RuleOutcome.
+ */
+export const RuleOutcomeSchema: GenEnum<RuleOutcome> = /*@__PURE__*/
+  enumDesc(file_rexxar_job_v1_job, 0);
+
+/**
+ * @generated from enum rexxar.job.v1.JobSort
+ */
+export enum JobSort {
+  /**
+   * The same as JOB_SORT_SCORE.
+   *
+   * @generated from enum value: JOB_SORT_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Score, then newest.
+   *
+   * @generated from enum value: JOB_SORT_SCORE = 1;
+   */
+  SCORE = 1,
+
+  /**
+   * Newest first.
+   *
+   * @generated from enum value: JOB_SORT_AGE = 2;
+   */
+  AGE = 2,
+
+  /**
+   * @generated from enum value: JOB_SORT_TITLE = 3;
+   */
+  TITLE = 3,
+}
+
+/**
+ * Describes the enum rexxar.job.v1.JobSort.
+ */
+export const JobSortSchema: GenEnum<JobSort> = /*@__PURE__*/
+  enumDesc(file_rexxar_job_v1_job, 1);
+
+/**
+ * JobService reads Jobs and records the user's Overrides on them.
  *
  * @generated from service rexxar.job.v1.JobService
  */
 export const JobService: GenService<{
   /**
-   * ListJobs returns Open Jobs that the user did not ignore, newest first.
+   * ListJobs scores Jobs with a Rule Set and returns one page of them.
    *
    * @generated from rpc rexxar.job.v1.JobService.ListJobs
    */
@@ -253,15 +704,46 @@ export const JobService: GenService<{
     output: typeof ListJobsResponseSchema;
   },
   /**
-   * RerunNormalizer queues each Job that an older version of the rules
-   * normalized.
-   *
-   * @generated from rpc rexxar.job.v1.JobService.RerunNormalizer
+   * @generated from rpc rexxar.job.v1.JobService.GetJob
    */
-  rerunNormalizer: {
+  getJob: {
     methodKind: "unary";
-    input: typeof RerunNormalizerRequestSchema;
-    output: typeof RerunNormalizerResponseSchema;
+    input: typeof GetJobRequestSchema;
+    output: typeof GetJobResponseSchema;
+  },
+  /**
+   * SetJobIgnored hides a Job from the list, or shows it again.
+   *
+   * @generated from rpc rexxar.job.v1.JobService.SetJobIgnored
+   */
+  setJobIgnored: {
+    methodKind: "unary";
+    input: typeof SetJobIgnoredRequestSchema;
+    output: typeof SetJobIgnoredResponseSchema;
+  },
+  /**
+   * @generated from rpc rexxar.job.v1.JobService.SetJobWorkMode
+   */
+  setJobWorkMode: {
+    methodKind: "unary";
+    input: typeof SetJobWorkModeRequestSchema;
+    output: typeof SetJobWorkModeResponseSchema;
+  },
+  /**
+   * @generated from rpc rexxar.job.v1.JobService.DismissRedFlag
+   */
+  dismissRedFlag: {
+    methodKind: "unary";
+    input: typeof DismissRedFlagRequestSchema;
+    output: typeof DismissRedFlagResponseSchema;
+  },
+  /**
+   * @generated from rpc rexxar.job.v1.JobService.UndismissRedFlag
+   */
+  undismissRedFlag: {
+    methodKind: "unary";
+    input: typeof UndismissRedFlagRequestSchema;
+    output: typeof UndismissRedFlagResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_rexxar_job_v1_job, 0);

@@ -108,7 +108,7 @@ func TestDismissedRedFlagSurvivesRerun(t *testing.T) {
 	}
 	e.handle(res.SnapshotID)
 
-	jobs, err := e.s.ListOpenJobs(t.Context(), 10, 0)
+	jobs, err := e.s.JobsByID(t.Context(), []int64{res.JobID})
 	if err != nil || len(jobs) != 1 {
 		t.Fatalf("jobs = %+v, %v", jobs, err)
 	}

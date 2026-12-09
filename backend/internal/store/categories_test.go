@@ -8,7 +8,7 @@ import (
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/store"
 )
 
-func TestListOpenJobsWorkModePrecedence(t *testing.T) {
+func TestJobsByIDWorkModePrecedence(t *testing.T) {
 	s, err := store.Open(t.Context(), filepath.Join(t.TempDir(), "c.db"))
 	if err != nil {
 		t.Fatal(err)
@@ -24,7 +24,7 @@ func TestListOpenJobsWorkModePrecedence(t *testing.T) {
 	}
 	mode := func() string {
 		t.Helper()
-		jobs, err := s.ListOpenJobs(t.Context(), 10, 0)
+		jobs, err := s.JobsByID(t.Context(), []int64{res.JobID})
 		if err != nil || len(jobs) != 1 {
 			t.Fatalf("jobs = %+v, %v", jobs, err)
 		}
@@ -67,7 +67,7 @@ func TestListOpenJobsWorkModePrecedence(t *testing.T) {
 	}
 }
 
-func TestListOpenJobsRedFlagsMostSevereFirst(t *testing.T) {
+func TestJobsByIDRedFlagsMostSevereFirst(t *testing.T) {
 	s, err := store.Open(t.Context(), filepath.Join(t.TempDir(), "f.db"))
 	if err != nil {
 		t.Fatal(err)
@@ -82,7 +82,7 @@ func TestListOpenJobsRedFlagsMostSevereFirst(t *testing.T) {
 		t.Fatal(err)
 	}
 	flag := func(id, severity string) store.RedFlag {
-		return store.RedFlag{ID: id, Severity: severity, Reason: "r " + id, Evidence: "e " + id}
+		return store.RedFlag{ID: id, Severity: severity, Reason: "r " + id, Evidence: "e " + id, Source: "rule"}
 	}
 	err = s.SaveNormalized(t.Context(), res.JobID, 1, "x", store.NormalizedJob{
 		RedFlags: []store.RedFlag{flag("a", "info"), flag("b", "high"), flag("c", "warn")},
@@ -90,7 +90,7 @@ func TestListOpenJobsRedFlagsMostSevereFirst(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	jobs, err := s.ListOpenJobs(t.Context(), 10, 0)
+	jobs, err := s.JobsByID(t.Context(), []int64{res.JobID})
 	if err != nil || len(jobs) != 1 {
 		t.Fatalf("jobs = %+v, %v", jobs, err)
 	}

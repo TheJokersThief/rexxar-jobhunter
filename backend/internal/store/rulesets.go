@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"time"
 
 	"google.golang.org/protobuf/encoding/protojson"
 
@@ -15,6 +16,9 @@ import (
 // ErrDefaultRuleSet means that the default Rule Set cannot be deleted while
 // other Rule Sets exist.
 var ErrDefaultRuleSet = errors.New("store: the default rule set cannot be deleted")
+
+// ErrInvalidRuleSet means that a stored Rule Set does not load.
+var ErrInvalidRuleSet = errors.New("store: the rule set does not load")
 
 // StoredRuleSet is a saved Rule Set. Exactly one is the default, as long as any
 // is saved.
@@ -27,6 +31,9 @@ type StoredRuleSet struct {
 	// Err says why the document does not load. RuleSet is then nil. Only
 	// ListRuleSets returns such an entry.
 	Err error
+	// LastViewed is when the user last marked the Rule Set as seen. It starts
+	// at the time that the Rule Set was created.
+	LastViewed time.Time
 }
 
 // CreateRuleSet saves a new Rule Set. The first one becomes the default. It
@@ -36,13 +43,15 @@ func (s *Store) CreateRuleSet(ctx context.Context, set *rulesv1.RuleSet) (Stored
 	if err != nil {
 		return StoredRuleSet{}, err
 	}
-	out := StoredRuleSet{RuleSet: set, Name: set.GetName()}
+	// Stored times have whole seconds.
+	now := time.Now().UTC().Truncate(time.Second)
+	out := StoredRuleSet{RuleSet: set, Name: set.GetName(), LastViewed: now}
 	// One statement, so that two first Rule Sets cannot both be the default.
 	err = s.conn.QueryRowContext(ctx,
-		`INSERT INTO rule_sets (name, document, is_default)
-		 VALUES (?, ?, NOT EXISTS (SELECT 1 FROM rule_sets))
+		`INSERT INTO rule_sets (name, document, last_viewed_at, is_default)
+		 VALUES (?, ?, ?, NOT EXISTS (SELECT 1 FROM rule_sets))
 		 RETURNING id, is_default`,
-		set.GetName(), doc).Scan(&out.ID, &out.IsDefault)
+		set.GetName(), doc, formatTime(now)).Scan(&out.ID, &out.IsDefault)
 	if err != nil {
 		if isUniqueViolation(err) {
 			return StoredRuleSet{}, ErrDuplicate
@@ -77,7 +86,24 @@ func (s *Store) UpdateRuleSet(ctx context.Context, id int64, set *rulesv1.RuleSe
 	return nil
 }
 
-// GetRuleSet returns one Rule Set, or ErrNotFound.
+// MarkRuleSetSeen moves the last viewed time of a Rule Set, or returns
+// ErrNotFound.
+func (s *Store) MarkRuleSetSeen(ctx context.Context, id int64, at time.Time) error {
+	res, err := s.conn.ExecContext(ctx, `UPDATE rule_sets SET last_viewed_at = ? WHERE id = ?`, formatTime(at), id)
+	if err != nil {
+		return fmt.Errorf("mark rule set seen: %w", err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("mark rule set seen: %w", err)
+	}
+	if n == 0 {
+		return ErrNotFound
+	}
+	return nil
+}
+
+// GetRuleSet returns one Rule Set, ErrNotFound or ErrInvalidRuleSet.
 func (s *Store) GetRuleSet(ctx context.Context, id int64) (StoredRuleSet, error) {
 	return s.oneRuleSet(ctx, `WHERE id = ?`, id)
 }
@@ -183,7 +209,7 @@ func (s *Store) oneRuleSet(ctx context.Context, clause string, args ...any) (Sto
 func (s *Store) ruleSets(ctx context.Context, clause string, args ...any) ([]StoredRuleSet, error) {
 	// clause is one of the constant clauses above, and its values are arguments.
 	rows, err := s.conn.QueryContext(ctx,
-		`SELECT id, name, is_default, document FROM rule_sets `+clause, args...) //nolint:gosec
+		`SELECT id, name, is_default, document, last_viewed_at FROM rule_sets `+clause, args...) //nolint:gosec
 	if err != nil {
 		return nil, fmt.Errorf("rule sets: %w", err)
 	}
@@ -191,12 +217,17 @@ func (s *Store) ruleSets(ctx context.Context, clause string, args ...any) ([]Sto
 	var out []StoredRuleSet
 	for rows.Next() {
 		r := StoredRuleSet{RuleSet: &rulesv1.RuleSet{}}
-		var doc string
-		if err := rows.Scan(&r.ID, &r.Name, &r.IsDefault, &doc); err != nil {
+		var doc, viewed string
+		if err := rows.Scan(&r.ID, &r.Name, &r.IsDefault, &doc, &viewed); err != nil {
 			return nil, fmt.Errorf("rule sets: %w", err)
 		}
+		if viewed != "" {
+			if r.LastViewed, err = parseTime(viewed); err != nil {
+				return nil, err
+			}
+		}
 		if err := protojson.Unmarshal([]byte(doc), r.RuleSet); err != nil {
-			r.RuleSet, r.Err = nil, fmt.Errorf("decode rule set %d: %w", r.ID, err)
+			r.RuleSet, r.Err = nil, fmt.Errorf("%w: %w", ErrInvalidRuleSet, err)
 		}
 		out = append(out, r)
 	}

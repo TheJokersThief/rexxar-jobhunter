@@ -22,6 +22,8 @@ type RedFlag struct {
 	Severity string // "info", "warn" or "high"
 	Reason   string
 	Evidence string
+	// Source is "rule" or "llm". Reads set it.
+	Source string
 }
 
 // saveCategories replaces what the board and the rules say. It keeps the values
@@ -100,7 +102,7 @@ func (s *Store) shownRedFlags(ctx context.Context, jobIDs []int64) (map[int64][]
 func (s *Store) redFlags(ctx context.Context, where string, args ...any) (map[int64][]RedFlag, error) {
 	// where is one of the constant clauses above, and its values are arguments.
 	rows, err := s.conn.QueryContext(ctx,
-		`SELECT f.job_id, f.flag_id, f.severity, f.reason, f.evidence FROM job_red_flags f `+where, args...) //nolint:gosec
+		`SELECT f.job_id, f.flag_id, f.severity, f.reason, f.evidence, f.source FROM job_red_flags f `+where, args...) //nolint:gosec
 	if err != nil {
 		return nil, fmt.Errorf("red flags: %w", err)
 	}
@@ -109,7 +111,7 @@ func (s *Store) redFlags(ctx context.Context, where string, args ...any) (map[in
 	for rows.Next() {
 		var jobID int64
 		var f RedFlag
-		if err := rows.Scan(&jobID, &f.ID, &f.Severity, &f.Reason, &f.Evidence); err != nil {
+		if err := rows.Scan(&jobID, &f.ID, &f.Severity, &f.Reason, &f.Evidence, &f.Source); err != nil {
 			return nil, fmt.Errorf("red flags: %w", err)
 		}
 		out[jobID] = append(out[jobID], f)

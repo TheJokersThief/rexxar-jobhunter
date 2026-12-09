@@ -10,6 +10,7 @@ import (
 
 	systemv1 "github.com/TheJokersThief/rexxar-jobhunter/backend/gen/proto/rexxar/system/v1"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/gen/proto/rexxar/system/v1/systemv1connect"
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/api"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/store"
 )
 
@@ -35,6 +36,19 @@ func (s *service) GetStatus(
 	} else {
 		res.DatabaseReachable = true
 		res.SchemaVersion = schema
+		s.addQueueStats(ctx, res)
 	}
 	return connect.NewResponse(res), nil
+}
+
+// A failed read leaves the counts out, so that the status still answers.
+func (s *service) addQueueStats(ctx context.Context, res *systemv1.GetStatusResponse) {
+	stats, err := s.db.QueueStats(ctx)
+	if err != nil {
+		slog.ErrorContext(ctx, "queue stats", "error", err)
+		return
+	}
+	res.QueueDepth = stats.Depth
+	res.DeadItemCount = stats.Dead
+	res.LastPollTime = api.Timestamp(stats.LastPoll)
 }

@@ -18,10 +18,14 @@ type WorkItem struct {
 	Attempts    int64
 	MaxAttempts int64
 	LastError   string
+	CreatedAt   time.Time
 }
 
 func workItemFromRow(r db.WorkItem) WorkItem {
+	// The time is for display, so a bad one reads as zero.
+	created, _ := parseTime(r.CreatedAt)
 	return WorkItem{
+		CreatedAt:   created,
 		ID:          r.ID,
 		Kind:        r.Kind,
 		Payload:     r.Payload,
@@ -54,6 +58,26 @@ func (s *Store) Enqueue(ctx context.Context, kind, payload, dedupeKey string, ru
 	id, err := res.LastInsertId()
 	if err != nil {
 		return 0, fmt.Errorf("enqueue work item: %w", err)
+	}
+	return id, nil
+}
+
+// ReviveDeadWorkItem puts the dead item of a dedupe key back in the queue with
+// its attempts reset, if it failed no later than deadBefore. It returns the id of
+// the item, or 0 when there is no such item.
+func (s *Store) ReviveDeadWorkItem(ctx context.Context, dedupeKey string, runAfter, deadBefore time.Time) (int64, error) {
+	// The run_after of a dead item is not before its last failure.
+	var id int64
+	err := s.conn.QueryRowContext(ctx,
+		`UPDATE work_items SET status = 'queued', attempts = 0, run_after = ?, lease_expires_at = NULL
+		 WHERE dedupe_key = ? AND status = 'dead' AND run_after <= ?
+		 RETURNING id`,
+		formatTime(runAfter), dedupeKey, formatTime(deadBefore)).Scan(&id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return 0, nil
+	}
+	if err != nil {
+		return 0, fmt.Errorf("revive work item: %w", err)
 	}
 	return id, nil
 }

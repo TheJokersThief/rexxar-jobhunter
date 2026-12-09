@@ -250,3 +250,18 @@ func TestHostOf(t *testing.T) {
 		t.Fatalf("host = %q", h)
 	}
 }
+
+// A Job that was marked as seen while the request ran must still count as new.
+func TestFirstSeenIsAfterTheRequest(t *testing.T) {
+	e := newEnv(t, store.Greenhouse)
+	before := e.now
+	e.handler.Store(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		e.now = before.Add(time.Minute)
+		_, _ = w.Write([]byte(`{"jobs":[{"id":1}],"meta":{"total":1}}`))
+	}))
+	e.mustHandle()
+	job, err := e.s.GetJob(t.Context(), 1)
+	if err != nil || !job.FirstSeen.Equal(before.Add(time.Minute)) {
+		t.Fatalf("first seen = %v, %v", job.FirstSeen, err)
+	}
+}

@@ -125,3 +125,65 @@ func TestSchedPerCompanyInterval(t *testing.T) {
 		t.Fatalf("item = %+v, %v", item, err)
 	}
 }
+
+func TestSchedRevivesDeadPoll(t *testing.T) {
+	now := schedT0
+	s, sc := schedSetup(t, &now)
+	schedCompany(t, s, "a")
+	tick := func(want int) {
+		t.Helper()
+		if got, err := sc.Tick(t.Context()); err != nil || got != want {
+			t.Fatalf("tick at %v = %d, %v; want %d", now, got, err, want)
+		}
+	}
+	claim := func() store.WorkItem {
+		t.Helper()
+		item, err := s.ClaimWorkItem(t.Context(), []string{"poll"}, now.Add(time.Minute), 24*time.Hour)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return item
+	}
+	tick(1)
+	var id int64
+	for range 5 {
+		item := claim()
+		id = item.ID
+		tick(0) // A leased item is left as it is.
+		// The last failure is long after the item was first due.
+		now = now.Add(10 * time.Minute)
+		if _, err := s.FailWorkItem(t.Context(), item.ID, "boom", now); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	// No Poll was recorded, so the Company is due, but the failure is recent.
+	now = now.Add(time.Hour - time.Second)
+	tick(0)
+	now = now.Add(time.Second)
+	tick(1)
+	if item := claim(); item.ID != id || item.Attempts != 1 {
+		t.Fatalf("revived = %+v, want id %d with 1 attempt", item, id)
+	}
+}
+
+func TestEnqueuePollRevivesDeadItem(t *testing.T) {
+	now := schedT0
+	s, _ := schedSetup(t, &now)
+	c := schedCompany(t, s, "a")
+	id, err := queue.EnqueuePoll(t.Context(), s, c.ID, now, now)
+	if err != nil || id == 0 {
+		t.Fatalf("EnqueuePoll = %d, %v", id, err)
+	}
+	for range 5 {
+		if _, err := s.ClaimWorkItem(t.Context(), []string{"poll"}, now, time.Minute); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := s.FailWorkItem(t.Context(), id, "boom", now); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got, err := queue.EnqueuePoll(t.Context(), s, c.ID, now, now); err != nil || got != id {
+		t.Fatalf("EnqueuePoll = %d, %v; want %d", got, err, id)
+	}
+}

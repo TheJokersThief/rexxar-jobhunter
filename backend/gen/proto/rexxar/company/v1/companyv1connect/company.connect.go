@@ -42,6 +42,9 @@ const (
 	// CompanyServiceSetCompanyEnabledProcedure is the fully-qualified name of the CompanyService's
 	// SetCompanyEnabled RPC.
 	CompanyServiceSetCompanyEnabledProcedure = "/rexxar.company.v1.CompanyService/SetCompanyEnabled"
+	// CompanyServiceSetCompanyMaturityProcedure is the fully-qualified name of the CompanyService's
+	// SetCompanyMaturity RPC.
+	CompanyServiceSetCompanyMaturityProcedure = "/rexxar.company.v1.CompanyService/SetCompanyMaturity"
 )
 
 // CompanyServiceClient is a client for the rexxar.company.v1.CompanyService service.
@@ -50,6 +53,7 @@ type CompanyServiceClient interface {
 	AddCompany(context.Context, *connect.Request[v1.AddCompanyRequest]) (*connect.Response[v1.AddCompanyResponse], error)
 	ListCompanies(context.Context, *connect.Request[v1.ListCompaniesRequest]) (*connect.Response[v1.ListCompaniesResponse], error)
 	SetCompanyEnabled(context.Context, *connect.Request[v1.SetCompanyEnabledRequest]) (*connect.Response[v1.SetCompanyEnabledResponse], error)
+	SetCompanyMaturity(context.Context, *connect.Request[v1.SetCompanyMaturityRequest]) (*connect.Response[v1.SetCompanyMaturityResponse], error)
 }
 
 // NewCompanyServiceClient constructs a client for the rexxar.company.v1.CompanyService service. By
@@ -83,14 +87,22 @@ func NewCompanyServiceClient(httpClient connect.HTTPClient, baseURL string, opts
 			connect.WithIdempotency(connect.IdempotencyIdempotent),
 			connect.WithClientOptions(opts...),
 		),
+		setCompanyMaturity: connect.NewClient[v1.SetCompanyMaturityRequest, v1.SetCompanyMaturityResponse](
+			httpClient,
+			baseURL+CompanyServiceSetCompanyMaturityProcedure,
+			connect.WithSchema(companyServiceMethods.ByName("SetCompanyMaturity")),
+			connect.WithIdempotency(connect.IdempotencyIdempotent),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // companyServiceClient implements CompanyServiceClient.
 type companyServiceClient struct {
-	addCompany        *connect.Client[v1.AddCompanyRequest, v1.AddCompanyResponse]
-	listCompanies     *connect.Client[v1.ListCompaniesRequest, v1.ListCompaniesResponse]
-	setCompanyEnabled *connect.Client[v1.SetCompanyEnabledRequest, v1.SetCompanyEnabledResponse]
+	addCompany         *connect.Client[v1.AddCompanyRequest, v1.AddCompanyResponse]
+	listCompanies      *connect.Client[v1.ListCompaniesRequest, v1.ListCompaniesResponse]
+	setCompanyEnabled  *connect.Client[v1.SetCompanyEnabledRequest, v1.SetCompanyEnabledResponse]
+	setCompanyMaturity *connect.Client[v1.SetCompanyMaturityRequest, v1.SetCompanyMaturityResponse]
 }
 
 // AddCompany calls rexxar.company.v1.CompanyService.AddCompany.
@@ -108,12 +120,18 @@ func (c *companyServiceClient) SetCompanyEnabled(ctx context.Context, req *conne
 	return c.setCompanyEnabled.CallUnary(ctx, req)
 }
 
+// SetCompanyMaturity calls rexxar.company.v1.CompanyService.SetCompanyMaturity.
+func (c *companyServiceClient) SetCompanyMaturity(ctx context.Context, req *connect.Request[v1.SetCompanyMaturityRequest]) (*connect.Response[v1.SetCompanyMaturityResponse], error) {
+	return c.setCompanyMaturity.CallUnary(ctx, req)
+}
+
 // CompanyServiceHandler is an implementation of the rexxar.company.v1.CompanyService service.
 type CompanyServiceHandler interface {
 	// AddCompany reads the board once before it saves the Company.
 	AddCompany(context.Context, *connect.Request[v1.AddCompanyRequest]) (*connect.Response[v1.AddCompanyResponse], error)
 	ListCompanies(context.Context, *connect.Request[v1.ListCompaniesRequest]) (*connect.Response[v1.ListCompaniesResponse], error)
 	SetCompanyEnabled(context.Context, *connect.Request[v1.SetCompanyEnabledRequest]) (*connect.Response[v1.SetCompanyEnabledResponse], error)
+	SetCompanyMaturity(context.Context, *connect.Request[v1.SetCompanyMaturityRequest]) (*connect.Response[v1.SetCompanyMaturityResponse], error)
 }
 
 // NewCompanyServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -143,6 +161,13 @@ func NewCompanyServiceHandler(svc CompanyServiceHandler, opts ...connect.Handler
 		connect.WithIdempotency(connect.IdempotencyIdempotent),
 		connect.WithHandlerOptions(opts...),
 	)
+	companyServiceSetCompanyMaturityHandler := connect.NewUnaryHandler(
+		CompanyServiceSetCompanyMaturityProcedure,
+		svc.SetCompanyMaturity,
+		connect.WithSchema(companyServiceMethods.ByName("SetCompanyMaturity")),
+		connect.WithIdempotency(connect.IdempotencyIdempotent),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/rexxar.company.v1.CompanyService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case CompanyServiceAddCompanyProcedure:
@@ -151,6 +176,8 @@ func NewCompanyServiceHandler(svc CompanyServiceHandler, opts ...connect.Handler
 			companyServiceListCompaniesHandler.ServeHTTP(w, r)
 		case CompanyServiceSetCompanyEnabledProcedure:
 			companyServiceSetCompanyEnabledHandler.ServeHTTP(w, r)
+		case CompanyServiceSetCompanyMaturityProcedure:
+			companyServiceSetCompanyMaturityHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -170,4 +197,8 @@ func (UnimplementedCompanyServiceHandler) ListCompanies(context.Context, *connec
 
 func (UnimplementedCompanyServiceHandler) SetCompanyEnabled(context.Context, *connect.Request[v1.SetCompanyEnabledRequest]) (*connect.Response[v1.SetCompanyEnabledResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("rexxar.company.v1.CompanyService.SetCompanyEnabled is not implemented"))
+}
+
+func (UnimplementedCompanyServiceHandler) SetCompanyMaturity(context.Context, *connect.Request[v1.SetCompanyMaturityRequest]) (*connect.Response[v1.SetCompanyMaturityResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("rexxar.company.v1.CompanyService.SetCompanyMaturity is not implemented"))
 }

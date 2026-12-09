@@ -4,11 +4,15 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"strings"
 	"time"
+
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/rules"
 )
 
-// OpenJob is one entry of the Job list. It has no description.
-type OpenJob struct {
+// ListedJob is a Job with its effective values, as a list shows it. It has no
+// description.
+type ListedJob struct {
 	ID             int64
 	CompanyID      int64
 	CompanyName    string
@@ -27,82 +31,186 @@ type OpenJob struct {
 	// WorkMode is "onsite", "hybrid", "remote" or "unknown".
 	WorkMode string
 	// RedFlags holds the flags that the user did not dismiss.
-	RedFlags []RedFlag
+	RedFlags        []RedFlag
+	Closed          bool
+	Ignored         bool
+	CompanyDisabled bool
 }
 
-// ListOpenJobs returns the Open Jobs that the user did not ignore, newest first
-// by AgeBasis and then by id. limit must be positive.
-func (s *Store) ListOpenJobs(ctx context.Context, limit int, offset int64) ([]OpenJob, error) {
-	// The page is cut before the join, so that locations do not count against it.
-	// Stored times are UTC RFC 3339, so their text order is their time order.
-	rows, err := s.conn.QueryContext(ctx,
-		`WITH page AS (
-		   SELECT j.id, j.company_id, c.name, j.title, j.url, j.department,
-		     j.salary_min, j.salary_max, j.salary_currency, j.employment_type, j.first_seen_at,
-		     COALESCE(j.board_created_at, j.first_seen_at) AS age_basis,
-		     COALESCE(NULLIF(o.work_mode, ''), (
-		       SELECT a.value FROM job_attributes a WHERE a.job_id = j.id AND a.dimension = 'work_mode'
-		       ORDER BY CASE a.source WHEN 'ats' THEN 0 WHEN 'llm' THEN 1 ELSE 2 END LIMIT 1
-		     ), 'unknown') AS work_mode
-		   FROM jobs j
-		   JOIN companies c ON c.id = j.company_id
-		   LEFT JOIN job_overrides o ON o.job_id = j.id
-		   WHERE j.state = 'open' AND COALESCE(o.ignored, 0) = 0
-		   ORDER BY age_basis DESC, j.id DESC
-		   LIMIT ? OFFSET ?
-		 )
-		 SELECT page.*, l.raw
-		 FROM page
-		 LEFT JOIN job_locations l ON l.job_id = page.id
-		 ORDER BY page.age_basis DESC, page.id DESC, l.position`,
-		limit, offset)
-	if err != nil {
-		return nil, fmt.Errorf("list open jobs: %w", err)
-	}
-	defer func() { _ = rows.Close() }()
+// JobFilter says which of the Jobs that are hidden by default to include.
+type JobFilter struct {
+	Closed            bool
+	Ignored           bool
+	DisabledCompanies bool
+}
 
-	var out []OpenJob
-	for rows.Next() {
-		var j OpenJob
-		var firstSeen, ageBasis string
-		var location sql.NullString
-		if err := rows.Scan(&j.ID, &j.CompanyID, &j.CompanyName, &j.Title, &j.URL, &j.Department,
-			&j.SalaryMin, &j.SalaryMax, &j.SalaryCurrency, &j.EmploymentType, &firstSeen, &ageBasis,
-			&j.WorkMode, &location); err != nil {
-			return nil, fmt.Errorf("list open jobs: %w", err)
+// The user's override wins, then the board, the LLM and the keywords.
+const effectiveWorkMode = `COALESCE(NULLIF(o.work_mode, ''), (
+	SELECT a.value FROM job_attributes a WHERE a.job_id = j.id AND a.dimension = 'work_mode'
+	ORDER BY CASE a.source WHEN 'ats' THEN 0 WHEN 'llm' THEN 1 ELSE 2 END LIMIT 1
+), 'unknown')`
+
+const jobTables = ` FROM jobs j
+	JOIN companies c ON c.id = j.company_id
+	LEFT JOIN job_overrides o ON o.job_id = j.id `
+
+// The parameters are the three fields of JobFilter.
+const jobFilter = ` WHERE (?1 OR j.state = 'open')
+	AND (?2 OR COALESCE(o.ignored, 0) = 0)
+	AND (?3 OR c.enabled = 1) `
+
+// DataVersion returns a number that moves when anything that a Job list shows
+// changes.
+func (s *Store) DataVersion(ctx context.Context) (int64, error) {
+	var v int64
+	if err := s.conn.QueryRowContext(ctx, `SELECT version FROM data_version`).Scan(&v); err != nil {
+		return 0, fmt.Errorf("data version: %w", err)
+	}
+	return v, nil
+}
+
+// ScoringJobs returns what the Rules read of every Job that passes the filter,
+// in no particular order. It runs one query for the Jobs, one for their
+// locations and one for their Red Flags.
+func (s *Store) ScoringJobs(ctx context.Context, f JobFilter) ([]rules.Job, error) {
+	args := []any{f.Closed, f.Ignored, f.DisabledCompanies}
+	var out []rules.Job
+	index := map[int64]int{}
+	err := s.each(ctx, `SELECT j.id, j.title, j.salary_min, j.salary_max, j.salary_currency, j.salary_period,
+		j.employment_type, c.maturity, COALESCE(j.board_created_at, j.first_seen_at), `+effectiveWorkMode+
+		jobTables+jobFilter, args, func(rows *sql.Rows) error {
+		var j rules.Job
+		var ageBasis string
+		if err := rows.Scan(&j.ID, &j.Title, &j.SalaryMin, &j.SalaryMax, &j.SalaryCurrency, &j.SalaryPeriod,
+			&j.EmploymentType, &j.Maturity, &ageBasis, &j.WorkMode); err != nil {
+			return err
 		}
-		// A Job has one row for each location, and the rows are adjacent.
-		if len(out) == 0 || out[len(out)-1].ID != j.ID {
+		var err error
+		if j.AgeBasis, err = parseTime(ageBasis); err != nil {
+			return err
+		}
+		index[j.ID] = len(out)
+		out = append(out, j)
+		return nil
+	})
+	if err != nil {
+		return nil, fmt.Errorf("scoring jobs: %w", err)
+	}
+	// A Job that a Poll adds between the queries is not in the index.
+	err = s.each(ctx, `SELECT l.job_id, l.raw, l.country, l.city`+jobTables+
+		`JOIN job_locations l ON l.job_id = j.id`+jobFilter+`ORDER BY l.job_id, l.position`,
+		args, func(rows *sql.Rows) error {
+			var id int64
+			var l rules.Location
+			if err := rows.Scan(&id, &l.Raw, &l.Country, &l.City); err != nil {
+				return err
+			}
+			if i, ok := index[id]; ok {
+				out[i].Locations = append(out[i].Locations, l)
+			}
+			return nil
+		})
+	if err != nil {
+		return nil, fmt.Errorf("scoring locations: %w", err)
+	}
+	err = s.each(ctx, `SELECT f.job_id, f.flag_id, f.severity, d.flag_id IS NOT NULL`+jobTables+
+		`JOIN job_red_flags f ON f.job_id = j.id
+		 LEFT JOIN job_dismissed_red_flags d ON d.job_id = f.job_id AND d.flag_id = f.flag_id`+jobFilter,
+		args, func(rows *sql.Rows) error {
+			var id int64
+			var flag rules.RedFlag
+			if err := rows.Scan(&id, &flag.ID, &flag.Severity, &flag.Dismissed); err != nil {
+				return err
+			}
+			if i, ok := index[id]; ok {
+				out[i].RedFlags = append(out[i].RedFlags, flag)
+			}
+			return nil
+		})
+	if err != nil {
+		return nil, fmt.Errorf("scoring red flags: %w", err)
+	}
+	return out, nil
+}
+
+// JobsByID returns the Jobs with these ids, in the order of ids. It leaves out
+// an id that no Job has. ids is at most a page long.
+func (s *Store) JobsByID(ctx context.Context, ids []int64) ([]ListedJob, error) {
+	if len(ids) == 0 {
+		return nil, nil
+	}
+	args := make([]any, len(ids))
+	for i, id := range ids {
+		args[i] = id
+	}
+	in := ` (?` + strings.Repeat(", ?", len(ids)-1) + `) `
+	byID := make(map[int64]*ListedJob, len(ids))
+	err := s.each(ctx, `SELECT j.id, j.company_id, c.name, j.title, j.url, j.department,
+		j.salary_min, j.salary_max, j.salary_currency, j.employment_type, j.first_seen_at,
+		COALESCE(j.board_created_at, j.first_seen_at), `+effectiveWorkMode+`,
+		j.state = 'closed', COALESCE(o.ignored, 0), c.enabled = 0`+jobTables+`WHERE j.id IN`+in,
+		args, func(rows *sql.Rows) error {
+			var j ListedJob
+			var firstSeen, ageBasis string
+			if err := rows.Scan(&j.ID, &j.CompanyID, &j.CompanyName, &j.Title, &j.URL, &j.Department,
+				&j.SalaryMin, &j.SalaryMax, &j.SalaryCurrency, &j.EmploymentType, &firstSeen, &ageBasis,
+				&j.WorkMode, &j.Closed, &j.Ignored, &j.CompanyDisabled); err != nil {
+				return err
+			}
+			var err error
 			if j.FirstSeen, err = parseTime(firstSeen); err != nil {
-				return nil, err
+				return err
 			}
 			if j.AgeBasis, err = parseTime(ageBasis); err != nil {
-				return nil, err
+				return err
 			}
-			out = append(out, j)
-		}
-		if location.Valid {
-			last := &out[len(out)-1]
-			last.Locations = append(last.Locations, location.String)
-		}
+			byID[j.ID] = &j
+			return nil
+		})
+	if err != nil {
+		return nil, fmt.Errorf("jobs by id: %w", err)
 	}
-	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("list open jobs: %w", err)
-	}
-	ids := make([]int64, len(out))
-	for i, j := range out {
-		ids[i] = j.ID
-	}
-	// The rows hold the connection, so they close before the next query.
-	if err := rows.Close(); err != nil {
-		return nil, fmt.Errorf("list open jobs: %w", err)
+	err = s.each(ctx, `SELECT job_id, raw FROM job_locations WHERE job_id IN`+in+`ORDER BY job_id, position`,
+		args, func(rows *sql.Rows) error {
+			var id int64
+			var raw string
+			if err := rows.Scan(&id, &raw); err != nil {
+				return err
+			}
+			if j := byID[id]; j != nil {
+				j.Locations = append(j.Locations, raw)
+			}
+			return nil
+		})
+	if err != nil {
+		return nil, fmt.Errorf("jobs by id: %w", err)
 	}
 	flags, err := s.shownRedFlags(ctx, ids)
 	if err != nil {
 		return nil, err
 	}
-	for i := range out {
-		out[i].RedFlags = flags[out[i].ID]
+	out := make([]ListedJob, 0, len(byID))
+	for _, id := range ids {
+		if j := byID[id]; j != nil {
+			j.RedFlags = flags[id]
+			out = append(out, *j)
+		}
 	}
 	return out, nil
+}
+
+// each runs a query and calls scan for each of its rows.
+func (s *Store) each(ctx context.Context, query string, args []any, scan func(*sql.Rows) error) error {
+	// The callers build query from constants, and its values are arguments.
+	rows, err := s.conn.QueryContext(ctx, query, args...) //nolint:gosec
+	if err != nil {
+		return err
+	}
+	defer func() { _ = rows.Close() }()
+	for rows.Next() {
+		if err := scan(rows); err != nil {
+			return err
+		}
+	}
+	return rows.Err()
 }
