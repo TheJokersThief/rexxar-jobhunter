@@ -9,6 +9,7 @@ import { MemoryRouter, useLocation } from "react-router";
 import { afterEach, expect, test } from "vitest";
 import { App } from "./App";
 import { JobSchema, JobService } from "./gen/rexxar/job/v1/job_pb";
+import { RuleSetService } from "./gen/rexxar/ruleset/v1/ruleset_pb";
 import { SystemService } from "./gen/rexxar/system/v1/system_pb";
 
 afterEach(cleanup);
@@ -49,6 +50,7 @@ function renderApp({
   const transport = createRouterTransport(({ service }) => {
     service(SystemService, { getStatus });
     service(JobService, { listJobs });
+    service(RuleSetService, { listRuleSets: () => ({}) });
   });
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
