@@ -37,7 +37,7 @@ func (b *e2eBoard) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		var items []string
 		for id := 1; id <= 3; id++ {
 			if u, ok := b.updated[id]; ok {
-				items = append(items, fmt.Sprintf(`{"id":%d,"absolute_url":"https://x/%d","updated_at":%q}`, id, id, u))
+				items = append(items, fmt.Sprintf(`{"id":%d,"absolute_url":"https://x/%d","updated_at":%q,"title":"Engineer %d","content":"&lt;p&gt;Build %d&lt;/p&gt;"}`, id, id, u, id, id))
 			}
 		}
 		_, _ = fmt.Fprintf(w, `{"jobs":[%s],"meta":{"total":%d}}`, strings.Join(items, ","), len(items))
@@ -53,7 +53,7 @@ func (b *e2eBoard) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	_, _ = fmt.Fprintf(w, `{"id":%d,"updated_at":%q}`, id, u)
+	_, _ = fmt.Fprintf(w, `{"id":%d,"updated_at":%q,"pay_input_ranges":[{"min_cents":100000,"max_cents":200000,"currency_type":"USD"}]}`, id, u)
 }
 
 type e2eEnv struct {
@@ -140,8 +140,8 @@ func TestE2EPollClosesAndDetails(t *testing.T) {
 			t.Fatalf("detail %d = %+v, %v", id, d, err)
 		}
 	}
-	if n := e.claimNormalize(ctx, t); n != 3 {
-		t.Fatalf("normalize items = %d, want 3", n)
+	if n := e.claimNormalize(ctx, t); n != 6 {
+		t.Fatalf("normalize items = %d, want 6", n)
 	}
 	snapBefore, _ := e.s.LatestSnapshot(ctx, 1)
 
@@ -165,8 +165,8 @@ func TestE2EPollClosesAndDetails(t *testing.T) {
 	if d, _ := e.s.GetJobDetail(ctx, 1); d.SourceUpdatedAt != "u1b" {
 		t.Errorf("detail 1 updated_at = %q, want u1b", d.SourceUpdatedAt)
 	}
-	if n := e.claimNormalize(ctx, t); n != 1 {
-		t.Errorf("new normalize items = %d, want 1", n)
+	if n := e.claimNormalize(ctx, t); n != 2 {
+		t.Errorf("new normalize items = %d, want 2", n)
 	}
 }
 
@@ -190,8 +190,8 @@ func TestE2ERevertedPostingIsDetailedAgain(t *testing.T) {
 		if d, _ := e.s.GetJobDetail(ctx, 1); d.SourceUpdatedAt != updated {
 			t.Errorf("detail updated_at = %q, want %q", d.SourceUpdatedAt, updated)
 		}
-		if n := e.claimNormalize(ctx, t); n != 1 {
-			t.Errorf("%s: new normalize items = %d, want 1", updated, n)
+		if n := e.claimNormalize(ctx, t); n != 2 {
+			t.Errorf("%s: new normalize items = %d, want 2", updated, n)
 		}
 	}
 }

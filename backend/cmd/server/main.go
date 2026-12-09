@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/ats"
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/normalize"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/poll"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/queue"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/store"
@@ -83,6 +84,8 @@ func startWorkers(ctx context.Context, wg *sync.WaitGroup, db *store.Store) {
 	runner := queue.New(db, queue.Config{Workers: 2, PerHost: 1})
 	runner.Handle("poll", poller.HandlePoll, poller.HostOf)
 	runner.Handle("detail", poller.HandleDetail, poller.HostOf)
+	normalizer := &normalize.Normalizer{Store: db}
+	runner.Handle("normalize", normalizer.Handle, func(store.WorkItem) string { return "" })
 	scheduler := queue.NewScheduler(db, queue.ScheduleConfig{
 		DefaultInterval: 6 * time.Hour,
 		Jitter:          10 * time.Minute,

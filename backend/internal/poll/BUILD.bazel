@@ -21,11 +21,13 @@ go_test(
     srcs = [
         "detail_test.go",
         "e2e_test.go",
+        "normalize_e2e_test.go",
         "poll_test.go",
     ],
     deps = [
         ":poll",
         "//backend/internal/ats",
+        "//backend/internal/normalize",
         "//backend/internal/queue",
         "//backend/internal/store",
     ],
