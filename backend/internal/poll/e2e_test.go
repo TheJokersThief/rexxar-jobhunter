@@ -19,6 +19,7 @@ import (
 type e2eBoard struct {
 	mu      sync.Mutex
 	updated map[int]string // job id -> updated_at; a missing id is not served
+	titles  map[int]string // job id -> title; a missing id has the default title
 	fail    bool
 	listed  int
 }
@@ -37,7 +38,11 @@ func (b *e2eBoard) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		var items []string
 		for id := 1; id <= 3; id++ {
 			if u, ok := b.updated[id]; ok {
-				items = append(items, fmt.Sprintf(`{"id":%d,"absolute_url":"https://x/%d","updated_at":%q,"title":"Engineer %d","content":"&lt;p&gt;Build %d&lt;/p&gt;"}`, id, id, u, id, id))
+				title := fmt.Sprintf("Engineer %d", id)
+				if override, ok := b.titles[id]; ok {
+					title = override
+				}
+				items = append(items, fmt.Sprintf(`{"id":%d,"absolute_url":"https://x/%d","updated_at":%q,"title":%q,"content":"&lt;p&gt;Build %d&lt;/p&gt;"}`, id, id, u, title, id))
 			}
 		}
 		_, _ = fmt.Fprintf(w, `{"jobs":[%s],"meta":{"total":%d}}`, strings.Join(items, ","), len(items))

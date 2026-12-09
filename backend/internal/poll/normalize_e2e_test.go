@@ -38,3 +38,32 @@ func TestE2ENormalize(t *testing.T) {
 	e.tickAndDrain(t)
 	check()
 }
+
+func TestE2ENormalizeFollowsRevertedPosting(t *testing.T) {
+	e := newE2E(t)
+	ctx := t.Context()
+	n := &normalize.Normalizer{Store: e.s}
+	e.runner.Handle("normalize", n.Handle, func(store.WorkItem) string { return "" })
+	e.tickAndDrain(t)
+
+	// The posting goes A, B, A. The last payload is equal to the first one.
+	for _, step := range []struct{ updated, title string }{
+		{"u1b", "Staff Engineer"},
+		{"u1", "Engineer 1"},
+	} {
+		e.board.mu.Lock()
+		e.board.updated[1] = step.updated
+		e.board.titles = map[int]string{1: step.title}
+		e.board.mu.Unlock()
+		e.now = e.now.Add(2 * time.Hour)
+		e.tickAndDrain(t)
+
+		job, err := e.s.GetNormalized(ctx, 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if job.Title != step.title {
+			t.Errorf("%s: title = %q, want %q", step.updated, job.Title, step.title)
+		}
+	}
+}

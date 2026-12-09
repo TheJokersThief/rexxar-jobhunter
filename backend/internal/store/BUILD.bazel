@@ -36,6 +36,7 @@ go_test(
     srcs = [
         "applypoll_test.go",
         "companies_test.go",
+        "concurrency_test.go",
         "jobdetails_test.go",
         "jobs_test.go",
         "normalized_test.go",
