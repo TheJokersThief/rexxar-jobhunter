@@ -1,0 +1,70 @@
+body {
+  margin: 0;
+  font:
+    14px / 1.4 system-ui,
+    sans-serif;
+  color: #1c1c1c;
+}
+.shell {
+  padding: 8px 16px;
+}
+h1 {
+  font-size: 18px;
+}
+h1 a {
+  color: inherit;
+  text-decoration: none;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr));
+  gap: 10px;
+}
+.card {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 8px 12px;
+  overflow-wrap: anywhere;
+}
+.card h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.card p {
+  margin: 4px 0;
+  color: #555;
+}
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 8px;
+}
+.badge {
+  background: #d6336c;
+  color: #fff;
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.score {
+  white-space: nowrap;
+  font-weight: 700;
+  background: #f1f1f1;
+  border-radius: 6px;
+  padding: 0 8px;
+}
+pre {
+  overflow-x: auto;
+  background: #f1f1f1;
+  border-radius: 6px;
+  padding: 8px;
+}
+nav {
+  display: flex;
+  gap: 16px;
+  margin: 12px 0;
+}
+footer {
+  color: #777;
+}
