@@ -4,7 +4,114 @@
 
 package db
 
+import (
+	"database/sql"
+)
+
 type AppMetadatum struct {
 	Key   string
 	Value string
+}
+
+type Company struct {
+	ID                  int64
+	Name                string
+	AtsKind             string
+	Slug                string
+	Enabled             int64
+	PollIntervalSeconds sql.NullInt64
+	Maturity            string
+	CreatedAt           string
+}
+
+type CompanyPollStatus struct {
+	CompanyID           int64
+	LastPollAt          sql.NullString
+	LastSuccessAt       sql.NullString
+	LastError           string
+	ConsecutiveFailures int64
+	LastJobCount        int64
+}
+
+type Job struct {
+	ID                int64
+	CompanyID         int64
+	ExternalID        string
+	Url               string
+	State             string
+	FirstSeenAt       string
+	LastSeenAt        string
+	ClosedAt          sql.NullString
+	ContentChangedAt  string
+	BoardCreatedAt    sql.NullString
+	BoardUpdatedAt    sql.NullString
+	Title             string
+	Department        string
+	Team              string
+	Description       string
+	SalaryMin         sql.NullInt64
+	SalaryMax         sql.NullInt64
+	SalaryCurrency    string
+	SalaryPeriod      string
+	EmploymentType    string
+	NormalizerVersion int64
+}
+
+type JobAttribute struct {
+	JobID      int64
+	Dimension  string
+	Source     string
+	Value      string
+	Confidence sql.NullFloat64
+}
+
+type JobDismissedRedFlag struct {
+	JobID  int64
+	FlagID string
+}
+
+type JobLocation struct {
+	JobID    int64
+	Position int64
+	Raw      string
+	Country  string
+	Region   string
+	City     string
+}
+
+type JobOverride struct {
+	JobID    int64
+	Ignored  int64
+	WorkMode string
+}
+
+type JobRedFlag struct {
+	JobID    int64
+	FlagID   string
+	Source   string
+	Severity string
+	Reason   string
+	Evidence string
+}
+
+type Snapshot struct {
+	ID          int64
+	JobID       int64
+	ContentHash string
+	Payload     []byte
+	FetchedAt   string
+}
+
+type WorkItem struct {
+	ID             int64
+	Kind           string
+	Payload        string
+	Status         string
+	Attempts       int64
+	MaxAttempts    int64
+	RunAfter       string
+	LeaseExpiresAt sql.NullString
+	LastError      string
+	DedupeKey      sql.NullString
+	CreatedAt      string
 }

@@ -4,8 +4,13 @@ go_library(
     name = "db",
     srcs = [
         "app_metadata.sql.go",
+        "companies.sql.go",
         "db.go",
+        "jobs.sql.go",
         "models.go",
+        "overrides.sql.go",
+        "snapshots.sql.go",
+        "work_items.sql.go",
     ],
     importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/gen/db",
     visibility = ["//visibility:public"],
