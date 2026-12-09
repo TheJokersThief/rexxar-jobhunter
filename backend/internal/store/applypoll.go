@@ -1,0 +1,72 @@
+package store
+
+import (
+	"context"
+	"database/sql"
+	"fmt"
+	"time"
+
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/gen/db"
+)
+
+// PollResult says what ApplyPoll changed.
+type PollResult struct {
+	Results []UpsertResult
+	Closed  int
+}
+
+// ApplyPoll upserts every job of one Poll in a single transaction. When
+// closeMissing is true it then closes the Company's Open Jobs that are not in
+// jobs. When queueDetail is true it queues a detail work item for each new
+// Snapshot. On any error nothing is written.
+func (s *Store) ApplyPoll(ctx context.Context, companyID int64, jobs []FetchedJob, now time.Time, closeMissing bool, queueDetail bool) (PollResult, error) {
+	tx, err := s.conn.BeginTx(ctx, nil)
+	if err != nil {
+		return PollResult{}, fmt.Errorf("begin apply poll: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	q := s.queries.WithTx(tx)
+	nowText := formatTime(now)
+
+	out := PollResult{Results: make([]UpsertResult, 0, len(jobs))}
+	seen := make([]string, 0, len(jobs))
+	for _, j := range jobs {
+		res, err := upsertJobTx(ctx, q, companyID, j, nowText)
+		if err != nil {
+			return PollResult{}, fmt.Errorf("apply poll job %q: %w", j.ExternalID, err)
+		}
+		out.Results = append(out.Results, res)
+		seen = append(seen, j.ExternalID)
+		if queueDetail && res.NewSnapshot {
+			// Raw SQL on the tx, like Enqueue, so the item commits with the poll.
+			if _, err := tx.ExecContext(ctx,
+				`INSERT INTO work_items (kind, payload, run_after, dedupe_key, created_at)
+				 VALUES ('detail', ?, ?, ?, ?) ON CONFLICT (dedupe_key) DO NOTHING`,
+				fmt.Sprintf(`{"job_id":%d,"snapshot_id":%d}`, res.JobID, res.SnapshotID),
+				nowText, fmt.Sprintf("detail:%d", res.SnapshotID), nowText); err != nil {
+				return PollResult{}, fmt.Errorf("queue detail: %w", err)
+			}
+		}
+	}
+
+	if closeMissing {
+		if len(seen) == 0 {
+			// An empty list makes the query's NOT IN match nothing; no real id is NUL.
+			seen = []string{"\x00"}
+		}
+		n, err := q.CloseJobsNotSeen(ctx, db.CloseJobsNotSeenParams{
+			ClosedAt:  sql.NullString{String: nowText, Valid: true},
+			CompanyID: companyID,
+			Seen:      seen,
+		})
+		if err != nil {
+			return PollResult{}, fmt.Errorf("close missing jobs: %w", err)
+		}
+		out.Closed = int(n)
+	}
+
+	if err := tx.Commit(); err != nil {
+		return PollResult{}, fmt.Errorf("commit apply poll: %w", err)
+	}
+	return out, nil
+}

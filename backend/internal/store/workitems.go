@@ -67,7 +67,10 @@ func (s *Store) ClaimWorkItem(ctx context.Context, kinds []string, now time.Time
 	row, err := s.queries.ClaimWorkItem(ctx, db.ClaimWorkItemParams{
 		LeaseExpiresAt: sql.NullString{String: formatTime(now.Add(lease)), Valid: true},
 		Kinds:          kinds,
-		Now:            formatTime(now),
+		// Plain ? placeholders: a named arg used twice becomes ?N, which an
+		// expanded IN slice shifts onto the wrong value.
+		RunAfter:         formatTime(now),
+		LeaseExpiresAt_2: sql.NullString{String: formatTime(now), Valid: true},
 	})
 	if errors.Is(err, sql.ErrNoRows) {
 		return WorkItem{}, ErrNotFound

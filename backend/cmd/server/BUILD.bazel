@@ -6,6 +6,9 @@ go_library(
     importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/cmd/server",
     visibility = ["//visibility:private"],
     deps = [
+        "//backend/internal/ats",
+        "//backend/internal/poll",
+        "//backend/internal/queue",
         "//backend/internal/store",
         "//backend/internal/system",
     ],

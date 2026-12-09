@@ -7,12 +7,17 @@ import (
 	"flag"
 	"fmt"
 	"log/slog"
+	"math/rand/v2"
 	"net/http"
 	"os"
 	"os/signal"
+	"sync"
 	"syscall"
 	"time"
 
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/ats"
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/poll"
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/queue"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/store"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/system"
 )
@@ -41,6 +46,15 @@ func run(addr, dbPath string) error {
 	}
 	defer func() { _ = db.Close() }()
 
+	// The workers and the scheduler use the store, so they stop before it closes.
+	workCtx, stopWork := context.WithCancel(ctx)
+	var workers sync.WaitGroup
+	defer func() {
+		stopWork()
+		workers.Wait()
+	}()
+	startWorkers(workCtx, &workers, db)
+
 	mux := http.NewServeMux()
 	mux.Handle(system.Handler(version, db))
 
@@ -61,4 +75,34 @@ func run(addr, dbPath string) error {
 		return fmt.Errorf("shut down: %w", err)
 	}
 	return nil
+}
+
+// startWorkers runs the queue workers and the poll scheduler until ctx ends.
+func startWorkers(ctx context.Context, wg *sync.WaitGroup, db *store.Store) {
+	poller := poll.NewPoller(db, &ats.Client{BaseURL: "https://boards-api.greenhouse.io"})
+	runner := queue.New(db, queue.Config{Workers: 2, PerHost: 1})
+	runner.Handle("poll", poller.HandlePoll, poller.HostOf)
+	runner.Handle("detail", poller.HandleDetail, poller.HostOf)
+	scheduler := queue.NewScheduler(db, queue.ScheduleConfig{
+		DefaultInterval: 6 * time.Hour,
+		Jitter:          10 * time.Minute,
+		Rand:            rand.Float64,
+		Now:             time.Now,
+	})
+
+	wg.Go(func() { _ = runner.Run(ctx) })
+	wg.Go(func() {
+		ticker := time.NewTicker(time.Minute)
+		defer ticker.Stop()
+		for {
+			if _, err := scheduler.Tick(ctx); err != nil && ctx.Err() == nil {
+				slog.Error("schedule polls", "error", err)
+			}
+			select {
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+			}
+		}
+	})
 }

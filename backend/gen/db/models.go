@@ -65,6 +65,13 @@ type JobAttribute struct {
 	Confidence sql.NullFloat64
 }
 
+type JobDetail struct {
+	JobID           int64
+	SourceUpdatedAt string
+	Payload         []byte
+	FetchedAt       string
+}
+
 type JobDismissedRedFlag struct {
 	JobID  int64
 	FlagID string
