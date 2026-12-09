@@ -1,0 +1,127 @@
+package queue_test
+
+import (
+	"path/filepath"
+	"strconv"
+	"testing"
+	"time"
+
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/queue"
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/store"
+)
+
+var schedT0 = time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
+
+func schedSetup(t *testing.T, now *time.Time) (*store.Store, *queue.Scheduler) {
+	t.Helper()
+	s, err := store.Open(t.Context(), filepath.Join(t.TempDir(), "t.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = s.Close() })
+	sc := queue.NewScheduler(s, queue.ScheduleConfig{
+		DefaultInterval: time.Hour,
+		Jitter:          10 * time.Second,
+		Rand:            func() float64 { return 0.5 },
+		Now:             func() time.Time { return *now },
+	})
+	return s, sc
+}
+
+func schedCompany(t *testing.T, s *store.Store, slug string) store.Company {
+	t.Helper()
+	c, err := s.CreateCompany(t.Context(), store.NewCompany{Name: slug, ATSKind: store.Greenhouse, Slug: slug})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return c
+}
+
+func payload(id int64) string { return `{"company_id":` + strconv.FormatInt(id, 10) + `}` }
+
+func TestSchedTickIdempotent(t *testing.T) {
+	now := schedT0
+	s, sc := schedSetup(t, &now)
+	c := schedCompany(t, s, "a")
+
+	for i, want := range []int{1, 0} {
+		got, err := sc.Tick(t.Context())
+		if err != nil || got != want {
+			t.Fatalf("tick %d = %d, %v; want %d", i, got, err, want)
+		}
+	}
+	if _, err := s.ClaimWorkItem(t.Context(), []string{"poll"}, now, time.Minute); err == nil {
+		t.Fatal("item claimable before jitter elapsed")
+	}
+	item, err := s.ClaimWorkItem(t.Context(), []string{"poll"}, now.Add(5*time.Second), time.Minute)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if item.Payload != payload(c.ID) || item.Kind != "poll" {
+		t.Fatalf("item = %+v", item)
+	}
+	if _, err := s.ClaimWorkItem(t.Context(), []string{"poll"}, now.Add(10*time.Second), time.Minute); err == nil {
+		t.Fatal("second item queued")
+	}
+}
+
+func TestSchedDisabledCompany(t *testing.T) {
+	now := schedT0
+	s, sc := schedSetup(t, &now)
+	c := schedCompany(t, s, "a")
+	if err := s.SetCompanyEnabled(t.Context(), c.ID, false); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := sc.Tick(t.Context()); err != nil || got != 0 {
+		t.Fatalf("tick = %d, %v", got, err)
+	}
+}
+
+func TestSchedTickAfterComplete(t *testing.T) {
+	now := schedT0
+	s, sc := schedSetup(t, &now)
+	c := schedCompany(t, s, "a")
+	if got, _ := sc.Tick(t.Context()); got != 1 {
+		t.Fatalf("first tick = %d", got)
+	}
+	item, err := s.ClaimWorkItem(t.Context(), []string{"poll"}, now.Add(time.Minute), time.Minute)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.CompleteWorkItem(t.Context(), item.ID); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.RecordPoll(t.Context(), c.ID, now, 0, ""); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := sc.Tick(t.Context()); got != 0 {
+		t.Fatalf("tick before interval = %d", got)
+	}
+	now = now.Add(time.Hour)
+	if got, err := sc.Tick(t.Context()); err != nil || got != 1 {
+		t.Fatalf("tick after interval = %d, %v", got, err)
+	}
+}
+
+func TestSchedPerCompanyInterval(t *testing.T) {
+	now := schedT0
+	s, sc := schedSetup(t, &now)
+	fast := schedCompany(t, s, "fast")
+	slow := schedCompany(t, s, "slow")
+	if err := s.SetCompanyPollInterval(t.Context(), fast.ID, time.Minute); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []store.Company{fast, slow} {
+		if err := s.RecordPoll(t.Context(), c.ID, now, 0, ""); err != nil {
+			t.Fatal(err)
+		}
+	}
+	now = now.Add(2 * time.Minute)
+	if got, err := sc.Tick(t.Context()); err != nil || got != 1 {
+		t.Fatalf("tick = %d, %v; want only the 60s Company", got, err)
+	}
+	item, err := s.ClaimWorkItem(t.Context(), []string{"poll"}, now.Add(time.Minute), time.Minute)
+	if err != nil || item.Payload != payload(fast.ID) {
+		t.Fatalf("item = %+v, %v", item, err)
+	}
+}

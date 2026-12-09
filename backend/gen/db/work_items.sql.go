@@ -8,7 +8,122 @@ package db
 import (
 	"context"
 	"database/sql"
+	"strings"
 )
+
+const claimWorkItem = `-- name: ClaimWorkItem :one
+UPDATE work_items
+SET status = 'leased',
+    attempts = attempts + 1,
+    lease_expires_at = ?1
+WHERE id = (
+  SELECT w.id FROM work_items AS w
+  WHERE w.kind IN (/*SLICE:kinds*/?)
+    AND w.run_after <= ?3
+    AND (w.status = 'queued'
+         OR (w.status = 'leased' AND w.lease_expires_at <= ?3))
+  ORDER BY w.run_after, w.id
+  LIMIT 1
+)
+RETURNING id, kind, payload, status, attempts, max_attempts, run_after, lease_expires_at, last_error, dedupe_key, created_at
+`
+
+type ClaimWorkItemParams struct {
+	LeaseExpiresAt sql.NullString
+	Kinds          []string
+	Now            string
+}
+
+func (q *Queries) ClaimWorkItem(ctx context.Context, arg ClaimWorkItemParams) (WorkItem, error) {
+	query := claimWorkItem
+	var queryParams []interface{}
+	queryParams = append(queryParams, arg.LeaseExpiresAt)
+	if len(arg.Kinds) > 0 {
+		for _, v := range arg.Kinds {
+			queryParams = append(queryParams, v)
+		}
+		query = strings.Replace(query, "/*SLICE:kinds*/?", strings.Repeat(",?", len(arg.Kinds))[1:], 1)
+	} else {
+		query = strings.Replace(query, "/*SLICE:kinds*/?", "NULL", 1)
+	}
+	queryParams = append(queryParams, arg.Now)
+	row := q.db.QueryRowContext(ctx, query, queryParams...)
+	var i WorkItem
+	err := row.Scan(
+		&i.ID,
+		&i.Kind,
+		&i.Payload,
+		&i.Status,
+		&i.Attempts,
+		&i.MaxAttempts,
+		&i.RunAfter,
+		&i.LeaseExpiresAt,
+		&i.LastError,
+		&i.DedupeKey,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const completeWorkItem = `-- name: CompleteWorkItem :execrows
+UPDATE work_items
+SET status = 'done', dedupe_key = NULL, lease_expires_at = NULL
+WHERE id = ?1
+`
+
+func (q *Queries) CompleteWorkItem(ctx context.Context, id int64) (int64, error) {
+	result, err := q.db.ExecContext(ctx, completeWorkItem, id)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
+const failWorkItem = `-- name: FailWorkItem :execrows
+UPDATE work_items
+SET last_error = ?1,
+    lease_expires_at = NULL,
+    status = CASE WHEN attempts >= max_attempts THEN 'dead' ELSE 'queued' END,
+    run_after = CASE WHEN attempts >= max_attempts THEN run_after ELSE ?2 END
+WHERE id = ?3 AND status = 'leased'
+`
+
+type FailWorkItemParams struct {
+	LastError string
+	RunAfter  string
+	ID        int64
+}
+
+func (q *Queries) FailWorkItem(ctx context.Context, arg FailWorkItemParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, failWorkItem, arg.LastError, arg.RunAfter, arg.ID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
+const getWorkItem = `-- name: GetWorkItem :one
+SELECT id, kind, payload, status, attempts, max_attempts, run_after, lease_expires_at, last_error, dedupe_key, created_at FROM work_items WHERE id = ?1
+`
+
+func (q *Queries) GetWorkItem(ctx context.Context, id int64) (WorkItem, error) {
+	row := q.db.QueryRowContext(ctx, getWorkItem, id)
+	var i WorkItem
+	err := row.Scan(
+		&i.ID,
+		&i.Kind,
+		&i.Payload,
+		&i.Status,
+		&i.Attempts,
+		&i.MaxAttempts,
+		&i.RunAfter,
+		&i.LeaseExpiresAt,
+		&i.LastError,
+		&i.DedupeKey,
+		&i.CreatedAt,
+	)
+	return i, err
+}
 
 const insertWorkItem = `-- name: InsertWorkItem :execrows
 INSERT INTO work_items (kind, payload, run_after, dedupe_key, created_at)
@@ -32,6 +147,64 @@ func (q *Queries) InsertWorkItem(ctx context.Context, arg InsertWorkItemParams) 
 		arg.DedupeKey,
 		arg.CreatedAt,
 	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
+const listDeadWorkItems = `-- name: ListDeadWorkItems :many
+SELECT id, kind, payload, status, attempts, max_attempts, run_after, lease_expires_at, last_error, dedupe_key, created_at FROM work_items WHERE status = 'dead' ORDER BY id
+`
+
+func (q *Queries) ListDeadWorkItems(ctx context.Context) ([]WorkItem, error) {
+	rows, err := q.db.QueryContext(ctx, listDeadWorkItems)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []WorkItem
+	for rows.Next() {
+		var i WorkItem
+		if err := rows.Scan(
+			&i.ID,
+			&i.Kind,
+			&i.Payload,
+			&i.Status,
+			&i.Attempts,
+			&i.MaxAttempts,
+			&i.RunAfter,
+			&i.LeaseExpiresAt,
+			&i.LastError,
+			&i.DedupeKey,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const retryWorkItem = `-- name: RetryWorkItem :execrows
+UPDATE work_items
+SET status = 'queued', attempts = 0, run_after = ?1, lease_expires_at = NULL
+WHERE id = ?2 AND status = 'dead'
+`
+
+type RetryWorkItemParams struct {
+	RunAfter string
+	ID       int64
+}
+
+func (q *Queries) RetryWorkItem(ctx context.Context, arg RetryWorkItemParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, retryWorkItem, arg.RunAfter, arg.ID)
 	if err != nil {
 		return 0, err
 	}

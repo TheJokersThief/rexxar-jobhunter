@@ -107,6 +107,54 @@ func (q *Queries) ListCompanies(ctx context.Context) ([]Company, error) {
 	return items, nil
 }
 
+const listCompaniesDue = `-- name: ListCompaniesDue :many
+SELECT c.id, c.name, c.ats_kind, c.slug, c.enabled, c.poll_interval_seconds, c.maturity, c.created_at FROM companies AS c
+LEFT JOIN company_poll_status AS p ON p.company_id = c.id
+WHERE c.enabled = 1
+  AND (p.company_id IS NULL
+       OR p.last_poll_at IS NULL
+       OR p.last_poll_at <= strftime('%Y-%m-%dT%H:%M:%SZ', ?1,
+            '-' || COALESCE(c.poll_interval_seconds, CAST(?2 AS INTEGER)) || ' seconds'))
+ORDER BY c.id
+`
+
+type ListCompaniesDueParams struct {
+	Now                    interface{}
+	DefaultIntervalSeconds int64
+}
+
+func (q *Queries) ListCompaniesDue(ctx context.Context, arg ListCompaniesDueParams) ([]Company, error) {
+	rows, err := q.db.QueryContext(ctx, listCompaniesDue, arg.Now, arg.DefaultIntervalSeconds)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Company
+	for rows.Next() {
+		var i Company
+		if err := rows.Scan(
+			&i.ID,
+			&i.Name,
+			&i.AtsKind,
+			&i.Slug,
+			&i.Enabled,
+			&i.PollIntervalSeconds,
+			&i.Maturity,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const setCompanyEnabled = `-- name: SetCompanyEnabled :execrows
 UPDATE companies SET enabled = ?1 WHERE id = ?2
 `
