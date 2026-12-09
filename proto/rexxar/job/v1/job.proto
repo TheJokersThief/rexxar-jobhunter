@@ -1,0 +1,45 @@
+syntax = "proto3";
+
+package rexxar.job.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// JobService reads Jobs.
+service JobService {
+  // ListJobs returns Open Jobs that the user did not ignore, newest first.
+  rpc ListJobs(ListJobsRequest) returns (ListJobsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+}
+
+message Job {
+  int64 id = 1;
+  int64 company_id = 2;
+  string company_name = 3;
+  string title = 4;
+  string url = 5;
+  string department = 6;
+  // Location texts as the board wrote them.
+  repeated string locations = 7;
+  optional int64 salary_min = 8;
+  optional int64 salary_max = 9;
+  string salary_currency = 10;
+  string employment_type = 11;
+  google.protobuf.Timestamp first_seen_time = 12;
+  // The time that gives the Job its age: when the board created it, or when it
+  // was first seen if the board does not say.
+  google.protobuf.Timestamp age_basis_time = 13;
+}
+
+message ListJobsRequest {
+  // Zero means 50. The maximum is 200.
+  int32 page_size = 1;
+  // Empty for the first page, else next_page_token of the page before.
+  string page_token = 2;
+}
+
+message ListJobsResponse {
+  repeated Job jobs = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}

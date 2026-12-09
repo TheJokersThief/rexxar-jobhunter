@@ -1,0 +1,32 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "companyapi",
+    srcs = [
+        "boardurl.go",
+        "companyapi.go",
+    ],
+    importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/internal/companyapi",
+    visibility = ["//backend:__subpackages__"],
+    deps = [
+        "//backend/gen/proto/rexxar/company/v1:company",
+        "//backend/gen/proto/rexxar/company/v1/companyv1connect",
+        "//backend/internal/ats",
+        "//backend/internal/queue",
+        "//backend/internal/store",
+        "@com_connectrpc_connect//:connect",
+    ],
+)
+
+go_test(
+    name = "companyapi_test",
+    srcs = ["companyapi_test.go"],
+    deps = [
+        ":companyapi",
+        "//backend/gen/proto/rexxar/company/v1:company",
+        "//backend/gen/proto/rexxar/company/v1/companyv1connect",
+        "//backend/internal/ats",
+        "//backend/internal/store",
+        "@com_connectrpc_connect//:connect",
+    ],
+)

@@ -1,0 +1,37 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "jobapi",
+    srcs = ["jobapi.go"],
+    importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/internal/jobapi",
+    visibility = ["//backend:__subpackages__"],
+    deps = [
+        "//backend/gen/proto/rexxar/job/v1:job",
+        "//backend/gen/proto/rexxar/job/v1/jobv1connect",
+        "//backend/internal/store",
+        "@com_connectrpc_connect//:connect",
+        "@org_golang_google_protobuf//types/known/timestamppb",
+    ],
+)
+
+go_test(
+    name = "jobapi_test",
+    srcs = [
+        "e2e_test.go",
+        "jobapi_test.go",
+    ],
+    deps = [
+        ":jobapi",
+        "//backend/gen/proto/rexxar/company/v1:company",
+        "//backend/gen/proto/rexxar/company/v1/companyv1connect",
+        "//backend/gen/proto/rexxar/job/v1:job",
+        "//backend/gen/proto/rexxar/job/v1/jobv1connect",
+        "//backend/internal/ats",
+        "//backend/internal/companyapi",
+        "//backend/internal/normalize",
+        "//backend/internal/poll",
+        "//backend/internal/queue",
+        "//backend/internal/store",
+        "@com_connectrpc_connect//:connect",
+    ],
+)

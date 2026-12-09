@@ -7,6 +7,9 @@ go_library(
     visibility = ["//visibility:private"],
     deps = [
         "//backend/internal/ats",
+        "//backend/internal/companyapi",
+        "//backend/internal/jobapi",
+        "//backend/internal/localonly",
         "//backend/internal/normalize",
         "//backend/internal/poll",
         "//backend/internal/queue",

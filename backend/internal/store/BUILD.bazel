@@ -9,6 +9,7 @@ go_library(
         "jobdetails.go",
         "jobs.go",
         "normalized.go",
+        "openjobs.go",
         "overrides.go",
         "pollinfo.go",
         "pollstatus.go",

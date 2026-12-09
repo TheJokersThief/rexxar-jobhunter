@@ -1,0 +1,62 @@
+syntax = "proto3";
+
+package rexxar.company.v1;
+
+// CompanyService manages the Companies that the user follows.
+service CompanyService {
+  // AddCompany reads the board once before it saves the Company.
+  rpc AddCompany(AddCompanyRequest) returns (AddCompanyResponse);
+
+  rpc ListCompanies(ListCompaniesRequest) returns (ListCompaniesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+
+  rpc SetCompanyEnabled(SetCompanyEnabledRequest) returns (SetCompanyEnabledResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
+}
+
+enum AtsKind {
+  ATS_KIND_UNSPECIFIED = 0;
+  ATS_KIND_GREENHOUSE = 1;
+  ATS_KIND_LEVER = 2;
+  ATS_KIND_ASHBY = 3;
+}
+
+message Company {
+  int64 id = 1;
+  string name = 2;
+  AtsKind ats_kind = 3;
+  // The ATS's name for the job board.
+  string slug = 4;
+  // A disabled Company keeps its history but is not polled.
+  bool enabled = 5;
+}
+
+message AddCompanyRequest {
+  // Address of the job board. Only Greenhouse boards are supported.
+  string url = 1;
+  // Empty means that the slug is the name.
+  string name = 2;
+}
+
+message AddCompanyResponse {
+  Company company = 1;
+  // Number of postings that the board had in the test read.
+  int32 postings_found = 2;
+}
+
+message ListCompaniesRequest {}
+
+message ListCompaniesResponse {
+  repeated Company companies = 1;
+}
+
+message SetCompanyEnabledRequest {
+  int64 id = 1;
+  bool enabled = 2;
+}
+
+message SetCompanyEnabledResponse {
+  Company company = 1;
+}

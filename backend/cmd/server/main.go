@@ -16,6 +16,9 @@ import (
 	"time"
 
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/ats"
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/companyapi"
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/jobapi"
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/localonly"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/normalize"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/poll"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/queue"
@@ -54,12 +57,15 @@ func run(addr, dbPath string) error {
 		stopWork()
 		workers.Wait()
 	}()
-	startWorkers(workCtx, &workers, db)
+	atsClient := &ats.Client{BaseURL: "https://boards-api.greenhouse.io"}
+	startWorkers(workCtx, &workers, db, atsClient)
 
 	mux := http.NewServeMux()
 	mux.Handle(system.Handler(version, db))
+	mux.Handle(companyapi.Handler(db, atsClient))
+	mux.Handle(jobapi.Handler(db))
 
-	server := &http.Server{Addr: addr, Handler: mux, ReadHeaderTimeout: 10 * time.Second}
+	server := &http.Server{Addr: addr, Handler: localonly.Handler(addr, mux), ReadHeaderTimeout: 10 * time.Second}
 	failed := make(chan error, 1)
 	go func() { failed <- server.ListenAndServe() }()
 	slog.Info("listening", "addr", addr)
@@ -79,8 +85,8 @@ func run(addr, dbPath string) error {
 }
 
 // startWorkers runs the queue workers and the poll scheduler until ctx ends.
-func startWorkers(ctx context.Context, wg *sync.WaitGroup, db *store.Store) {
-	poller := poll.NewPoller(db, &ats.Client{BaseURL: "https://boards-api.greenhouse.io"})
+func startWorkers(ctx context.Context, wg *sync.WaitGroup, db *store.Store, atsClient *ats.Client) {
+	poller := poll.NewPoller(db, atsClient)
 	runner := queue.New(db, queue.Config{Workers: 2, PerHost: 1})
 	runner.Handle("poll", poller.HandlePoll, poller.HostOf)
 	runner.Handle("detail", poller.HandleDetail, poller.HostOf)
