@@ -11,8 +11,11 @@ go_library(
     deps = [
         "//backend/gen/proto/rexxar/company/v1:company",
         "//backend/gen/proto/rexxar/company/v1/companyv1connect",
+        "//backend/gen/proto/rexxar/rules/v1:rules",
+        "//backend/internal/api",
         "//backend/internal/ats",
         "//backend/internal/queue",
+        "//backend/internal/rules",
         "//backend/internal/store",
         "@com_connectrpc_connect//:connect",
     ],

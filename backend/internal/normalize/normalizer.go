@@ -100,21 +100,29 @@ func (n *Normalizer) fields(ctx context.Context, snap store.Snapshot, detail []b
 		return store.NormalizedJob{}, err
 	}
 	var out store.NormalizedJob
-	switch company.ATSKind {
-	case store.Greenhouse:
+	if company.ATSKind == store.Greenhouse {
 		out, err = Greenhouse(snap.Payload, detail)
-	case store.Lever:
-		out, err = Lever(snap.Payload)
-	case store.Ashby:
-		out, err = Ashby(snap.Payload)
-	default:
-		err = fmt.Errorf("no normalizer for kind %s", company.ATSKind)
+	} else {
+		out, err = fromPayload(company.ATSKind, snap.Payload)
 	}
 	if err != nil {
 		return store.NormalizedJob{}, err
 	}
 	categorize(&out)
 	return out, nil
+}
+
+// fromPayload reads the fields of a Snapshot payload alone.
+func fromPayload(kind store.ATSKind, payload []byte) (store.NormalizedJob, error) {
+	switch kind {
+	case store.Greenhouse:
+		return Greenhouse(payload, nil)
+	case store.Lever:
+		return Lever(payload)
+	case store.Ashby:
+		return Ashby(payload)
+	}
+	return store.NormalizedJob{}, fmt.Errorf("no normalizer for kind %s", kind)
 }
 
 // categorize adds the values that do not depend on the board system.

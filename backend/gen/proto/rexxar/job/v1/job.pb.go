@@ -7,6 +7,7 @@
 package jobv1
 
 import (
+	v1 "github.com/TheJokersThief/rexxar-jobhunter/backend/gen/proto/rexxar/rules/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -21,6 +22,114 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+type RuleOutcome int32
+
+const (
+	RuleOutcome_RULE_OUTCOME_UNSPECIFIED RuleOutcome = 0
+	RuleOutcome_RULE_OUTCOME_NOT_MATCHED RuleOutcome = 1
+	RuleOutcome_RULE_OUTCOME_MATCHED     RuleOutcome = 2
+	// The Job lacks the data to tell.
+	RuleOutcome_RULE_OUTCOME_UNKNOWN RuleOutcome = 3
+)
+
+// Enum value maps for RuleOutcome.
+var (
+	RuleOutcome_name = map[int32]string{
+		0: "RULE_OUTCOME_UNSPECIFIED",
+		1: "RULE_OUTCOME_NOT_MATCHED",
+		2: "RULE_OUTCOME_MATCHED",
+		3: "RULE_OUTCOME_UNKNOWN",
+	}
+	RuleOutcome_value = map[string]int32{
+		"RULE_OUTCOME_UNSPECIFIED": 0,
+		"RULE_OUTCOME_NOT_MATCHED": 1,
+		"RULE_OUTCOME_MATCHED":     2,
+		"RULE_OUTCOME_UNKNOWN":     3,
+	}
+)
+
+func (x RuleOutcome) Enum() *RuleOutcome {
+	p := new(RuleOutcome)
+	*p = x
+	return p
+}
+
+func (x RuleOutcome) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (RuleOutcome) Descriptor() protoreflect.EnumDescriptor {
+	return file_rexxar_job_v1_job_proto_enumTypes[0].Descriptor()
+}
+
+func (RuleOutcome) Type() protoreflect.EnumType {
+	return &file_rexxar_job_v1_job_proto_enumTypes[0]
+}
+
+func (x RuleOutcome) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use RuleOutcome.Descriptor instead.
+func (RuleOutcome) EnumDescriptor() ([]byte, []int) {
+	return file_rexxar_job_v1_job_proto_rawDescGZIP(), []int{0}
+}
+
+type JobSort int32
+
+const (
+	// The same as JOB_SORT_SCORE.
+	JobSort_JOB_SORT_UNSPECIFIED JobSort = 0
+	// Score, then newest.
+	JobSort_JOB_SORT_SCORE JobSort = 1
+	// Newest first.
+	JobSort_JOB_SORT_AGE   JobSort = 2
+	JobSort_JOB_SORT_TITLE JobSort = 3
+)
+
+// Enum value maps for JobSort.
+var (
+	JobSort_name = map[int32]string{
+		0: "JOB_SORT_UNSPECIFIED",
+		1: "JOB_SORT_SCORE",
+		2: "JOB_SORT_AGE",
+		3: "JOB_SORT_TITLE",
+	}
+	JobSort_value = map[string]int32{
+		"JOB_SORT_UNSPECIFIED": 0,
+		"JOB_SORT_SCORE":       1,
+		"JOB_SORT_AGE":         2,
+		"JOB_SORT_TITLE":       3,
+	}
+)
+
+func (x JobSort) Enum() *JobSort {
+	p := new(JobSort)
+	*p = x
+	return p
+}
+
+func (x JobSort) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (JobSort) Descriptor() protoreflect.EnumDescriptor {
+	return file_rexxar_job_v1_job_proto_enumTypes[1].Descriptor()
+}
+
+func (JobSort) Type() protoreflect.EnumType {
+	return &file_rexxar_job_v1_job_proto_enumTypes[1]
+}
+
+func (x JobSort) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use JobSort.Descriptor instead.
+func (JobSort) EnumDescriptor() ([]byte, []int) {
+	return file_rexxar_job_v1_job_proto_rawDescGZIP(), []int{1}
+}
 
 type Job struct {
 	state       protoimpl.MessageState `protogen:"open.v1"`
@@ -43,9 +152,20 @@ type Job struct {
 	// "onsite", "hybrid", "remote" or "unknown".
 	WorkMode string `protobuf:"bytes,14,opt,name=work_mode,json=workMode,proto3" json:"work_mode,omitempty"`
 	// The flags that the user did not dismiss, the most severe first.
-	RedFlags      []*RedFlag `protobuf:"bytes,15,rep,name=red_flags,json=redFlags,proto3" json:"red_flags,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	RedFlags []*RedFlag `protobuf:"bytes,15,rep,name=red_flags,json=redFlags,proto3" json:"red_flags,omitempty"`
+	// The sum of the weights of the Rules that applied.
+	Score int64 `protobuf:"varint,16,opt,name=score,proto3" json:"score,omitempty"`
+	// One entry for each Rule, in the order of the Rule Set. Only ListJobs sets
+	// it.
+	Matches []*RuleMatch `protobuf:"bytes,17,rep,name=matches,proto3" json:"matches,omitempty"`
+	// First seen after the saved Rule Set was last marked as seen. Only ListJobs
+	// with a saved Rule Set sets it.
+	IsNew           bool `protobuf:"varint,18,opt,name=is_new,json=isNew,proto3" json:"is_new,omitempty"`
+	Closed          bool `protobuf:"varint,19,opt,name=closed,proto3" json:"closed,omitempty"`
+	Ignored         bool `protobuf:"varint,20,opt,name=ignored,proto3" json:"ignored,omitempty"`
+	CompanyDisabled bool `protobuf:"varint,21,opt,name=company_disabled,json=companyDisabled,proto3" json:"company_disabled,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *Job) Reset() {
@@ -183,6 +303,111 @@ func (x *Job) GetRedFlags() []*RedFlag {
 	return nil
 }
 
+func (x *Job) GetScore() int64 {
+	if x != nil {
+		return x.Score
+	}
+	return 0
+}
+
+func (x *Job) GetMatches() []*RuleMatch {
+	if x != nil {
+		return x.Matches
+	}
+	return nil
+}
+
+func (x *Job) GetIsNew() bool {
+	if x != nil {
+		return x.IsNew
+	}
+	return false
+}
+
+func (x *Job) GetClosed() bool {
+	if x != nil {
+		return x.Closed
+	}
+	return false
+}
+
+func (x *Job) GetIgnored() bool {
+	if x != nil {
+		return x.Ignored
+	}
+	return false
+}
+
+func (x *Job) GetCompanyDisabled() bool {
+	if x != nil {
+		return x.CompanyDisabled
+	}
+	return false
+}
+
+// RuleMatch is what one Rule found on one Job.
+type RuleMatch struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Outcome RuleOutcome            `protobuf:"varint,1,opt,name=outcome,proto3,enum=rexxar.job.v1.RuleOutcome" json:"outcome,omitempty"`
+	// The Rule counted the Job as a match.
+	Applied bool `protobuf:"varint,2,opt,name=applied,proto3" json:"applied,omitempty"`
+	// What the Rule added to the Score.
+	Points        int32 `protobuf:"varint,3,opt,name=points,proto3" json:"points,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RuleMatch) Reset() {
+	*x = RuleMatch{}
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RuleMatch) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RuleMatch) ProtoMessage() {}
+
+func (x *RuleMatch) ProtoReflect() protoreflect.Message {
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RuleMatch.ProtoReflect.Descriptor instead.
+func (*RuleMatch) Descriptor() ([]byte, []int) {
+	return file_rexxar_job_v1_job_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *RuleMatch) GetOutcome() RuleOutcome {
+	if x != nil {
+		return x.Outcome
+	}
+	return RuleOutcome_RULE_OUTCOME_UNSPECIFIED
+}
+
+func (x *RuleMatch) GetApplied() bool {
+	if x != nil {
+		return x.Applied
+	}
+	return false
+}
+
+func (x *RuleMatch) GetPoints() int32 {
+	if x != nil {
+		return x.Points
+	}
+	return 0
+}
+
 // RedFlag is a warning on a Job.
 type RedFlag struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -198,7 +423,7 @@ type RedFlag struct {
 
 func (x *RedFlag) Reset() {
 	*x = RedFlag{}
-	mi := &file_rexxar_job_v1_job_proto_msgTypes[1]
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -210,7 +435,7 @@ func (x *RedFlag) String() string {
 func (*RedFlag) ProtoMessage() {}
 
 func (x *RedFlag) ProtoReflect() protoreflect.Message {
-	mi := &file_rexxar_job_v1_job_proto_msgTypes[1]
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -223,7 +448,7 @@ func (x *RedFlag) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RedFlag.ProtoReflect.Descriptor instead.
 func (*RedFlag) Descriptor() ([]byte, []int) {
-	return file_rexxar_job_v1_job_proto_rawDescGZIP(), []int{1}
+	return file_rexxar_job_v1_job_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *RedFlag) GetId() string {
@@ -259,14 +484,25 @@ type ListJobsRequest struct {
 	// Zero means 50. The maximum is 200.
 	PageSize int32 `protobuf:"varint,1,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	// Empty for the first page, else next_page_token of the page before.
-	PageToken     string `protobuf:"bytes,2,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	PageToken string `protobuf:"bytes,2,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// Neither means the default Rule Set, or newest first when none is saved.
+	//
+	// Types that are valid to be assigned to RuleSet:
+	//
+	//	*ListJobsRequest_RuleSetId
+	//	*ListJobsRequest_Definition
+	RuleSet               isListJobsRequest_RuleSet `protobuf_oneof:"rule_set"`
+	ShowClosed            bool                      `protobuf:"varint,5,opt,name=show_closed,json=showClosed,proto3" json:"show_closed,omitempty"`
+	ShowIgnored           bool                      `protobuf:"varint,6,opt,name=show_ignored,json=showIgnored,proto3" json:"show_ignored,omitempty"`
+	ShowDisabledCompanies bool                      `protobuf:"varint,7,opt,name=show_disabled_companies,json=showDisabledCompanies,proto3" json:"show_disabled_companies,omitempty"`
+	Sort                  JobSort                   `protobuf:"varint,8,opt,name=sort,proto3,enum=rexxar.job.v1.JobSort" json:"sort,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
 }
 
 func (x *ListJobsRequest) Reset() {
 	*x = ListJobsRequest{}
-	mi := &file_rexxar_job_v1_job_proto_msgTypes[2]
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -278,7 +514,7 @@ func (x *ListJobsRequest) String() string {
 func (*ListJobsRequest) ProtoMessage() {}
 
 func (x *ListJobsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rexxar_job_v1_job_proto_msgTypes[2]
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -291,7 +527,7 @@ func (x *ListJobsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListJobsRequest.ProtoReflect.Descriptor instead.
 func (*ListJobsRequest) Descriptor() ([]byte, []int) {
-	return file_rexxar_job_v1_job_proto_rawDescGZIP(), []int{2}
+	return file_rexxar_job_v1_job_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *ListJobsRequest) GetPageSize() int32 {
@@ -308,18 +544,92 @@ func (x *ListJobsRequest) GetPageToken() string {
 	return ""
 }
 
+func (x *ListJobsRequest) GetRuleSet() isListJobsRequest_RuleSet {
+	if x != nil {
+		return x.RuleSet
+	}
+	return nil
+}
+
+func (x *ListJobsRequest) GetRuleSetId() int64 {
+	if x != nil {
+		if x, ok := x.RuleSet.(*ListJobsRequest_RuleSetId); ok {
+			return x.RuleSetId
+		}
+	}
+	return 0
+}
+
+func (x *ListJobsRequest) GetDefinition() *v1.RuleSet {
+	if x != nil {
+		if x, ok := x.RuleSet.(*ListJobsRequest_Definition); ok {
+			return x.Definition
+		}
+	}
+	return nil
+}
+
+func (x *ListJobsRequest) GetShowClosed() bool {
+	if x != nil {
+		return x.ShowClosed
+	}
+	return false
+}
+
+func (x *ListJobsRequest) GetShowIgnored() bool {
+	if x != nil {
+		return x.ShowIgnored
+	}
+	return false
+}
+
+func (x *ListJobsRequest) GetShowDisabledCompanies() bool {
+	if x != nil {
+		return x.ShowDisabledCompanies
+	}
+	return false
+}
+
+func (x *ListJobsRequest) GetSort() JobSort {
+	if x != nil {
+		return x.Sort
+	}
+	return JobSort_JOB_SORT_UNSPECIFIED
+}
+
+type isListJobsRequest_RuleSet interface {
+	isListJobsRequest_RuleSet()
+}
+
+type ListJobsRequest_RuleSetId struct {
+	RuleSetId int64 `protobuf:"varint,3,opt,name=rule_set_id,json=ruleSetId,proto3,oneof"`
+}
+
+type ListJobsRequest_Definition struct {
+	// A Rule Set that is not saved. It needs no name or schema version.
+	Definition *v1.RuleSet `protobuf:"bytes,4,opt,name=definition,proto3,oneof"`
+}
+
+func (*ListJobsRequest_RuleSetId) isListJobsRequest_RuleSet() {}
+
+func (*ListJobsRequest_Definition) isListJobsRequest_RuleSet() {}
+
 type ListJobsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Jobs  []*Job                 `protobuf:"bytes,1,rep,name=jobs,proto3" json:"jobs,omitempty"`
 	// Empty on the last page.
 	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	// Number of Jobs on all pages.
+	TotalCount int32 `protobuf:"varint,3,opt,name=total_count,json=totalCount,proto3" json:"total_count,omitempty"`
+	// The saved Rule Set that was used. Zero for a definition or for none.
+	RuleSetId     int64 `protobuf:"varint,4,opt,name=rule_set_id,json=ruleSetId,proto3" json:"rule_set_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListJobsResponse) Reset() {
 	*x = ListJobsResponse{}
-	mi := &file_rexxar_job_v1_job_proto_msgTypes[3]
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -331,7 +641,7 @@ func (x *ListJobsResponse) String() string {
 func (*ListJobsResponse) ProtoMessage() {}
 
 func (x *ListJobsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rexxar_job_v1_job_proto_msgTypes[3]
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -344,7 +654,7 @@ func (x *ListJobsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListJobsResponse.ProtoReflect.Descriptor instead.
 func (*ListJobsResponse) Descriptor() ([]byte, []int) {
-	return file_rexxar_job_v1_job_proto_rawDescGZIP(), []int{3}
+	return file_rexxar_job_v1_job_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *ListJobsResponse) GetJobs() []*Job {
@@ -361,73 +671,41 @@ func (x *ListJobsResponse) GetNextPageToken() string {
 	return ""
 }
 
-type RerunNormalizerRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Zero means all Companies.
-	CompanyId     int64 `protobuf:"varint,1,opt,name=company_id,json=companyId,proto3" json:"company_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *RerunNormalizerRequest) Reset() {
-	*x = RerunNormalizerRequest{}
-	mi := &file_rexxar_job_v1_job_proto_msgTypes[4]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *RerunNormalizerRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*RerunNormalizerRequest) ProtoMessage() {}
-
-func (x *RerunNormalizerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rexxar_job_v1_job_proto_msgTypes[4]
+func (x *ListJobsResponse) GetTotalCount() int32 {
 	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use RerunNormalizerRequest.ProtoReflect.Descriptor instead.
-func (*RerunNormalizerRequest) Descriptor() ([]byte, []int) {
-	return file_rexxar_job_v1_job_proto_rawDescGZIP(), []int{4}
-}
-
-func (x *RerunNormalizerRequest) GetCompanyId() int64 {
-	if x != nil {
-		return x.CompanyId
+		return x.TotalCount
 	}
 	return 0
 }
 
-type RerunNormalizerResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Number of Jobs that were added to the queue.
-	Queued        int32 `protobuf:"varint,1,opt,name=queued,proto3" json:"queued,omitempty"`
+func (x *ListJobsResponse) GetRuleSetId() int64 {
+	if x != nil {
+		return x.RuleSetId
+	}
+	return 0
+}
+
+type GetJobRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *RerunNormalizerResponse) Reset() {
-	*x = RerunNormalizerResponse{}
+func (x *GetJobRequest) Reset() {
+	*x = GetJobRequest{}
 	mi := &file_rexxar_job_v1_job_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *RerunNormalizerResponse) String() string {
+func (x *GetJobRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*RerunNormalizerResponse) ProtoMessage() {}
+func (*GetJobRequest) ProtoMessage() {}
 
-func (x *RerunNormalizerResponse) ProtoReflect() protoreflect.Message {
+func (x *GetJobRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_rexxar_job_v1_job_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -439,23 +717,634 @@ func (x *RerunNormalizerResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use RerunNormalizerResponse.ProtoReflect.Descriptor instead.
-func (*RerunNormalizerResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use GetJobRequest.ProtoReflect.Descriptor instead.
+func (*GetJobRequest) Descriptor() ([]byte, []int) {
 	return file_rexxar_job_v1_job_proto_rawDescGZIP(), []int{5}
 }
 
-func (x *RerunNormalizerResponse) GetQueued() int32 {
+func (x *GetJobRequest) GetId() int64 {
 	if x != nil {
-		return x.Queued
+		return x.Id
 	}
 	return 0
+}
+
+type GetJobResponse struct {
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Job         *Job                   `protobuf:"bytes,1,opt,name=job,proto3" json:"job,omitempty"`
+	Description string                 `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
+	// One for each dimension.
+	Categories []*Category `protobuf:"bytes,3,rep,name=categories,proto3" json:"categories,omitempty"`
+	// All flags, dismissed or not, the most severe first.
+	RedFlags []*JobRedFlag `protobuf:"bytes,4,rep,name=red_flags,json=redFlags,proto3" json:"red_flags,omitempty"`
+	// Oldest first. At most the newest 50.
+	Snapshots     []*SnapshotEntry `protobuf:"bytes,5,rep,name=snapshots,proto3" json:"snapshots,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetJobResponse) Reset() {
+	*x = GetJobResponse{}
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetJobResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetJobResponse) ProtoMessage() {}
+
+func (x *GetJobResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetJobResponse.ProtoReflect.Descriptor instead.
+func (*GetJobResponse) Descriptor() ([]byte, []int) {
+	return file_rexxar_job_v1_job_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *GetJobResponse) GetJob() *Job {
+	if x != nil {
+		return x.Job
+	}
+	return nil
+}
+
+func (x *GetJobResponse) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *GetJobResponse) GetCategories() []*Category {
+	if x != nil {
+		return x.Categories
+	}
+	return nil
+}
+
+func (x *GetJobResponse) GetRedFlags() []*JobRedFlag {
+	if x != nil {
+		return x.RedFlags
+	}
+	return nil
+}
+
+func (x *GetJobResponse) GetSnapshots() []*SnapshotEntry {
+	if x != nil {
+		return x.Snapshots
+	}
+	return nil
+}
+
+// Category is the effective value of a Job on one dimension.
+type Category struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Dimension v1.CategoryDimension   `protobuf:"varint,1,opt,name=dimension,proto3,enum=rexxar.rules.v1.CategoryDimension" json:"dimension,omitempty"`
+	// "unknown" when no source gives a value.
+	Value string `protobuf:"bytes,2,opt,name=value,proto3" json:"value,omitempty"`
+	// "override", "ats", "llm" or "keyword". Empty for an unknown value.
+	Source        string `protobuf:"bytes,3,opt,name=source,proto3" json:"source,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Category) Reset() {
+	*x = Category{}
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Category) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Category) ProtoMessage() {}
+
+func (x *Category) ProtoReflect() protoreflect.Message {
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Category.ProtoReflect.Descriptor instead.
+func (*Category) Descriptor() ([]byte, []int) {
+	return file_rexxar_job_v1_job_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *Category) GetDimension() v1.CategoryDimension {
+	if x != nil {
+		return x.Dimension
+	}
+	return v1.CategoryDimension(0)
+}
+
+func (x *Category) GetValue() string {
+	if x != nil {
+		return x.Value
+	}
+	return ""
+}
+
+func (x *Category) GetSource() string {
+	if x != nil {
+		return x.Source
+	}
+	return ""
+}
+
+type JobRedFlag struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Flag  *RedFlag               `protobuf:"bytes,1,opt,name=flag,proto3" json:"flag,omitempty"`
+	// "rule" or "llm".
+	Source        string `protobuf:"bytes,2,opt,name=source,proto3" json:"source,omitempty"`
+	Dismissed     bool   `protobuf:"varint,3,opt,name=dismissed,proto3" json:"dismissed,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *JobRedFlag) Reset() {
+	*x = JobRedFlag{}
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *JobRedFlag) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*JobRedFlag) ProtoMessage() {}
+
+func (x *JobRedFlag) ProtoReflect() protoreflect.Message {
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use JobRedFlag.ProtoReflect.Descriptor instead.
+func (*JobRedFlag) Descriptor() ([]byte, []int) {
+	return file_rexxar_job_v1_job_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *JobRedFlag) GetFlag() *RedFlag {
+	if x != nil {
+		return x.Flag
+	}
+	return nil
+}
+
+func (x *JobRedFlag) GetSource() string {
+	if x != nil {
+		return x.Source
+	}
+	return ""
+}
+
+func (x *JobRedFlag) GetDismissed() bool {
+	if x != nil {
+		return x.Dismissed
+	}
+	return false
+}
+
+// SnapshotEntry is one point of the history of a Job.
+type SnapshotEntry struct {
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	FetchedTime *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=fetched_time,json=fetchedTime,proto3" json:"fetched_time,omitempty"`
+	// Fields that differ from the Snapshot before. Empty for the first one, and
+	// for a change that is in no field that the app reads.
+	ChangedFields []string `protobuf:"bytes,2,rep,name=changed_fields,json=changedFields,proto3" json:"changed_fields,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SnapshotEntry) Reset() {
+	*x = SnapshotEntry{}
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SnapshotEntry) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SnapshotEntry) ProtoMessage() {}
+
+func (x *SnapshotEntry) ProtoReflect() protoreflect.Message {
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SnapshotEntry.ProtoReflect.Descriptor instead.
+func (*SnapshotEntry) Descriptor() ([]byte, []int) {
+	return file_rexxar_job_v1_job_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *SnapshotEntry) GetFetchedTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.FetchedTime
+	}
+	return nil
+}
+
+func (x *SnapshotEntry) GetChangedFields() []string {
+	if x != nil {
+		return x.ChangedFields
+	}
+	return nil
+}
+
+type SetJobIgnoredRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Ignored       bool                   `protobuf:"varint,2,opt,name=ignored,proto3" json:"ignored,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetJobIgnoredRequest) Reset() {
+	*x = SetJobIgnoredRequest{}
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetJobIgnoredRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetJobIgnoredRequest) ProtoMessage() {}
+
+func (x *SetJobIgnoredRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetJobIgnoredRequest.ProtoReflect.Descriptor instead.
+func (*SetJobIgnoredRequest) Descriptor() ([]byte, []int) {
+	return file_rexxar_job_v1_job_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *SetJobIgnoredRequest) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *SetJobIgnoredRequest) GetIgnored() bool {
+	if x != nil {
+		return x.Ignored
+	}
+	return false
+}
+
+type SetJobIgnoredResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetJobIgnoredResponse) Reset() {
+	*x = SetJobIgnoredResponse{}
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetJobIgnoredResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetJobIgnoredResponse) ProtoMessage() {}
+
+func (x *SetJobIgnoredResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetJobIgnoredResponse.ProtoReflect.Descriptor instead.
+func (*SetJobIgnoredResponse) Descriptor() ([]byte, []int) {
+	return file_rexxar_job_v1_job_proto_rawDescGZIP(), []int{11}
+}
+
+type SetJobWorkModeRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	// "onsite", "hybrid" or "remote". Empty removes the Override.
+	WorkMode      string `protobuf:"bytes,2,opt,name=work_mode,json=workMode,proto3" json:"work_mode,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetJobWorkModeRequest) Reset() {
+	*x = SetJobWorkModeRequest{}
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetJobWorkModeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetJobWorkModeRequest) ProtoMessage() {}
+
+func (x *SetJobWorkModeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetJobWorkModeRequest.ProtoReflect.Descriptor instead.
+func (*SetJobWorkModeRequest) Descriptor() ([]byte, []int) {
+	return file_rexxar_job_v1_job_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *SetJobWorkModeRequest) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *SetJobWorkModeRequest) GetWorkMode() string {
+	if x != nil {
+		return x.WorkMode
+	}
+	return ""
+}
+
+type SetJobWorkModeResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetJobWorkModeResponse) Reset() {
+	*x = SetJobWorkModeResponse{}
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetJobWorkModeResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetJobWorkModeResponse) ProtoMessage() {}
+
+func (x *SetJobWorkModeResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetJobWorkModeResponse.ProtoReflect.Descriptor instead.
+func (*SetJobWorkModeResponse) Descriptor() ([]byte, []int) {
+	return file_rexxar_job_v1_job_proto_rawDescGZIP(), []int{13}
+}
+
+type DismissRedFlagRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	JobId         int64                  `protobuf:"varint,1,opt,name=job_id,json=jobId,proto3" json:"job_id,omitempty"`
+	FlagId        string                 `protobuf:"bytes,2,opt,name=flag_id,json=flagId,proto3" json:"flag_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DismissRedFlagRequest) Reset() {
+	*x = DismissRedFlagRequest{}
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DismissRedFlagRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DismissRedFlagRequest) ProtoMessage() {}
+
+func (x *DismissRedFlagRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DismissRedFlagRequest.ProtoReflect.Descriptor instead.
+func (*DismissRedFlagRequest) Descriptor() ([]byte, []int) {
+	return file_rexxar_job_v1_job_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *DismissRedFlagRequest) GetJobId() int64 {
+	if x != nil {
+		return x.JobId
+	}
+	return 0
+}
+
+func (x *DismissRedFlagRequest) GetFlagId() string {
+	if x != nil {
+		return x.FlagId
+	}
+	return ""
+}
+
+type DismissRedFlagResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DismissRedFlagResponse) Reset() {
+	*x = DismissRedFlagResponse{}
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DismissRedFlagResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DismissRedFlagResponse) ProtoMessage() {}
+
+func (x *DismissRedFlagResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DismissRedFlagResponse.ProtoReflect.Descriptor instead.
+func (*DismissRedFlagResponse) Descriptor() ([]byte, []int) {
+	return file_rexxar_job_v1_job_proto_rawDescGZIP(), []int{15}
+}
+
+type UndismissRedFlagRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	JobId         int64                  `protobuf:"varint,1,opt,name=job_id,json=jobId,proto3" json:"job_id,omitempty"`
+	FlagId        string                 `protobuf:"bytes,2,opt,name=flag_id,json=flagId,proto3" json:"flag_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UndismissRedFlagRequest) Reset() {
+	*x = UndismissRedFlagRequest{}
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UndismissRedFlagRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UndismissRedFlagRequest) ProtoMessage() {}
+
+func (x *UndismissRedFlagRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UndismissRedFlagRequest.ProtoReflect.Descriptor instead.
+func (*UndismissRedFlagRequest) Descriptor() ([]byte, []int) {
+	return file_rexxar_job_v1_job_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *UndismissRedFlagRequest) GetJobId() int64 {
+	if x != nil {
+		return x.JobId
+	}
+	return 0
+}
+
+func (x *UndismissRedFlagRequest) GetFlagId() string {
+	if x != nil {
+		return x.FlagId
+	}
+	return ""
+}
+
+type UndismissRedFlagResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UndismissRedFlagResponse) Reset() {
+	*x = UndismissRedFlagResponse{}
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UndismissRedFlagResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UndismissRedFlagResponse) ProtoMessage() {}
+
+func (x *UndismissRedFlagResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UndismissRedFlagResponse.ProtoReflect.Descriptor instead.
+func (*UndismissRedFlagResponse) Descriptor() ([]byte, []int) {
+	return file_rexxar_job_v1_job_proto_rawDescGZIP(), []int{17}
 }
 
 var File_rexxar_job_v1_job_proto protoreflect.FileDescriptor
 
 const file_rexxar_job_v1_job_proto_rawDesc = "" +
 	"\n" +
-	"\x17rexxar/job/v1/job.proto\x12\rrexxar.job.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xcd\x04\n" +
+	"\x17rexxar/job/v1/job.proto\x12\rrexxar.job.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1brexxar/rules/v1/rules.proto\"\x8b\x06\n" +
 	"\x03Job\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1d\n" +
 	"\n" +
@@ -477,30 +1366,101 @@ const file_rexxar_job_v1_job_proto_rawDesc = "" +
 	"\x0ffirst_seen_time\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\rfirstSeenTime\x12@\n" +
 	"\x0eage_basis_time\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\fageBasisTime\x12\x1b\n" +
 	"\twork_mode\x18\x0e \x01(\tR\bworkMode\x123\n" +
-	"\tred_flags\x18\x0f \x03(\v2\x16.rexxar.job.v1.RedFlagR\bredFlagsB\r\n" +
+	"\tred_flags\x18\x0f \x03(\v2\x16.rexxar.job.v1.RedFlagR\bredFlags\x12\x14\n" +
+	"\x05score\x18\x10 \x01(\x03R\x05score\x122\n" +
+	"\amatches\x18\x11 \x03(\v2\x18.rexxar.job.v1.RuleMatchR\amatches\x12\x15\n" +
+	"\x06is_new\x18\x12 \x01(\bR\x05isNew\x12\x16\n" +
+	"\x06closed\x18\x13 \x01(\bR\x06closed\x12\x18\n" +
+	"\aignored\x18\x14 \x01(\bR\aignored\x12)\n" +
+	"\x10company_disabled\x18\x15 \x01(\bR\x0fcompanyDisabledB\r\n" +
 	"\v_salary_minB\r\n" +
-	"\v_salary_max\"i\n" +
+	"\v_salary_max\"s\n" +
+	"\tRuleMatch\x124\n" +
+	"\aoutcome\x18\x01 \x01(\x0e2\x1a.rexxar.job.v1.RuleOutcomeR\aoutcome\x12\x18\n" +
+	"\aapplied\x18\x02 \x01(\bR\aapplied\x12\x16\n" +
+	"\x06points\x18\x03 \x01(\x05R\x06points\"i\n" +
 	"\aRedFlag\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1a\n" +
 	"\bseverity\x18\x02 \x01(\tR\bseverity\x12\x16\n" +
 	"\x06reason\x18\x03 \x01(\tR\x06reason\x12\x1a\n" +
-	"\bevidence\x18\x04 \x01(\tR\bevidence\"M\n" +
+	"\bevidence\x18\x04 \x01(\tR\bevidence\"\xdf\x02\n" +
 	"\x0fListJobsRequest\x12\x1b\n" +
 	"\tpage_size\x18\x01 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
-	"page_token\x18\x02 \x01(\tR\tpageToken\"b\n" +
+	"page_token\x18\x02 \x01(\tR\tpageToken\x12 \n" +
+	"\vrule_set_id\x18\x03 \x01(\x03H\x00R\truleSetId\x12:\n" +
+	"\n" +
+	"definition\x18\x04 \x01(\v2\x18.rexxar.rules.v1.RuleSetH\x00R\n" +
+	"definition\x12\x1f\n" +
+	"\vshow_closed\x18\x05 \x01(\bR\n" +
+	"showClosed\x12!\n" +
+	"\fshow_ignored\x18\x06 \x01(\bR\vshowIgnored\x126\n" +
+	"\x17show_disabled_companies\x18\a \x01(\bR\x15showDisabledCompanies\x12*\n" +
+	"\x04sort\x18\b \x01(\x0e2\x16.rexxar.job.v1.JobSortR\x04sortB\n" +
+	"\n" +
+	"\brule_set\"\xa3\x01\n" +
 	"\x10ListJobsResponse\x12&\n" +
 	"\x04jobs\x18\x01 \x03(\v2\x12.rexxar.job.v1.JobR\x04jobs\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"7\n" +
-	"\x16RerunNormalizerRequest\x12\x1d\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12\x1f\n" +
+	"\vtotal_count\x18\x03 \x01(\x05R\n" +
+	"totalCount\x12\x1e\n" +
+	"\vrule_set_id\x18\x04 \x01(\x03R\truleSetId\"\x1f\n" +
+	"\rGetJobRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\"\x85\x02\n" +
+	"\x0eGetJobResponse\x12$\n" +
+	"\x03job\x18\x01 \x01(\v2\x12.rexxar.job.v1.JobR\x03job\x12 \n" +
+	"\vdescription\x18\x02 \x01(\tR\vdescription\x127\n" +
 	"\n" +
-	"company_id\x18\x01 \x01(\x03R\tcompanyId\"1\n" +
-	"\x17RerunNormalizerResponse\x12\x16\n" +
-	"\x06queued\x18\x01 \x01(\x05R\x06queued2\xc5\x01\n" +
+	"categories\x18\x03 \x03(\v2\x17.rexxar.job.v1.CategoryR\n" +
+	"categories\x126\n" +
+	"\tred_flags\x18\x04 \x03(\v2\x19.rexxar.job.v1.JobRedFlagR\bredFlags\x12:\n" +
+	"\tsnapshots\x18\x05 \x03(\v2\x1c.rexxar.job.v1.SnapshotEntryR\tsnapshots\"z\n" +
+	"\bCategory\x12@\n" +
+	"\tdimension\x18\x01 \x01(\x0e2\".rexxar.rules.v1.CategoryDimensionR\tdimension\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value\x12\x16\n" +
+	"\x06source\x18\x03 \x01(\tR\x06source\"n\n" +
+	"\n" +
+	"JobRedFlag\x12*\n" +
+	"\x04flag\x18\x01 \x01(\v2\x16.rexxar.job.v1.RedFlagR\x04flag\x12\x16\n" +
+	"\x06source\x18\x02 \x01(\tR\x06source\x12\x1c\n" +
+	"\tdismissed\x18\x03 \x01(\bR\tdismissed\"u\n" +
+	"\rSnapshotEntry\x12=\n" +
+	"\ffetched_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\vfetchedTime\x12%\n" +
+	"\x0echanged_fields\x18\x02 \x03(\tR\rchangedFields\"@\n" +
+	"\x14SetJobIgnoredRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x18\n" +
+	"\aignored\x18\x02 \x01(\bR\aignored\"\x17\n" +
+	"\x15SetJobIgnoredResponse\"D\n" +
+	"\x15SetJobWorkModeRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1b\n" +
+	"\twork_mode\x18\x02 \x01(\tR\bworkMode\"\x18\n" +
+	"\x16SetJobWorkModeResponse\"G\n" +
+	"\x15DismissRedFlagRequest\x12\x15\n" +
+	"\x06job_id\x18\x01 \x01(\x03R\x05jobId\x12\x17\n" +
+	"\aflag_id\x18\x02 \x01(\tR\x06flagId\"\x18\n" +
+	"\x16DismissRedFlagResponse\"I\n" +
+	"\x17UndismissRedFlagRequest\x12\x15\n" +
+	"\x06job_id\x18\x01 \x01(\x03R\x05jobId\x12\x17\n" +
+	"\aflag_id\x18\x02 \x01(\tR\x06flagId\"\x1a\n" +
+	"\x18UndismissRedFlagResponse*}\n" +
+	"\vRuleOutcome\x12\x1c\n" +
+	"\x18RULE_OUTCOME_UNSPECIFIED\x10\x00\x12\x1c\n" +
+	"\x18RULE_OUTCOME_NOT_MATCHED\x10\x01\x12\x18\n" +
+	"\x14RULE_OUTCOME_MATCHED\x10\x02\x12\x18\n" +
+	"\x14RULE_OUTCOME_UNKNOWN\x10\x03*]\n" +
+	"\aJobSort\x12\x18\n" +
+	"\x14JOB_SORT_UNSPECIFIED\x10\x00\x12\x12\n" +
+	"\x0eJOB_SORT_SCORE\x10\x01\x12\x10\n" +
+	"\fJOB_SORT_AGE\x10\x02\x12\x12\n" +
+	"\x0eJOB_SORT_TITLE\x10\x032\xbd\x04\n" +
 	"\n" +
 	"JobService\x12P\n" +
-	"\bListJobs\x12\x1e.rexxar.job.v1.ListJobsRequest\x1a\x1f.rexxar.job.v1.ListJobsResponse\"\x03\x90\x02\x01\x12e\n" +
-	"\x0fRerunNormalizer\x12%.rexxar.job.v1.RerunNormalizerRequest\x1a&.rexxar.job.v1.RerunNormalizerResponse\"\x03\x90\x02\x02B\xc5\x01\n" +
+	"\bListJobs\x12\x1e.rexxar.job.v1.ListJobsRequest\x1a\x1f.rexxar.job.v1.ListJobsResponse\"\x03\x90\x02\x01\x12J\n" +
+	"\x06GetJob\x12\x1c.rexxar.job.v1.GetJobRequest\x1a\x1d.rexxar.job.v1.GetJobResponse\"\x03\x90\x02\x01\x12_\n" +
+	"\rSetJobIgnored\x12#.rexxar.job.v1.SetJobIgnoredRequest\x1a$.rexxar.job.v1.SetJobIgnoredResponse\"\x03\x90\x02\x02\x12b\n" +
+	"\x0eSetJobWorkMode\x12$.rexxar.job.v1.SetJobWorkModeRequest\x1a%.rexxar.job.v1.SetJobWorkModeResponse\"\x03\x90\x02\x02\x12b\n" +
+	"\x0eDismissRedFlag\x12$.rexxar.job.v1.DismissRedFlagRequest\x1a%.rexxar.job.v1.DismissRedFlagResponse\"\x03\x90\x02\x02\x12h\n" +
+	"\x10UndismissRedFlag\x12&.rexxar.job.v1.UndismissRedFlagRequest\x1a'.rexxar.job.v1.UndismissRedFlagResponse\"\x03\x90\x02\x02B\xc5\x01\n" +
 	"\x11com.rexxar.job.v1B\bJobProtoP\x01ZPgithub.com/TheJokersThief/rexxar-jobhunter/backend/gen/proto/rexxar/job/v1;jobv1\xa2\x02\x03RJX\xaa\x02\rRexxar.Job.V1\xca\x02\rRexxar\\Job\\V1\xe2\x02\x19Rexxar\\Job\\V1\\GPBMetadata\xea\x02\x0fRexxar::Job::V1b\x06proto3"
 
 var (
@@ -515,30 +1475,66 @@ func file_rexxar_job_v1_job_proto_rawDescGZIP() []byte {
 	return file_rexxar_job_v1_job_proto_rawDescData
 }
 
-var file_rexxar_job_v1_job_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_rexxar_job_v1_job_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_rexxar_job_v1_job_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
 var file_rexxar_job_v1_job_proto_goTypes = []any{
-	(*Job)(nil),                     // 0: rexxar.job.v1.Job
-	(*RedFlag)(nil),                 // 1: rexxar.job.v1.RedFlag
-	(*ListJobsRequest)(nil),         // 2: rexxar.job.v1.ListJobsRequest
-	(*ListJobsResponse)(nil),        // 3: rexxar.job.v1.ListJobsResponse
-	(*RerunNormalizerRequest)(nil),  // 4: rexxar.job.v1.RerunNormalizerRequest
-	(*RerunNormalizerResponse)(nil), // 5: rexxar.job.v1.RerunNormalizerResponse
-	(*timestamppb.Timestamp)(nil),   // 6: google.protobuf.Timestamp
+	(RuleOutcome)(0),                 // 0: rexxar.job.v1.RuleOutcome
+	(JobSort)(0),                     // 1: rexxar.job.v1.JobSort
+	(*Job)(nil),                      // 2: rexxar.job.v1.Job
+	(*RuleMatch)(nil),                // 3: rexxar.job.v1.RuleMatch
+	(*RedFlag)(nil),                  // 4: rexxar.job.v1.RedFlag
+	(*ListJobsRequest)(nil),          // 5: rexxar.job.v1.ListJobsRequest
+	(*ListJobsResponse)(nil),         // 6: rexxar.job.v1.ListJobsResponse
+	(*GetJobRequest)(nil),            // 7: rexxar.job.v1.GetJobRequest
+	(*GetJobResponse)(nil),           // 8: rexxar.job.v1.GetJobResponse
+	(*Category)(nil),                 // 9: rexxar.job.v1.Category
+	(*JobRedFlag)(nil),               // 10: rexxar.job.v1.JobRedFlag
+	(*SnapshotEntry)(nil),            // 11: rexxar.job.v1.SnapshotEntry
+	(*SetJobIgnoredRequest)(nil),     // 12: rexxar.job.v1.SetJobIgnoredRequest
+	(*SetJobIgnoredResponse)(nil),    // 13: rexxar.job.v1.SetJobIgnoredResponse
+	(*SetJobWorkModeRequest)(nil),    // 14: rexxar.job.v1.SetJobWorkModeRequest
+	(*SetJobWorkModeResponse)(nil),   // 15: rexxar.job.v1.SetJobWorkModeResponse
+	(*DismissRedFlagRequest)(nil),    // 16: rexxar.job.v1.DismissRedFlagRequest
+	(*DismissRedFlagResponse)(nil),   // 17: rexxar.job.v1.DismissRedFlagResponse
+	(*UndismissRedFlagRequest)(nil),  // 18: rexxar.job.v1.UndismissRedFlagRequest
+	(*UndismissRedFlagResponse)(nil), // 19: rexxar.job.v1.UndismissRedFlagResponse
+	(*timestamppb.Timestamp)(nil),    // 20: google.protobuf.Timestamp
+	(*v1.RuleSet)(nil),               // 21: rexxar.rules.v1.RuleSet
+	(v1.CategoryDimension)(0),        // 22: rexxar.rules.v1.CategoryDimension
 }
 var file_rexxar_job_v1_job_proto_depIdxs = []int32{
-	6, // 0: rexxar.job.v1.Job.first_seen_time:type_name -> google.protobuf.Timestamp
-	6, // 1: rexxar.job.v1.Job.age_basis_time:type_name -> google.protobuf.Timestamp
-	1, // 2: rexxar.job.v1.Job.red_flags:type_name -> rexxar.job.v1.RedFlag
-	0, // 3: rexxar.job.v1.ListJobsResponse.jobs:type_name -> rexxar.job.v1.Job
-	2, // 4: rexxar.job.v1.JobService.ListJobs:input_type -> rexxar.job.v1.ListJobsRequest
-	4, // 5: rexxar.job.v1.JobService.RerunNormalizer:input_type -> rexxar.job.v1.RerunNormalizerRequest
-	3, // 6: rexxar.job.v1.JobService.ListJobs:output_type -> rexxar.job.v1.ListJobsResponse
-	5, // 7: rexxar.job.v1.JobService.RerunNormalizer:output_type -> rexxar.job.v1.RerunNormalizerResponse
-	6, // [6:8] is the sub-list for method output_type
-	4, // [4:6] is the sub-list for method input_type
-	4, // [4:4] is the sub-list for extension type_name
-	4, // [4:4] is the sub-list for extension extendee
-	0, // [0:4] is the sub-list for field type_name
+	20, // 0: rexxar.job.v1.Job.first_seen_time:type_name -> google.protobuf.Timestamp
+	20, // 1: rexxar.job.v1.Job.age_basis_time:type_name -> google.protobuf.Timestamp
+	4,  // 2: rexxar.job.v1.Job.red_flags:type_name -> rexxar.job.v1.RedFlag
+	3,  // 3: rexxar.job.v1.Job.matches:type_name -> rexxar.job.v1.RuleMatch
+	0,  // 4: rexxar.job.v1.RuleMatch.outcome:type_name -> rexxar.job.v1.RuleOutcome
+	21, // 5: rexxar.job.v1.ListJobsRequest.definition:type_name -> rexxar.rules.v1.RuleSet
+	1,  // 6: rexxar.job.v1.ListJobsRequest.sort:type_name -> rexxar.job.v1.JobSort
+	2,  // 7: rexxar.job.v1.ListJobsResponse.jobs:type_name -> rexxar.job.v1.Job
+	2,  // 8: rexxar.job.v1.GetJobResponse.job:type_name -> rexxar.job.v1.Job
+	9,  // 9: rexxar.job.v1.GetJobResponse.categories:type_name -> rexxar.job.v1.Category
+	10, // 10: rexxar.job.v1.GetJobResponse.red_flags:type_name -> rexxar.job.v1.JobRedFlag
+	11, // 11: rexxar.job.v1.GetJobResponse.snapshots:type_name -> rexxar.job.v1.SnapshotEntry
+	22, // 12: rexxar.job.v1.Category.dimension:type_name -> rexxar.rules.v1.CategoryDimension
+	4,  // 13: rexxar.job.v1.JobRedFlag.flag:type_name -> rexxar.job.v1.RedFlag
+	20, // 14: rexxar.job.v1.SnapshotEntry.fetched_time:type_name -> google.protobuf.Timestamp
+	5,  // 15: rexxar.job.v1.JobService.ListJobs:input_type -> rexxar.job.v1.ListJobsRequest
+	7,  // 16: rexxar.job.v1.JobService.GetJob:input_type -> rexxar.job.v1.GetJobRequest
+	12, // 17: rexxar.job.v1.JobService.SetJobIgnored:input_type -> rexxar.job.v1.SetJobIgnoredRequest
+	14, // 18: rexxar.job.v1.JobService.SetJobWorkMode:input_type -> rexxar.job.v1.SetJobWorkModeRequest
+	16, // 19: rexxar.job.v1.JobService.DismissRedFlag:input_type -> rexxar.job.v1.DismissRedFlagRequest
+	18, // 20: rexxar.job.v1.JobService.UndismissRedFlag:input_type -> rexxar.job.v1.UndismissRedFlagRequest
+	6,  // 21: rexxar.job.v1.JobService.ListJobs:output_type -> rexxar.job.v1.ListJobsResponse
+	8,  // 22: rexxar.job.v1.JobService.GetJob:output_type -> rexxar.job.v1.GetJobResponse
+	13, // 23: rexxar.job.v1.JobService.SetJobIgnored:output_type -> rexxar.job.v1.SetJobIgnoredResponse
+	15, // 24: rexxar.job.v1.JobService.SetJobWorkMode:output_type -> rexxar.job.v1.SetJobWorkModeResponse
+	17, // 25: rexxar.job.v1.JobService.DismissRedFlag:output_type -> rexxar.job.v1.DismissRedFlagResponse
+	19, // 26: rexxar.job.v1.JobService.UndismissRedFlag:output_type -> rexxar.job.v1.UndismissRedFlagResponse
+	21, // [21:27] is the sub-list for method output_type
+	15, // [15:21] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_rexxar_job_v1_job_proto_init() }
@@ -547,18 +1543,23 @@ func file_rexxar_job_v1_job_proto_init() {
 		return
 	}
 	file_rexxar_job_v1_job_proto_msgTypes[0].OneofWrappers = []any{}
+	file_rexxar_job_v1_job_proto_msgTypes[3].OneofWrappers = []any{
+		(*ListJobsRequest_RuleSetId)(nil),
+		(*ListJobsRequest_Definition)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_rexxar_job_v1_job_proto_rawDesc), len(file_rexxar_job_v1_job_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   6,
+			NumEnums:      2,
+			NumMessages:   18,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_rexxar_job_v1_job_proto_goTypes,
 		DependencyIndexes: file_rexxar_job_v1_job_proto_depIdxs,
+		EnumInfos:         file_rexxar_job_v1_job_proto_enumTypes,
 		MessageInfos:      file_rexxar_job_v1_job_proto_msgTypes,
 	}.Build()
 	File_rexxar_job_v1_job_proto = out.File

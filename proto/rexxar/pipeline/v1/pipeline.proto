@@ -1,0 +1,75 @@
+syntax = "proto3";
+
+package rexxar.pipeline.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// PipelineService reports on the queued work and runs actions on it.
+service PipelineService {
+  rpc GetPipelineStatus(GetPipelineStatusRequest) returns (GetPipelineStatusResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+
+  rpc ListDeadWorkItems(ListDeadWorkItemsRequest) returns (ListDeadWorkItemsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+
+  // RetryWorkItem queues a dead Work Item again.
+  rpc RetryWorkItem(RetryWorkItemRequest) returns (RetryWorkItemResponse);
+
+  // RerunNormalizer queues each Job that an older version of the rules
+  // normalized.
+  rpc RerunNormalizer(RerunNormalizerRequest) returns (RerunNormalizerResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
+}
+
+message GetPipelineStatusRequest {}
+
+message GetPipelineStatusResponse {
+  // Work Items that wait or run.
+  int64 queue_depth = 1;
+  int64 dead_item_count = 2;
+  // Absent before the first Poll.
+  google.protobuf.Timestamp last_poll_time = 3;
+}
+
+message WorkItem {
+  int64 id = 1;
+  // "poll", "detail" or "normalize".
+  string kind = 2;
+  string payload = 3;
+  int32 attempts = 4;
+  // The error of the last attempt, cut to a limit.
+  string last_error = 5;
+  google.protobuf.Timestamp created_time = 6;
+}
+
+message ListDeadWorkItemsRequest {
+  // Zero means 50. The maximum is 200.
+  int32 page_size = 1;
+  string page_token = 2;
+}
+
+message ListDeadWorkItemsResponse {
+  // Oldest first.
+  repeated WorkItem work_items = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+message RetryWorkItemRequest {
+  int64 id = 1;
+}
+
+message RetryWorkItemResponse {}
+
+message RerunNormalizerRequest {
+  // Zero means all Companies.
+  int64 company_id = 1;
+}
+
+message RerunNormalizerResponse {
+  // Number of Jobs that were added to the queue.
+  int32 queued = 1;
+}

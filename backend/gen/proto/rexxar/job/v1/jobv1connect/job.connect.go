@@ -35,18 +35,32 @@ const (
 const (
 	// JobServiceListJobsProcedure is the fully-qualified name of the JobService's ListJobs RPC.
 	JobServiceListJobsProcedure = "/rexxar.job.v1.JobService/ListJobs"
-	// JobServiceRerunNormalizerProcedure is the fully-qualified name of the JobService's
-	// RerunNormalizer RPC.
-	JobServiceRerunNormalizerProcedure = "/rexxar.job.v1.JobService/RerunNormalizer"
+	// JobServiceGetJobProcedure is the fully-qualified name of the JobService's GetJob RPC.
+	JobServiceGetJobProcedure = "/rexxar.job.v1.JobService/GetJob"
+	// JobServiceSetJobIgnoredProcedure is the fully-qualified name of the JobService's SetJobIgnored
+	// RPC.
+	JobServiceSetJobIgnoredProcedure = "/rexxar.job.v1.JobService/SetJobIgnored"
+	// JobServiceSetJobWorkModeProcedure is the fully-qualified name of the JobService's SetJobWorkMode
+	// RPC.
+	JobServiceSetJobWorkModeProcedure = "/rexxar.job.v1.JobService/SetJobWorkMode"
+	// JobServiceDismissRedFlagProcedure is the fully-qualified name of the JobService's DismissRedFlag
+	// RPC.
+	JobServiceDismissRedFlagProcedure = "/rexxar.job.v1.JobService/DismissRedFlag"
+	// JobServiceUndismissRedFlagProcedure is the fully-qualified name of the JobService's
+	// UndismissRedFlag RPC.
+	JobServiceUndismissRedFlagProcedure = "/rexxar.job.v1.JobService/UndismissRedFlag"
 )
 
 // JobServiceClient is a client for the rexxar.job.v1.JobService service.
 type JobServiceClient interface {
-	// ListJobs returns Open Jobs that the user did not ignore, newest first.
+	// ListJobs scores Jobs with a Rule Set and returns one page of them.
 	ListJobs(context.Context, *connect.Request[v1.ListJobsRequest]) (*connect.Response[v1.ListJobsResponse], error)
-	// RerunNormalizer queues each Job that an older version of the rules
-	// normalized.
-	RerunNormalizer(context.Context, *connect.Request[v1.RerunNormalizerRequest]) (*connect.Response[v1.RerunNormalizerResponse], error)
+	GetJob(context.Context, *connect.Request[v1.GetJobRequest]) (*connect.Response[v1.GetJobResponse], error)
+	// SetJobIgnored hides a Job from the list, or shows it again.
+	SetJobIgnored(context.Context, *connect.Request[v1.SetJobIgnoredRequest]) (*connect.Response[v1.SetJobIgnoredResponse], error)
+	SetJobWorkMode(context.Context, *connect.Request[v1.SetJobWorkModeRequest]) (*connect.Response[v1.SetJobWorkModeResponse], error)
+	DismissRedFlag(context.Context, *connect.Request[v1.DismissRedFlagRequest]) (*connect.Response[v1.DismissRedFlagResponse], error)
+	UndismissRedFlag(context.Context, *connect.Request[v1.UndismissRedFlagRequest]) (*connect.Response[v1.UndismissRedFlagResponse], error)
 }
 
 // NewJobServiceClient constructs a client for the rexxar.job.v1.JobService service. By default, it
@@ -67,10 +81,38 @@ func NewJobServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...
 			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 			connect.WithClientOptions(opts...),
 		),
-		rerunNormalizer: connect.NewClient[v1.RerunNormalizerRequest, v1.RerunNormalizerResponse](
+		getJob: connect.NewClient[v1.GetJobRequest, v1.GetJobResponse](
 			httpClient,
-			baseURL+JobServiceRerunNormalizerProcedure,
-			connect.WithSchema(jobServiceMethods.ByName("RerunNormalizer")),
+			baseURL+JobServiceGetJobProcedure,
+			connect.WithSchema(jobServiceMethods.ByName("GetJob")),
+			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+			connect.WithClientOptions(opts...),
+		),
+		setJobIgnored: connect.NewClient[v1.SetJobIgnoredRequest, v1.SetJobIgnoredResponse](
+			httpClient,
+			baseURL+JobServiceSetJobIgnoredProcedure,
+			connect.WithSchema(jobServiceMethods.ByName("SetJobIgnored")),
+			connect.WithIdempotency(connect.IdempotencyIdempotent),
+			connect.WithClientOptions(opts...),
+		),
+		setJobWorkMode: connect.NewClient[v1.SetJobWorkModeRequest, v1.SetJobWorkModeResponse](
+			httpClient,
+			baseURL+JobServiceSetJobWorkModeProcedure,
+			connect.WithSchema(jobServiceMethods.ByName("SetJobWorkMode")),
+			connect.WithIdempotency(connect.IdempotencyIdempotent),
+			connect.WithClientOptions(opts...),
+		),
+		dismissRedFlag: connect.NewClient[v1.DismissRedFlagRequest, v1.DismissRedFlagResponse](
+			httpClient,
+			baseURL+JobServiceDismissRedFlagProcedure,
+			connect.WithSchema(jobServiceMethods.ByName("DismissRedFlag")),
+			connect.WithIdempotency(connect.IdempotencyIdempotent),
+			connect.WithClientOptions(opts...),
+		),
+		undismissRedFlag: connect.NewClient[v1.UndismissRedFlagRequest, v1.UndismissRedFlagResponse](
+			httpClient,
+			baseURL+JobServiceUndismissRedFlagProcedure,
+			connect.WithSchema(jobServiceMethods.ByName("UndismissRedFlag")),
 			connect.WithIdempotency(connect.IdempotencyIdempotent),
 			connect.WithClientOptions(opts...),
 		),
@@ -79,8 +121,12 @@ func NewJobServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...
 
 // jobServiceClient implements JobServiceClient.
 type jobServiceClient struct {
-	listJobs        *connect.Client[v1.ListJobsRequest, v1.ListJobsResponse]
-	rerunNormalizer *connect.Client[v1.RerunNormalizerRequest, v1.RerunNormalizerResponse]
+	listJobs         *connect.Client[v1.ListJobsRequest, v1.ListJobsResponse]
+	getJob           *connect.Client[v1.GetJobRequest, v1.GetJobResponse]
+	setJobIgnored    *connect.Client[v1.SetJobIgnoredRequest, v1.SetJobIgnoredResponse]
+	setJobWorkMode   *connect.Client[v1.SetJobWorkModeRequest, v1.SetJobWorkModeResponse]
+	dismissRedFlag   *connect.Client[v1.DismissRedFlagRequest, v1.DismissRedFlagResponse]
+	undismissRedFlag *connect.Client[v1.UndismissRedFlagRequest, v1.UndismissRedFlagResponse]
 }
 
 // ListJobs calls rexxar.job.v1.JobService.ListJobs.
@@ -88,18 +134,41 @@ func (c *jobServiceClient) ListJobs(ctx context.Context, req *connect.Request[v1
 	return c.listJobs.CallUnary(ctx, req)
 }
 
-// RerunNormalizer calls rexxar.job.v1.JobService.RerunNormalizer.
-func (c *jobServiceClient) RerunNormalizer(ctx context.Context, req *connect.Request[v1.RerunNormalizerRequest]) (*connect.Response[v1.RerunNormalizerResponse], error) {
-	return c.rerunNormalizer.CallUnary(ctx, req)
+// GetJob calls rexxar.job.v1.JobService.GetJob.
+func (c *jobServiceClient) GetJob(ctx context.Context, req *connect.Request[v1.GetJobRequest]) (*connect.Response[v1.GetJobResponse], error) {
+	return c.getJob.CallUnary(ctx, req)
+}
+
+// SetJobIgnored calls rexxar.job.v1.JobService.SetJobIgnored.
+func (c *jobServiceClient) SetJobIgnored(ctx context.Context, req *connect.Request[v1.SetJobIgnoredRequest]) (*connect.Response[v1.SetJobIgnoredResponse], error) {
+	return c.setJobIgnored.CallUnary(ctx, req)
+}
+
+// SetJobWorkMode calls rexxar.job.v1.JobService.SetJobWorkMode.
+func (c *jobServiceClient) SetJobWorkMode(ctx context.Context, req *connect.Request[v1.SetJobWorkModeRequest]) (*connect.Response[v1.SetJobWorkModeResponse], error) {
+	return c.setJobWorkMode.CallUnary(ctx, req)
+}
+
+// DismissRedFlag calls rexxar.job.v1.JobService.DismissRedFlag.
+func (c *jobServiceClient) DismissRedFlag(ctx context.Context, req *connect.Request[v1.DismissRedFlagRequest]) (*connect.Response[v1.DismissRedFlagResponse], error) {
+	return c.dismissRedFlag.CallUnary(ctx, req)
+}
+
+// UndismissRedFlag calls rexxar.job.v1.JobService.UndismissRedFlag.
+func (c *jobServiceClient) UndismissRedFlag(ctx context.Context, req *connect.Request[v1.UndismissRedFlagRequest]) (*connect.Response[v1.UndismissRedFlagResponse], error) {
+	return c.undismissRedFlag.CallUnary(ctx, req)
 }
 
 // JobServiceHandler is an implementation of the rexxar.job.v1.JobService service.
 type JobServiceHandler interface {
-	// ListJobs returns Open Jobs that the user did not ignore, newest first.
+	// ListJobs scores Jobs with a Rule Set and returns one page of them.
 	ListJobs(context.Context, *connect.Request[v1.ListJobsRequest]) (*connect.Response[v1.ListJobsResponse], error)
-	// RerunNormalizer queues each Job that an older version of the rules
-	// normalized.
-	RerunNormalizer(context.Context, *connect.Request[v1.RerunNormalizerRequest]) (*connect.Response[v1.RerunNormalizerResponse], error)
+	GetJob(context.Context, *connect.Request[v1.GetJobRequest]) (*connect.Response[v1.GetJobResponse], error)
+	// SetJobIgnored hides a Job from the list, or shows it again.
+	SetJobIgnored(context.Context, *connect.Request[v1.SetJobIgnoredRequest]) (*connect.Response[v1.SetJobIgnoredResponse], error)
+	SetJobWorkMode(context.Context, *connect.Request[v1.SetJobWorkModeRequest]) (*connect.Response[v1.SetJobWorkModeResponse], error)
+	DismissRedFlag(context.Context, *connect.Request[v1.DismissRedFlagRequest]) (*connect.Response[v1.DismissRedFlagResponse], error)
+	UndismissRedFlag(context.Context, *connect.Request[v1.UndismissRedFlagRequest]) (*connect.Response[v1.UndismissRedFlagResponse], error)
 }
 
 // NewJobServiceHandler builds an HTTP handler from the service implementation. It returns the path
@@ -116,10 +185,38 @@ func NewJobServiceHandler(svc JobServiceHandler, opts ...connect.HandlerOption) 
 		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 		connect.WithHandlerOptions(opts...),
 	)
-	jobServiceRerunNormalizerHandler := connect.NewUnaryHandler(
-		JobServiceRerunNormalizerProcedure,
-		svc.RerunNormalizer,
-		connect.WithSchema(jobServiceMethods.ByName("RerunNormalizer")),
+	jobServiceGetJobHandler := connect.NewUnaryHandler(
+		JobServiceGetJobProcedure,
+		svc.GetJob,
+		connect.WithSchema(jobServiceMethods.ByName("GetJob")),
+		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+		connect.WithHandlerOptions(opts...),
+	)
+	jobServiceSetJobIgnoredHandler := connect.NewUnaryHandler(
+		JobServiceSetJobIgnoredProcedure,
+		svc.SetJobIgnored,
+		connect.WithSchema(jobServiceMethods.ByName("SetJobIgnored")),
+		connect.WithIdempotency(connect.IdempotencyIdempotent),
+		connect.WithHandlerOptions(opts...),
+	)
+	jobServiceSetJobWorkModeHandler := connect.NewUnaryHandler(
+		JobServiceSetJobWorkModeProcedure,
+		svc.SetJobWorkMode,
+		connect.WithSchema(jobServiceMethods.ByName("SetJobWorkMode")),
+		connect.WithIdempotency(connect.IdempotencyIdempotent),
+		connect.WithHandlerOptions(opts...),
+	)
+	jobServiceDismissRedFlagHandler := connect.NewUnaryHandler(
+		JobServiceDismissRedFlagProcedure,
+		svc.DismissRedFlag,
+		connect.WithSchema(jobServiceMethods.ByName("DismissRedFlag")),
+		connect.WithIdempotency(connect.IdempotencyIdempotent),
+		connect.WithHandlerOptions(opts...),
+	)
+	jobServiceUndismissRedFlagHandler := connect.NewUnaryHandler(
+		JobServiceUndismissRedFlagProcedure,
+		svc.UndismissRedFlag,
+		connect.WithSchema(jobServiceMethods.ByName("UndismissRedFlag")),
 		connect.WithIdempotency(connect.IdempotencyIdempotent),
 		connect.WithHandlerOptions(opts...),
 	)
@@ -127,8 +224,16 @@ func NewJobServiceHandler(svc JobServiceHandler, opts ...connect.HandlerOption) 
 		switch r.URL.Path {
 		case JobServiceListJobsProcedure:
 			jobServiceListJobsHandler.ServeHTTP(w, r)
-		case JobServiceRerunNormalizerProcedure:
-			jobServiceRerunNormalizerHandler.ServeHTTP(w, r)
+		case JobServiceGetJobProcedure:
+			jobServiceGetJobHandler.ServeHTTP(w, r)
+		case JobServiceSetJobIgnoredProcedure:
+			jobServiceSetJobIgnoredHandler.ServeHTTP(w, r)
+		case JobServiceSetJobWorkModeProcedure:
+			jobServiceSetJobWorkModeHandler.ServeHTTP(w, r)
+		case JobServiceDismissRedFlagProcedure:
+			jobServiceDismissRedFlagHandler.ServeHTTP(w, r)
+		case JobServiceUndismissRedFlagProcedure:
+			jobServiceUndismissRedFlagHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -142,6 +247,22 @@ func (UnimplementedJobServiceHandler) ListJobs(context.Context, *connect.Request
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("rexxar.job.v1.JobService.ListJobs is not implemented"))
 }
 
-func (UnimplementedJobServiceHandler) RerunNormalizer(context.Context, *connect.Request[v1.RerunNormalizerRequest]) (*connect.Response[v1.RerunNormalizerResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("rexxar.job.v1.JobService.RerunNormalizer is not implemented"))
+func (UnimplementedJobServiceHandler) GetJob(context.Context, *connect.Request[v1.GetJobRequest]) (*connect.Response[v1.GetJobResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("rexxar.job.v1.JobService.GetJob is not implemented"))
+}
+
+func (UnimplementedJobServiceHandler) SetJobIgnored(context.Context, *connect.Request[v1.SetJobIgnoredRequest]) (*connect.Response[v1.SetJobIgnoredResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("rexxar.job.v1.JobService.SetJobIgnored is not implemented"))
+}
+
+func (UnimplementedJobServiceHandler) SetJobWorkMode(context.Context, *connect.Request[v1.SetJobWorkModeRequest]) (*connect.Response[v1.SetJobWorkModeResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("rexxar.job.v1.JobService.SetJobWorkMode is not implemented"))
+}
+
+func (UnimplementedJobServiceHandler) DismissRedFlag(context.Context, *connect.Request[v1.DismissRedFlagRequest]) (*connect.Response[v1.DismissRedFlagResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("rexxar.job.v1.JobService.DismissRedFlag is not implemented"))
+}
+
+func (UnimplementedJobServiceHandler) UndismissRedFlag(context.Context, *connect.Request[v1.UndismissRedFlagRequest]) (*connect.Response[v1.UndismissRedFlagResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("rexxar.job.v1.JobService.UndismissRedFlag is not implemented"))
 }

@@ -13,15 +13,18 @@ import (
 
 	companyv1 "github.com/TheJokersThief/rexxar-jobhunter/backend/gen/proto/rexxar/company/v1"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/gen/proto/rexxar/company/v1/companyv1connect"
+	rulesv1 "github.com/TheJokersThief/rexxar-jobhunter/backend/gen/proto/rexxar/rules/v1"
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/api"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/ats"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/queue"
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/rules"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/store"
 )
 
 // Handler returns the route prefix and HTTP handler for CompanyService. client
 // reads a board before its Company is added.
 func Handler(db *store.Store, client *ats.Client) (string, http.Handler) {
-	return companyv1connect.NewCompanyServiceHandler(&service{db: db, ats: client})
+	return companyv1connect.NewCompanyServiceHandler(&service{db: db, ats: client}, api.ReadLimit())
 }
 
 type service struct {
@@ -56,7 +59,7 @@ func (s *service) AddCompany(
 		return nil, connect.NewError(connect.CodeAlreadyExists, errors.New("this job board was added before"))
 	}
 	if err != nil {
-		return nil, internal(ctx, "add company", err)
+		return nil, api.Internal(ctx, "add company", err)
 	}
 
 	// The Company is saved, so a failure here must not fail the call. The
@@ -78,11 +81,19 @@ func (s *service) ListCompanies(
 ) (*connect.Response[companyv1.ListCompaniesResponse], error) {
 	companies, err := s.db.ListCompanies(ctx)
 	if err != nil {
-		return nil, internal(ctx, "list companies", err)
+		return nil, api.Internal(ctx, "list companies", err)
+	}
+	statuses, err := s.db.PollStatuses(ctx)
+	if err != nil {
+		return nil, api.Internal(ctx, "list companies", err)
 	}
 	res := &companyv1.ListCompaniesResponse{}
 	for _, c := range companies {
-		res.Companies = append(res.Companies, toProto(c))
+		out := toProto(c)
+		if status, ok := statuses[c.ID]; ok {
+			out.PollStatus = pollStatus(status)
+		}
+		res.Companies = append(res.Companies, out)
 	}
 	return connect.NewResponse(res), nil
 }
@@ -92,24 +103,67 @@ func (s *service) SetCompanyEnabled(
 	req *connect.Request[companyv1.SetCompanyEnabledRequest],
 ) (*connect.Response[companyv1.SetCompanyEnabledResponse], error) {
 	id := req.Msg.GetId()
+	if err := api.CheckID("id", id); err != nil {
+		return nil, err
+	}
 	err := s.db.SetCompanyEnabled(ctx, id, req.Msg.GetEnabled())
-	if errors.Is(err, store.ErrNotFound) {
+	company, err := s.changed(ctx, "set company enabled", id, err)
+	if err != nil {
+		return nil, err
+	}
+	return connect.NewResponse(&companyv1.SetCompanyEnabledResponse{Company: company}), nil
+}
+
+func (s *service) SetCompanyMaturity(
+	ctx context.Context,
+	req *connect.Request[companyv1.SetCompanyMaturityRequest],
+) (*connect.Response[companyv1.SetCompanyMaturityResponse], error) {
+	id, maturity := req.Msg.GetId(), req.Msg.GetMaturity()
+	if err := api.CheckID("id", id); err != nil {
+		return nil, err
+	}
+	if maturity != "" && !rules.ValidCategoryValue(rulesv1.CategoryDimension_CATEGORY_DIMENSION_MATURITY, maturity) {
+		return nil, api.Invalid("maturity must be startup, scale-up, established, old-school or empty")
+	}
+	err := s.db.SetCompanyMaturity(ctx, id, maturity)
+	company, err := s.changed(ctx, "set company maturity", id, err)
+	if err != nil {
+		return nil, err
+	}
+	return connect.NewResponse(&companyv1.SetCompanyMaturityResponse{Company: company}), nil
+}
+
+// changed reads back a Company after a write that returned writeErr.
+func (s *service) changed(ctx context.Context, doing string, id int64, writeErr error) (*companyv1.Company, error) {
+	if errors.Is(writeErr, store.ErrNotFound) {
 		return nil, connect.NewError(connect.CodeNotFound, errors.New("no company has this id"))
 	}
-	if err != nil {
-		return nil, internal(ctx, "set company enabled", err)
+	if writeErr != nil {
+		return nil, api.Internal(ctx, doing, writeErr)
 	}
 	company, err := s.db.GetCompany(ctx, id)
 	if err != nil {
-		return nil, internal(ctx, "set company enabled", err)
+		return nil, api.Internal(ctx, doing, err)
 	}
-	return connect.NewResponse(&companyv1.SetCompanyEnabledResponse{Company: toProto(company)}), nil
+	statuses, err := s.db.PollStatuses(ctx)
+	if err != nil {
+		return nil, api.Internal(ctx, doing, err)
+	}
+	out := toProto(company)
+	if status, ok := statuses[id]; ok {
+		out.PollStatus = pollStatus(status)
+	}
+	return out, nil
 }
 
-// internal logs the cause and keeps it from the caller.
-func internal(ctx context.Context, doing string, err error) error {
-	slog.ErrorContext(ctx, doing, "error", err)
-	return connect.NewError(connect.CodeInternal, errors.New("internal error"))
+func pollStatus(p store.PollStatus) *companyv1.PollStatus {
+	return &companyv1.PollStatus{
+		LastPollTime:        api.Timestamp(p.LastPoll),
+		LastSuccessTime:     api.Timestamp(p.LastSuccess),
+		LastError:           api.ErrorText(p.LastError),
+		ConsecutiveFailures: int32(p.ConsecutiveFailures), //nolint:gosec // A Poll runs hours apart.
+		LastJobCount:        int32(p.LastJobCount),        //nolint:gosec // The response size cap keeps the count far below the limit.
+	}
 }
 
 var atsKinds = map[store.ATSKind]companyv1.AtsKind{
@@ -120,10 +174,11 @@ var atsKinds = map[store.ATSKind]companyv1.AtsKind{
 
 func toProto(c store.Company) *companyv1.Company {
 	return &companyv1.Company{
-		Id:      c.ID,
-		Name:    c.Name,
-		AtsKind: atsKinds[c.ATSKind],
-		Slug:    c.Slug,
-		Enabled: c.Enabled,
+		Id:       c.ID,
+		Name:     c.Name,
+		AtsKind:  atsKinds[c.ATSKind],
+		Slug:     c.Slug,
+		Enabled:  c.Enabled,
+		Maturity: c.Maturity,
 	}
 }

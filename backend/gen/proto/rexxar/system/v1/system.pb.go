@@ -9,6 +9,7 @@ package systemv1
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -63,6 +64,12 @@ type GetStatusResponse struct {
 	DatabaseReachable bool                   `protobuf:"varint,2,opt,name=database_reachable,json=databaseReachable,proto3" json:"database_reachable,omitempty"`
 	// Number of the newest applied migration. Zero when the database is down.
 	SchemaVersion int64 `protobuf:"varint,3,opt,name=schema_version,json=schemaVersion,proto3" json:"schema_version,omitempty"`
+	// Work Items that wait or run.
+	QueueDepth int64 `protobuf:"varint,4,opt,name=queue_depth,json=queueDepth,proto3" json:"queue_depth,omitempty"`
+	// Work Items that failed too often and run no more.
+	DeadItemCount int64 `protobuf:"varint,5,opt,name=dead_item_count,json=deadItemCount,proto3" json:"dead_item_count,omitempty"`
+	// Absent before the first Poll.
+	LastPollTime  *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=last_poll_time,json=lastPollTime,proto3" json:"last_poll_time,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -118,16 +125,41 @@ func (x *GetStatusResponse) GetSchemaVersion() int64 {
 	return 0
 }
 
+func (x *GetStatusResponse) GetQueueDepth() int64 {
+	if x != nil {
+		return x.QueueDepth
+	}
+	return 0
+}
+
+func (x *GetStatusResponse) GetDeadItemCount() int64 {
+	if x != nil {
+		return x.DeadItemCount
+	}
+	return 0
+}
+
+func (x *GetStatusResponse) GetLastPollTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.LastPollTime
+	}
+	return nil
+}
+
 var File_rexxar_system_v1_system_proto protoreflect.FileDescriptor
 
 const file_rexxar_system_v1_system_proto_rawDesc = "" +
 	"\n" +
-	"\x1drexxar/system/v1/system.proto\x12\x10rexxar.system.v1\"\x12\n" +
-	"\x10GetStatusRequest\"\x83\x01\n" +
+	"\x1drexxar/system/v1/system.proto\x12\x10rexxar.system.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x12\n" +
+	"\x10GetStatusRequest\"\x8e\x02\n" +
 	"\x11GetStatusResponse\x12\x18\n" +
 	"\aversion\x18\x01 \x01(\tR\aversion\x12-\n" +
 	"\x12database_reachable\x18\x02 \x01(\bR\x11databaseReachable\x12%\n" +
-	"\x0eschema_version\x18\x03 \x01(\x03R\rschemaVersion2j\n" +
+	"\x0eschema_version\x18\x03 \x01(\x03R\rschemaVersion\x12\x1f\n" +
+	"\vqueue_depth\x18\x04 \x01(\x03R\n" +
+	"queueDepth\x12&\n" +
+	"\x0fdead_item_count\x18\x05 \x01(\x03R\rdeadItemCount\x12@\n" +
+	"\x0elast_poll_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\flastPollTime2j\n" +
 	"\rSystemService\x12Y\n" +
 	"\tGetStatus\x12\".rexxar.system.v1.GetStatusRequest\x1a#.rexxar.system.v1.GetStatusResponse\"\x03\x90\x02\x01B\xdd\x01\n" +
 	"\x14com.rexxar.system.v1B\vSystemProtoP\x01ZVgithub.com/TheJokersThief/rexxar-jobhunter/backend/gen/proto/rexxar/system/v1;systemv1\xa2\x02\x03RSX\xaa\x02\x10Rexxar.System.V1\xca\x02\x10Rexxar\\System\\V1\xe2\x02\x1cRexxar\\System\\V1\\GPBMetadata\xea\x02\x12Rexxar::System::V1b\x06proto3"
@@ -146,17 +178,19 @@ func file_rexxar_system_v1_system_proto_rawDescGZIP() []byte {
 
 var file_rexxar_system_v1_system_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
 var file_rexxar_system_v1_system_proto_goTypes = []any{
-	(*GetStatusRequest)(nil),  // 0: rexxar.system.v1.GetStatusRequest
-	(*GetStatusResponse)(nil), // 1: rexxar.system.v1.GetStatusResponse
+	(*GetStatusRequest)(nil),      // 0: rexxar.system.v1.GetStatusRequest
+	(*GetStatusResponse)(nil),     // 1: rexxar.system.v1.GetStatusResponse
+	(*timestamppb.Timestamp)(nil), // 2: google.protobuf.Timestamp
 }
 var file_rexxar_system_v1_system_proto_depIdxs = []int32{
-	0, // 0: rexxar.system.v1.SystemService.GetStatus:input_type -> rexxar.system.v1.GetStatusRequest
-	1, // 1: rexxar.system.v1.SystemService.GetStatus:output_type -> rexxar.system.v1.GetStatusResponse
-	1, // [1:2] is the sub-list for method output_type
-	0, // [0:1] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	2, // 0: rexxar.system.v1.GetStatusResponse.last_poll_time:type_name -> google.protobuf.Timestamp
+	0, // 1: rexxar.system.v1.SystemService.GetStatus:input_type -> rexxar.system.v1.GetStatusRequest
+	1, // 2: rexxar.system.v1.SystemService.GetStatus:output_type -> rexxar.system.v1.GetStatusResponse
+	2, // [2:3] is the sub-list for method output_type
+	1, // [1:2] is the sub-list for method input_type
+	1, // [1:1] is the sub-list for extension type_name
+	1, // [1:1] is the sub-list for extension extendee
+	0, // [0:1] is the sub-list for field type_name
 }
 
 func init() { file_rexxar_system_v1_system_proto_init() }

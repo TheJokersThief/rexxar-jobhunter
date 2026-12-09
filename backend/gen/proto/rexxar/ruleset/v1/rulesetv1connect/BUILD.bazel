@@ -1,0 +1,12 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "rulesetv1connect",
+    srcs = ["ruleset.connect.go"],
+    importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/gen/proto/rexxar/ruleset/v1/rulesetv1connect",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//backend/gen/proto/rexxar/ruleset/v1:ruleset",
+        "@com_connectrpc_connect//:connect",
+    ],
+)

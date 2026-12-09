@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package rexxar.system.v1;
 
+import "google/protobuf/timestamp.proto";
+
 // SystemService reports on the health of the backend.
 service SystemService {
   // GetStatus succeeds even when the database is down, so callers can show why.
@@ -17,4 +19,10 @@ message GetStatusResponse {
   bool database_reachable = 2;
   // Number of the newest applied migration. Zero when the database is down.
   int64 schema_version = 3;
+  // Work Items that wait or run.
+  int64 queue_depth = 4;
+  // Work Items that failed too often and run no more.
+  int64 dead_item_count = 5;
+  // Absent before the first Poll.
+  google.protobuf.Timestamp last_poll_time = 6;
 }

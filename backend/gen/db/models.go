@@ -33,6 +33,11 @@ type CompanyPollStatus struct {
 	LastJobCount        int64
 }
 
+type DataVersion struct {
+	ID      int64
+	Version int64
+}
+
 type Job struct {
 	ID                int64
 	CompanyID         int64
@@ -103,10 +108,11 @@ type JobRedFlag struct {
 }
 
 type RuleSet struct {
-	ID        int64
-	Name      string
-	Document  string
-	IsDefault int64
+	ID           int64
+	Name         string
+	Document     string
+	IsDefault    int64
+	LastViewedAt string
 }
 
 type Snapshot struct {

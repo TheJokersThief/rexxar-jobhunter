@@ -334,3 +334,63 @@ func TestAddCompanyRefusesSimpleCrossOriginRequests(t *testing.T) {
 		}
 	}
 }
+
+func TestSetCompanyMaturityAndPollStatus(t *testing.T) {
+	db, err := store.Open(t.Context(), filepath.Join(t.TempDir(), "test.db"))
+	if err != nil {
+		t.Fatalf("Open: %v", err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	c, err := db.CreateCompany(t.Context(), store.NewCompany{Name: "Acme", ATSKind: store.Greenhouse, Slug: "acme"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	mux := http.NewServeMux()
+	mux.Handle(companyapi.Handler(db, &ats.Client{}))
+	server := httptest.NewServer(mux)
+	t.Cleanup(server.Close)
+	client := companyv1connect.NewCompanyServiceClient(server.Client(), server.URL)
+	set := func(id int64, maturity string) (*companyv1.Company, error) {
+		res, err := client.SetCompanyMaturity(t.Context(),
+			connect.NewRequest(&companyv1.SetCompanyMaturityRequest{Id: id, Maturity: maturity}))
+		if err != nil {
+			return nil, err
+		}
+		return res.Msg.GetCompany(), nil
+	}
+
+	got, err := set(c.ID, "scale-up")
+	if err != nil || got.GetMaturity() != "scale-up" || got.GetPollStatus() != nil {
+		t.Fatalf("company = %v, %v", got, err)
+	}
+	at := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
+	if err := db.RecordPoll(t.Context(), c.ID, at, 7, ""); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.RecordPoll(t.Context(), c.ID, at.Add(time.Hour), 0, "down"); err != nil {
+		t.Fatal(err)
+	}
+	list, err := client.ListCompanies(t.Context(), connect.NewRequest(&companyv1.ListCompaniesRequest{}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	st := list.Msg.GetCompanies()[0].GetPollStatus()
+	if st.GetLastError() != "down" || st.GetConsecutiveFailures() != 1 || st.GetLastJobCount() != 7 ||
+		!st.GetLastSuccessTime().AsTime().Equal(at) || !st.GetLastPollTime().AsTime().Equal(at.Add(time.Hour)) {
+		t.Errorf("status = %v", st)
+	}
+
+	for _, tc := range []struct {
+		id       int64
+		maturity string
+		code     connect.Code
+	}{
+		{0, "startup", connect.CodeInvalidArgument},
+		{99, "startup", connect.CodeNotFound},
+		{c.ID, "ancient", connect.CodeInvalidArgument},
+	} {
+		if _, err := set(tc.id, tc.maturity); connect.CodeOf(err) != tc.code {
+			t.Errorf("%v: %v", tc, err)
+		}
+	}
+}

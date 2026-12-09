@@ -4,6 +4,7 @@ go_library(
     name = "normalize",
     srcs = [
         "ashby.go",
+        "changes.go",
         "greenhouse.go",
         "lever.go",
         "normalizer.go",

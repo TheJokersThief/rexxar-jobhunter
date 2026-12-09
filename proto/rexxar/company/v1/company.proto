@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package rexxar.company.v1;
 
+import "google/protobuf/timestamp.proto";
+
 // CompanyService manages the Companies that the user follows.
 service CompanyService {
   // AddCompany reads the board once before it saves the Company.
@@ -12,6 +14,10 @@ service CompanyService {
   }
 
   rpc SetCompanyEnabled(SetCompanyEnabledRequest) returns (SetCompanyEnabledResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
+
+  rpc SetCompanyMaturity(SetCompanyMaturityRequest) returns (SetCompanyMaturityResponse) {
     option idempotency_level = IDEMPOTENT;
   }
 }
@@ -32,6 +38,23 @@ message Company {
   string slug = 4;
   // A disabled Company keeps its history but is not polled.
   bool enabled = 5;
+  // "startup", "scale-up", "established", "old-school", or empty when the user
+  // did not set it.
+  string maturity = 6;
+  // Absent before the first Poll.
+  PollStatus poll_status = 7;
+}
+
+// PollStatus says how the Polls of a Company went.
+message PollStatus {
+  google.protobuf.Timestamp last_poll_time = 1;
+  // Absent when no Poll succeeded.
+  google.protobuf.Timestamp last_success_time = 2;
+  // Empty when the last Poll succeeded.
+  string last_error = 3;
+  int32 consecutive_failures = 4;
+  // Postings on the board at the last successful Poll.
+  int32 last_job_count = 5;
 }
 
 message AddCompanyRequest {
@@ -59,5 +82,15 @@ message SetCompanyEnabledRequest {
 }
 
 message SetCompanyEnabledResponse {
+  Company company = 1;
+}
+
+message SetCompanyMaturityRequest {
+  int64 id = 1;
+  // Empty removes the value.
+  string maturity = 2;
+}
+
+message SetCompanyMaturityResponse {
   Company company = 1;
 }

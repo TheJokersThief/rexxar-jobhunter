@@ -65,6 +65,10 @@ func (p *Poller) HandlePoll(ctx context.Context, item store.WorkItem) error {
 	for i, po := range postings {
 		jobs[i] = store.FetchedJob{ExternalID: po.ExternalID, URL: po.URL, Payload: po.Payload}
 	}
+	// A Job counts as first seen when it can be shown. The time from before the
+	// request would hide the New badge of a Job that arrived while the user
+	// marked a Rule Set as seen.
+	now = p.Now()
 	// Only Greenhouse needs a request for each Job. The others send all of it in
 	// the list.
 	detail := company.ATSKind == store.Greenhouse

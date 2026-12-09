@@ -20,8 +20,10 @@ import (
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/jobapi"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/localonly"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/normalize"
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/pipelineapi"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/poll"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/queue"
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/rulesetapi"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/store"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/system"
 )
@@ -76,6 +78,8 @@ func run(addr, dbPath string) error {
 	mux.Handle(system.Handler(version, db))
 	mux.Handle(companyapi.Handler(db, atsClient))
 	mux.Handle(jobapi.Handler(db))
+	mux.Handle(rulesetapi.Handler(db))
+	mux.Handle(pipelineapi.Handler(db))
 
 	server := &http.Server{Addr: addr, Handler: localonly.Handler(addr, mux), ReadHeaderTimeout: 10 * time.Second}
 	failed := make(chan error, 1)

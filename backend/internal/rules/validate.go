@@ -26,10 +26,29 @@ var categoryValues = map[rulesv1.CategoryDimension][]string{
 	},
 }
 
+// The limits keep a Rule Set cheap to evaluate and to cache.
+const (
+	maxNameLength  = 100
+	maxRules       = 50
+	maxValues      = 100
+	maxValueLength = 200
+)
+
+// ValidCategoryValue says whether value is one of the values of a dimension.
+func ValidCategoryValue(dimension rulesv1.CategoryDimension, value string) bool {
+	return slices.Contains(categoryValues[dimension], value)
+}
+
 // Validate says why a Rule Set cannot be saved or evaluated, or returns nil.
 func Validate(set *rulesv1.RuleSet) error {
 	if name := set.GetName(); name == "" || name != strings.TrimSpace(name) {
 		return errors.New("rule set: needs a name without space at its ends")
+	}
+	if len(set.GetName()) > maxNameLength {
+		return fmt.Errorf("rule set: the name is longer than %d bytes", maxNameLength)
+	}
+	if len(set.GetRules()) > maxRules {
+		return fmt.Errorf("rule set: more than %d rules", maxRules)
 	}
 	if v := set.GetSchemaVersion(); v != SchemaVersion {
 		return fmt.Errorf("rule set: schema version %d is not %d", v, SchemaVersion)
@@ -54,6 +73,10 @@ func validateRule(rule *rulesv1.Rule) error {
 		}
 	default:
 		return fmt.Errorf("unknown kind %v", rule.GetKind())
+	}
+
+	if err := checkValues(rule); err != nil {
+		return err
 	}
 
 	switch c := rule.GetCriterion().(type) {
@@ -116,6 +139,24 @@ func validateRule(rule *rulesv1.Rule) error {
 		}
 	default:
 		return errors.New("no criterion")
+	}
+	return nil
+}
+
+// checkValues applies the size limits to every list and text of a criterion.
+func checkValues(rule *rulesv1.Rule) error {
+	location := rule.GetLocation()
+	lists := [][]string{
+		location.GetCountries(), location.GetCities(), location.GetTexts(),
+		rule.GetTitle().GetValues(), rule.GetCategory().GetValues(), {rule.GetRedFlag().GetFlagId()},
+	}
+	for _, list := range lists {
+		if len(list) > maxValues {
+			return fmt.Errorf("more than %d values", maxValues)
+		}
+		if slices.ContainsFunc(list, func(v string) bool { return len(v) > maxValueLength }) {
+			return fmt.Errorf("a value is longer than %d bytes", maxValueLength)
+		}
 	}
 	return nil
 }

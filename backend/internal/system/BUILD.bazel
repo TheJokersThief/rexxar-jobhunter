@@ -8,6 +8,7 @@ go_library(
     deps = [
         "//backend/gen/proto/rexxar/system/v1:system",
         "//backend/gen/proto/rexxar/system/v1/systemv1connect",
+        "//backend/internal/api",
         "//backend/internal/store",
         "@com_connectrpc_connect//:connect",
     ],

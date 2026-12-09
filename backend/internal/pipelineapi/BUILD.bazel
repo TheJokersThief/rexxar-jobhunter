@@ -1,0 +1,29 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "pipelineapi",
+    srcs = ["pipelineapi.go"],
+    importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/internal/pipelineapi",
+    visibility = ["//backend:__subpackages__"],
+    deps = [
+        "//backend/gen/proto/rexxar/pipeline/v1:pipeline",
+        "//backend/gen/proto/rexxar/pipeline/v1/pipelinev1connect",
+        "//backend/internal/api",
+        "//backend/internal/normalize",
+        "//backend/internal/store",
+        "@com_connectrpc_connect//:connect",
+        "@org_golang_google_protobuf//types/known/timestamppb",
+    ],
+)
+
+go_test(
+    name = "pipelineapi_test",
+    srcs = ["pipelineapi_test.go"],
+    deps = [
+        ":pipelineapi",
+        "//backend/gen/proto/rexxar/pipeline/v1:pipeline",
+        "//backend/gen/proto/rexxar/pipeline/v1/pipelinev1connect",
+        "//backend/internal/store",
+        "@com_connectrpc_connect//:connect",
+    ],
+)

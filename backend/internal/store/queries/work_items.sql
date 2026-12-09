@@ -29,7 +29,7 @@ UPDATE work_items
 SET last_error = sqlc.arg(last_error),
     lease_expires_at = NULL,
     status = CASE WHEN attempts >= max_attempts THEN 'dead' ELSE 'queued' END,
-    run_after = CASE WHEN attempts >= max_attempts THEN run_after ELSE sqlc.arg(run_after) END
+    run_after = sqlc.arg(run_after)
 WHERE id = sqlc.arg(id) AND status = 'leased';
 
 -- name: ListDeadWorkItems :many
