@@ -8,12 +8,14 @@ import (
 	"log/slog"
 	"net/http"
 	"strconv"
+	"time"
 
 	"connectrpc.com/connect"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	jobv1 "github.com/TheJokersThief/rexxar-jobhunter/backend/gen/proto/rexxar/job/v1"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/gen/proto/rexxar/job/v1/jobv1connect"
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/normalize"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/store"
 )
 
@@ -66,6 +68,19 @@ func (s *service) ListJobs(
 	return connect.NewResponse(res), nil
 }
 
+func (s *service) RerunNormalizer(
+	ctx context.Context,
+	req *connect.Request[jobv1.RerunNormalizerRequest],
+) (*connect.Response[jobv1.RerunNormalizerResponse], error) {
+	queued, err := normalize.QueueStale(ctx, s.db, req.Msg.GetCompanyId(), time.Now())
+	if err != nil {
+		slog.ErrorContext(ctx, "rerun normalizer", "error", err)
+		return nil, connect.NewError(connect.CodeInternal, errors.New("internal error"))
+	}
+	// A database holds far fewer Jobs than an int32 counts.
+	return connect.NewResponse(&jobv1.RerunNormalizerResponse{Queued: int32(queued)}), nil //nolint:gosec
+}
+
 func pageToken(offset int64) string {
 	return base64.RawURLEncoding.EncodeToString([]byte(strconv.FormatInt(offset, 10)))
 }
@@ -87,7 +102,13 @@ func parsePageToken(token string) (int64, error) {
 }
 
 func toProto(j store.OpenJob) *jobv1.Job {
+	var flags []*jobv1.RedFlag
+	for _, f := range j.RedFlags {
+		flags = append(flags, &jobv1.RedFlag{Id: f.ID, Severity: f.Severity, Reason: f.Reason, Evidence: f.Evidence})
+	}
 	return &jobv1.Job{
+		WorkMode:       j.WorkMode,
+		RedFlags:       flags,
 		Id:             j.ID,
 		CompanyId:      j.CompanyID,
 		CompanyName:    j.CompanyName,

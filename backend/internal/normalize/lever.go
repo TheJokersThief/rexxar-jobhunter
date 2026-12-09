@@ -25,6 +25,7 @@ func Lever(snapshot []byte) (store.NormalizedJob, error) {
 		SalaryDescription string `json:"salaryDescription"`
 		CreatedAt         int64  `json:"createdAt"`
 		Country           string `json:"country"`
+		WorkplaceType     string `json:"workplaceType"`
 		Categories        struct {
 			Commitment   string   `json:"commitment"`
 			Department   string   `json:"department"`
@@ -55,6 +56,7 @@ func Lever(snapshot []byte) (store.NormalizedJob, error) {
 		Team:           src.Categories.Team,
 		Description:    htmlText(content),
 		EmploymentType: commitment(src.Categories.Commitment),
+		Candidates:     workModeCandidate(src.WorkplaceType),
 	}
 	names := src.Categories.AllLocations
 	if len(names) == 0 {

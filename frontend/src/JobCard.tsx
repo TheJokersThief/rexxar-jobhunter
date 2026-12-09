@@ -3,6 +3,8 @@ import type { Job } from "./gen/rexxar/job/v1/job_pb";
 
 const DAY = 24 * 60 * 60 * 1000;
 const NEW_FOR = 3 * DAY;
+// "unknown" is not shown.
+const workModes: Record<string, string> = { onsite: "On-site", hybrid: "Hybrid", remote: "Remote" };
 
 export function JobCard({ job }: { job: Job }) {
   const title = job.title || "Untitled posting";
@@ -10,6 +12,7 @@ export function JobCard({ job }: { job: Job }) {
     job.companyName,
     job.department,
     job.locations.join("; "),
+    workModes[job.workMode],
     salary(job),
     job.ageBasisTime && `${Math.floor(since(job.ageBasisTime) / DAY)}d old`,
   ].filter(Boolean);
@@ -35,6 +38,15 @@ export function JobCard({ job }: { job: Job }) {
         </span>
       </div>
       <p>{details.join(" · ")}</p>
+      {job.redFlags.length > 0 && (
+        <ul className="flags" aria-label="Red Flags">
+          {job.redFlags.map((flag) => (
+            <li key={flag.id} className={`flag flag-${flag.severity}`}>
+              <strong>{flag.severity}</strong>: {flag.reason} <q>{flag.evidence}</q>
+            </li>
+          ))}
+        </ul>
+      )}
     </article>
   );
 }

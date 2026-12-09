@@ -30,6 +30,10 @@ type NormalizedJob struct {
 	EmploymentType string
 	BoardCreatedAt *time.Time
 	BoardUpdatedAt *time.Time
+	// Candidates and RedFlags hold what the board and the rules say. Reads of
+	// them go through JobCandidates and JobRedFlags.
+	Candidates []Candidate
+	RedFlags   []RedFlag
 }
 
 // GetSnapshot returns one Snapshot, or ErrNotFound.
@@ -107,6 +111,9 @@ func (s *Store) SaveNormalized(ctx context.Context, jobID int64, version int, in
 			jobID, i, l.Raw, l.Country, l.Region, l.City); err != nil {
 			return fmt.Errorf("save location: %w", err)
 		}
+	}
+	if err := saveCategories(ctx, tx, jobID, n.Candidates, n.RedFlags); err != nil {
+		return err
 	}
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("commit save normalized: %w", err)

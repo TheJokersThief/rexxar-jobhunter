@@ -4,7 +4,7 @@ import { timestampFromDate } from "@bufbuild/protobuf/wkt";
 import { Code, ConnectError, createRouterTransport } from "@connectrpc/connect";
 import { TransportProvider } from "@connectrpc/connect-query";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router";
 import { afterEach, expect, test } from "vitest";
 import { App } from "./App";
@@ -88,6 +88,35 @@ test("shows the fields of a Job on its card", async () => {
   }
   expect(card.textContent).toMatch(/\$120,000.+150,000/);
   expect(screen.getByTitle("No Rule Set gives a Score yet").textContent).toBe("Score –");
+});
+
+test("shows the work mode and the Red Flags on a card", async () => {
+  renderApp({
+    listJobs: () => ({
+      jobs: [
+        job({
+          workMode: "hybrid",
+          redFlags: [
+            { id: "family", severity: "warn", reason: "Family talk", evidence: "a family" },
+          ],
+        }),
+      ],
+    }),
+  });
+
+  const card = await screen.findByRole("article");
+  expect(card.textContent).toContain("Hybrid");
+  const flag = within(card).getByRole("listitem");
+  expect(flag.textContent).toBe("warn: Family talk a family");
+  expect(flag.className).toContain("flag-warn");
+});
+
+test("shows no work mode or Red Flag list when there is nothing to show", async () => {
+  renderApp({ listJobs: () => ({ jobs: [job({ workMode: "unknown" })] }) });
+
+  const card = await screen.findByRole("article");
+  expect(card.textContent).not.toMatch(/unknown/i);
+  expect(within(card).queryByRole("list")).toBeNull();
 });
 
 test("falls back for a Job without a title", async () => {

@@ -40,6 +40,21 @@ h1 a {
   align-items: start;
   gap: 8px;
 }
+.flags {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  font-size: 12px;
+}
+.flags q {
+  color: #777;
+}
+.flag-warn strong {
+  color: #a85b00;
+}
+.flag-high strong {
+  color: #c92a2a;
+}
 .badge {
   background: #d6336c;
   color: #fff;

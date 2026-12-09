@@ -39,7 +39,11 @@ type Job struct {
 	FirstSeenTime  *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=first_seen_time,json=firstSeenTime,proto3" json:"first_seen_time,omitempty"`
 	// The time that gives the Job its age: when the board created it, or when it
 	// was first seen if the board does not say.
-	AgeBasisTime  *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=age_basis_time,json=ageBasisTime,proto3" json:"age_basis_time,omitempty"`
+	AgeBasisTime *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=age_basis_time,json=ageBasisTime,proto3" json:"age_basis_time,omitempty"`
+	// "onsite", "hybrid", "remote" or "unknown".
+	WorkMode string `protobuf:"bytes,14,opt,name=work_mode,json=workMode,proto3" json:"work_mode,omitempty"`
+	// The flags that the user did not dismiss, the most severe first.
+	RedFlags      []*RedFlag `protobuf:"bytes,15,rep,name=red_flags,json=redFlags,proto3" json:"red_flags,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -165,6 +169,91 @@ func (x *Job) GetAgeBasisTime() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *Job) GetWorkMode() string {
+	if x != nil {
+		return x.WorkMode
+	}
+	return ""
+}
+
+func (x *Job) GetRedFlags() []*RedFlag {
+	if x != nil {
+		return x.RedFlags
+	}
+	return nil
+}
+
+// RedFlag is a warning on a Job.
+type RedFlag struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// "info", "warn" or "high".
+	Severity string `protobuf:"bytes,2,opt,name=severity,proto3" json:"severity,omitempty"`
+	Reason   string `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
+	// The text that raised the flag.
+	Evidence      string `protobuf:"bytes,4,opt,name=evidence,proto3" json:"evidence,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RedFlag) Reset() {
+	*x = RedFlag{}
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RedFlag) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RedFlag) ProtoMessage() {}
+
+func (x *RedFlag) ProtoReflect() protoreflect.Message {
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RedFlag.ProtoReflect.Descriptor instead.
+func (*RedFlag) Descriptor() ([]byte, []int) {
+	return file_rexxar_job_v1_job_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *RedFlag) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *RedFlag) GetSeverity() string {
+	if x != nil {
+		return x.Severity
+	}
+	return ""
+}
+
+func (x *RedFlag) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *RedFlag) GetEvidence() string {
+	if x != nil {
+		return x.Evidence
+	}
+	return ""
+}
+
 type ListJobsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Zero means 50. The maximum is 200.
@@ -177,7 +266,7 @@ type ListJobsRequest struct {
 
 func (x *ListJobsRequest) Reset() {
 	*x = ListJobsRequest{}
-	mi := &file_rexxar_job_v1_job_proto_msgTypes[1]
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -189,7 +278,7 @@ func (x *ListJobsRequest) String() string {
 func (*ListJobsRequest) ProtoMessage() {}
 
 func (x *ListJobsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rexxar_job_v1_job_proto_msgTypes[1]
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -202,7 +291,7 @@ func (x *ListJobsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListJobsRequest.ProtoReflect.Descriptor instead.
 func (*ListJobsRequest) Descriptor() ([]byte, []int) {
-	return file_rexxar_job_v1_job_proto_rawDescGZIP(), []int{1}
+	return file_rexxar_job_v1_job_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *ListJobsRequest) GetPageSize() int32 {
@@ -230,7 +319,7 @@ type ListJobsResponse struct {
 
 func (x *ListJobsResponse) Reset() {
 	*x = ListJobsResponse{}
-	mi := &file_rexxar_job_v1_job_proto_msgTypes[2]
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -242,7 +331,7 @@ func (x *ListJobsResponse) String() string {
 func (*ListJobsResponse) ProtoMessage() {}
 
 func (x *ListJobsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rexxar_job_v1_job_proto_msgTypes[2]
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -255,7 +344,7 @@ func (x *ListJobsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListJobsResponse.ProtoReflect.Descriptor instead.
 func (*ListJobsResponse) Descriptor() ([]byte, []int) {
-	return file_rexxar_job_v1_job_proto_rawDescGZIP(), []int{2}
+	return file_rexxar_job_v1_job_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *ListJobsResponse) GetJobs() []*Job {
@@ -272,11 +361,101 @@ func (x *ListJobsResponse) GetNextPageToken() string {
 	return ""
 }
 
+type RerunNormalizerRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Zero means all Companies.
+	CompanyId     int64 `protobuf:"varint,1,opt,name=company_id,json=companyId,proto3" json:"company_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RerunNormalizerRequest) Reset() {
+	*x = RerunNormalizerRequest{}
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RerunNormalizerRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RerunNormalizerRequest) ProtoMessage() {}
+
+func (x *RerunNormalizerRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RerunNormalizerRequest.ProtoReflect.Descriptor instead.
+func (*RerunNormalizerRequest) Descriptor() ([]byte, []int) {
+	return file_rexxar_job_v1_job_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *RerunNormalizerRequest) GetCompanyId() int64 {
+	if x != nil {
+		return x.CompanyId
+	}
+	return 0
+}
+
+type RerunNormalizerResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Number of Jobs that were added to the queue.
+	Queued        int32 `protobuf:"varint,1,opt,name=queued,proto3" json:"queued,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RerunNormalizerResponse) Reset() {
+	*x = RerunNormalizerResponse{}
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RerunNormalizerResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RerunNormalizerResponse) ProtoMessage() {}
+
+func (x *RerunNormalizerResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RerunNormalizerResponse.ProtoReflect.Descriptor instead.
+func (*RerunNormalizerResponse) Descriptor() ([]byte, []int) {
+	return file_rexxar_job_v1_job_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *RerunNormalizerResponse) GetQueued() int32 {
+	if x != nil {
+		return x.Queued
+	}
+	return 0
+}
+
 var File_rexxar_job_v1_job_proto protoreflect.FileDescriptor
 
 const file_rexxar_job_v1_job_proto_rawDesc = "" +
 	"\n" +
-	"\x17rexxar/job/v1/job.proto\x12\rrexxar.job.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xfb\x03\n" +
+	"\x17rexxar/job/v1/job.proto\x12\rrexxar.job.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xcd\x04\n" +
 	"\x03Job\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1d\n" +
 	"\n" +
@@ -296,19 +475,32 @@ const file_rexxar_job_v1_job_proto_rawDesc = "" +
 	" \x01(\tR\x0esalaryCurrency\x12'\n" +
 	"\x0femployment_type\x18\v \x01(\tR\x0eemploymentType\x12B\n" +
 	"\x0ffirst_seen_time\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\rfirstSeenTime\x12@\n" +
-	"\x0eage_basis_time\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\fageBasisTimeB\r\n" +
+	"\x0eage_basis_time\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\fageBasisTime\x12\x1b\n" +
+	"\twork_mode\x18\x0e \x01(\tR\bworkMode\x123\n" +
+	"\tred_flags\x18\x0f \x03(\v2\x16.rexxar.job.v1.RedFlagR\bredFlagsB\r\n" +
 	"\v_salary_minB\r\n" +
-	"\v_salary_max\"M\n" +
+	"\v_salary_max\"i\n" +
+	"\aRedFlag\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1a\n" +
+	"\bseverity\x18\x02 \x01(\tR\bseverity\x12\x16\n" +
+	"\x06reason\x18\x03 \x01(\tR\x06reason\x12\x1a\n" +
+	"\bevidence\x18\x04 \x01(\tR\bevidence\"M\n" +
 	"\x0fListJobsRequest\x12\x1b\n" +
 	"\tpage_size\x18\x01 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
 	"page_token\x18\x02 \x01(\tR\tpageToken\"b\n" +
 	"\x10ListJobsResponse\x12&\n" +
 	"\x04jobs\x18\x01 \x03(\v2\x12.rexxar.job.v1.JobR\x04jobs\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken2^\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"7\n" +
+	"\x16RerunNormalizerRequest\x12\x1d\n" +
+	"\n" +
+	"company_id\x18\x01 \x01(\x03R\tcompanyId\"1\n" +
+	"\x17RerunNormalizerResponse\x12\x16\n" +
+	"\x06queued\x18\x01 \x01(\x05R\x06queued2\xc5\x01\n" +
 	"\n" +
 	"JobService\x12P\n" +
-	"\bListJobs\x12\x1e.rexxar.job.v1.ListJobsRequest\x1a\x1f.rexxar.job.v1.ListJobsResponse\"\x03\x90\x02\x01B\xc5\x01\n" +
+	"\bListJobs\x12\x1e.rexxar.job.v1.ListJobsRequest\x1a\x1f.rexxar.job.v1.ListJobsResponse\"\x03\x90\x02\x01\x12e\n" +
+	"\x0fRerunNormalizer\x12%.rexxar.job.v1.RerunNormalizerRequest\x1a&.rexxar.job.v1.RerunNormalizerResponse\"\x03\x90\x02\x02B\xc5\x01\n" +
 	"\x11com.rexxar.job.v1B\bJobProtoP\x01ZPgithub.com/TheJokersThief/rexxar-jobhunter/backend/gen/proto/rexxar/job/v1;jobv1\xa2\x02\x03RJX\xaa\x02\rRexxar.Job.V1\xca\x02\rRexxar\\Job\\V1\xe2\x02\x19Rexxar\\Job\\V1\\GPBMetadata\xea\x02\x0fRexxar::Job::V1b\x06proto3"
 
 var (
@@ -323,24 +515,30 @@ func file_rexxar_job_v1_job_proto_rawDescGZIP() []byte {
 	return file_rexxar_job_v1_job_proto_rawDescData
 }
 
-var file_rexxar_job_v1_job_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_rexxar_job_v1_job_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_rexxar_job_v1_job_proto_goTypes = []any{
-	(*Job)(nil),                   // 0: rexxar.job.v1.Job
-	(*ListJobsRequest)(nil),       // 1: rexxar.job.v1.ListJobsRequest
-	(*ListJobsResponse)(nil),      // 2: rexxar.job.v1.ListJobsResponse
-	(*timestamppb.Timestamp)(nil), // 3: google.protobuf.Timestamp
+	(*Job)(nil),                     // 0: rexxar.job.v1.Job
+	(*RedFlag)(nil),                 // 1: rexxar.job.v1.RedFlag
+	(*ListJobsRequest)(nil),         // 2: rexxar.job.v1.ListJobsRequest
+	(*ListJobsResponse)(nil),        // 3: rexxar.job.v1.ListJobsResponse
+	(*RerunNormalizerRequest)(nil),  // 4: rexxar.job.v1.RerunNormalizerRequest
+	(*RerunNormalizerResponse)(nil), // 5: rexxar.job.v1.RerunNormalizerResponse
+	(*timestamppb.Timestamp)(nil),   // 6: google.protobuf.Timestamp
 }
 var file_rexxar_job_v1_job_proto_depIdxs = []int32{
-	3, // 0: rexxar.job.v1.Job.first_seen_time:type_name -> google.protobuf.Timestamp
-	3, // 1: rexxar.job.v1.Job.age_basis_time:type_name -> google.protobuf.Timestamp
-	0, // 2: rexxar.job.v1.ListJobsResponse.jobs:type_name -> rexxar.job.v1.Job
-	1, // 3: rexxar.job.v1.JobService.ListJobs:input_type -> rexxar.job.v1.ListJobsRequest
-	2, // 4: rexxar.job.v1.JobService.ListJobs:output_type -> rexxar.job.v1.ListJobsResponse
-	4, // [4:5] is the sub-list for method output_type
-	3, // [3:4] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	6, // 0: rexxar.job.v1.Job.first_seen_time:type_name -> google.protobuf.Timestamp
+	6, // 1: rexxar.job.v1.Job.age_basis_time:type_name -> google.protobuf.Timestamp
+	1, // 2: rexxar.job.v1.Job.red_flags:type_name -> rexxar.job.v1.RedFlag
+	0, // 3: rexxar.job.v1.ListJobsResponse.jobs:type_name -> rexxar.job.v1.Job
+	2, // 4: rexxar.job.v1.JobService.ListJobs:input_type -> rexxar.job.v1.ListJobsRequest
+	4, // 5: rexxar.job.v1.JobService.RerunNormalizer:input_type -> rexxar.job.v1.RerunNormalizerRequest
+	3, // 6: rexxar.job.v1.JobService.ListJobs:output_type -> rexxar.job.v1.ListJobsResponse
+	5, // 7: rexxar.job.v1.JobService.RerunNormalizer:output_type -> rexxar.job.v1.RerunNormalizerResponse
+	6, // [6:8] is the sub-list for method output_type
+	4, // [4:6] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_rexxar_job_v1_job_proto_init() }
@@ -355,7 +553,7 @@ func file_rexxar_job_v1_job_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_rexxar_job_v1_job_proto_rawDesc), len(file_rexxar_job_v1_job_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   3,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

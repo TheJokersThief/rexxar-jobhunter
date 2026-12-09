@@ -4,11 +4,17 @@ package rexxar.job.v1;
 
 import "google/protobuf/timestamp.proto";
 
-// JobService reads Jobs.
+// JobService reads Jobs and runs actions on them.
 service JobService {
   // ListJobs returns Open Jobs that the user did not ignore, newest first.
   rpc ListJobs(ListJobsRequest) returns (ListJobsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
+  }
+
+  // RerunNormalizer queues each Job that an older version of the rules
+  // normalized.
+  rpc RerunNormalizer(RerunNormalizerRequest) returns (RerunNormalizerResponse) {
+    option idempotency_level = IDEMPOTENT;
   }
 }
 
@@ -29,6 +35,20 @@ message Job {
   // The time that gives the Job its age: when the board created it, or when it
   // was first seen if the board does not say.
   google.protobuf.Timestamp age_basis_time = 13;
+  // "onsite", "hybrid", "remote" or "unknown".
+  string work_mode = 14;
+  // The flags that the user did not dismiss, the most severe first.
+  repeated RedFlag red_flags = 15;
+}
+
+// RedFlag is a warning on a Job.
+message RedFlag {
+  string id = 1;
+  // "info", "warn" or "high".
+  string severity = 2;
+  string reason = 3;
+  // The text that raised the flag.
+  string evidence = 4;
 }
 
 message ListJobsRequest {
@@ -42,4 +62,14 @@ message ListJobsResponse {
   repeated Job jobs = 1;
   // Empty on the last page.
   string next_page_token = 2;
+}
+
+message RerunNormalizerRequest {
+  // Zero means all Companies.
+  int64 company_id = 1;
+}
+
+message RerunNormalizerResponse {
+  // Number of Jobs that were added to the queue.
+  int32 queued = 1;
 }

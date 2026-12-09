@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file rexxar/job/v1/job.proto.
  */
 export const file_rexxar_job_v1_job: GenFile = /*@__PURE__*/
-  fileDesc("ChdyZXh4YXIvam9iL3YxL2pvYi5wcm90bxINcmV4eGFyLmpvYi52MSLpAgoDSm9iEgoKAmlkGAEgASgDEhIKCmNvbXBhbnlfaWQYAiABKAMSFAoMY29tcGFueV9uYW1lGAMgASgJEg0KBXRpdGxlGAQgASgJEgsKA3VybBgFIAEoCRISCgpkZXBhcnRtZW50GAYgASgJEhEKCWxvY2F0aW9ucxgHIAMoCRIXCgpzYWxhcnlfbWluGAggASgDSACIAQESFwoKc2FsYXJ5X21heBgJIAEoA0gBiAEBEhcKD3NhbGFyeV9jdXJyZW5jeRgKIAEoCRIXCg9lbXBsb3ltZW50X3R5cGUYCyABKAkSMwoPZmlyc3Rfc2Vlbl90aW1lGAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIyCg5hZ2VfYmFzaXNfdGltZRgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCDQoLX3NhbGFyeV9taW5CDQoLX3NhbGFyeV9tYXgiOAoPTGlzdEpvYnNSZXF1ZXN0EhEKCXBhZ2Vfc2l6ZRgBIAEoBRISCgpwYWdlX3Rva2VuGAIgASgJIk0KEExpc3RKb2JzUmVzcG9uc2USIAoEam9icxgBIAMoCzISLnJleHhhci5qb2IudjEuSm9iEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCTJeCgpKb2JTZXJ2aWNlElAKCExpc3RKb2JzEh4ucmV4eGFyLmpvYi52MS5MaXN0Sm9ic1JlcXVlc3QaHy5yZXh4YXIuam9iLnYxLkxpc3RKb2JzUmVzcG9uc2UiA5ACAULFAQoRY29tLnJleHhhci5qb2IudjFCCEpvYlByb3RvUAFaUGdpdGh1Yi5jb20vVGhlSm9rZXJzVGhpZWYvcmV4eGFyLWpvYmh1bnRlci9iYWNrZW5kL2dlbi9wcm90by9yZXh4YXIvam9iL3YxO2pvYnYxogIDUkpYqgINUmV4eGFyLkpvYi5WMcoCDVJleHhhclxKb2JcVjHiAhlSZXh4YXJcSm9iXFYxXEdQQk1ldGFkYXRh6gIPUmV4eGFyOjpKb2I6OlYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
+  fileDesc("ChdyZXh4YXIvam9iL3YxL2pvYi5wcm90bxINcmV4eGFyLmpvYi52MSKnAwoDSm9iEgoKAmlkGAEgASgDEhIKCmNvbXBhbnlfaWQYAiABKAMSFAoMY29tcGFueV9uYW1lGAMgASgJEg0KBXRpdGxlGAQgASgJEgsKA3VybBgFIAEoCRISCgpkZXBhcnRtZW50GAYgASgJEhEKCWxvY2F0aW9ucxgHIAMoCRIXCgpzYWxhcnlfbWluGAggASgDSACIAQESFwoKc2FsYXJ5X21heBgJIAEoA0gBiAEBEhcKD3NhbGFyeV9jdXJyZW5jeRgKIAEoCRIXCg9lbXBsb3ltZW50X3R5cGUYCyABKAkSMwoPZmlyc3Rfc2Vlbl90aW1lGAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIyCg5hZ2VfYmFzaXNfdGltZRgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEQoJd29ya19tb2RlGA4gASgJEikKCXJlZF9mbGFncxgPIAMoCzIWLnJleHhhci5qb2IudjEuUmVkRmxhZ0INCgtfc2FsYXJ5X21pbkINCgtfc2FsYXJ5X21heCJJCgdSZWRGbGFnEgoKAmlkGAEgASgJEhAKCHNldmVyaXR5GAIgASgJEg4KBnJlYXNvbhgDIAEoCRIQCghldmlkZW5jZRgEIAEoCSI4Cg9MaXN0Sm9ic1JlcXVlc3QSEQoJcGFnZV9zaXplGAEgASgFEhIKCnBhZ2VfdG9rZW4YAiABKAkiTQoQTGlzdEpvYnNSZXNwb25zZRIgCgRqb2JzGAEgAygLMhIucmV4eGFyLmpvYi52MS5Kb2ISFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIiwKFlJlcnVuTm9ybWFsaXplclJlcXVlc3QSEgoKY29tcGFueV9pZBgBIAEoAyIpChdSZXJ1bk5vcm1hbGl6ZXJSZXNwb25zZRIOCgZxdWV1ZWQYASABKAUyxQEKCkpvYlNlcnZpY2USUAoITGlzdEpvYnMSHi5yZXh4YXIuam9iLnYxLkxpc3RKb2JzUmVxdWVzdBofLnJleHhhci5qb2IudjEuTGlzdEpvYnNSZXNwb25zZSIDkAIBEmUKD1JlcnVuTm9ybWFsaXplchIlLnJleHhhci5qb2IudjEuUmVydW5Ob3JtYWxpemVyUmVxdWVzdBomLnJleHhhci5qb2IudjEuUmVydW5Ob3JtYWxpemVyUmVzcG9uc2UiA5ACAkLFAQoRY29tLnJleHhhci5qb2IudjFCCEpvYlByb3RvUAFaUGdpdGh1Yi5jb20vVGhlSm9rZXJzVGhpZWYvcmV4eGFyLWpvYmh1bnRlci9iYWNrZW5kL2dlbi9wcm90by9yZXh4YXIvam9iL3YxO2pvYnYxogIDUkpYqgINUmV4eGFyLkpvYi5WMcoCDVJleHhhclxKb2JcVjHiAhlSZXh4YXJcSm9iXFYxXEdQQk1ldGFkYXRh6gIPUmV4eGFyOjpKb2I6OlYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message rexxar.job.v1.Job
@@ -87,6 +87,20 @@ export type Job = Message<"rexxar.job.v1.Job"> & {
    * @generated from field: google.protobuf.Timestamp age_basis_time = 13;
    */
   ageBasisTime?: Timestamp | undefined;
+
+  /**
+   * "onsite", "hybrid", "remote" or "unknown".
+   *
+   * @generated from field: string work_mode = 14;
+   */
+  workMode: string;
+
+  /**
+   * The flags that the user did not dismiss, the most severe first.
+   *
+   * @generated from field: repeated rexxar.job.v1.RedFlag red_flags = 15;
+   */
+  redFlags: RedFlag[];
 };
 
 /**
@@ -95,6 +109,44 @@ export type Job = Message<"rexxar.job.v1.Job"> & {
  */
 export const JobSchema: GenMessage<Job> = /*@__PURE__*/
   messageDesc(file_rexxar_job_v1_job, 0);
+
+/**
+ * RedFlag is a warning on a Job.
+ *
+ * @generated from message rexxar.job.v1.RedFlag
+ */
+export type RedFlag = Message<"rexxar.job.v1.RedFlag"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * "info", "warn" or "high".
+   *
+   * @generated from field: string severity = 2;
+   */
+  severity: string;
+
+  /**
+   * @generated from field: string reason = 3;
+   */
+  reason: string;
+
+  /**
+   * The text that raised the flag.
+   *
+   * @generated from field: string evidence = 4;
+   */
+  evidence: string;
+};
+
+/**
+ * Describes the message rexxar.job.v1.RedFlag.
+ * Use `create(RedFlagSchema)` to create a new message.
+ */
+export const RedFlagSchema: GenMessage<RedFlag> = /*@__PURE__*/
+  messageDesc(file_rexxar_job_v1_job, 1);
 
 /**
  * @generated from message rexxar.job.v1.ListJobsRequest
@@ -120,7 +172,7 @@ export type ListJobsRequest = Message<"rexxar.job.v1.ListJobsRequest"> & {
  * Use `create(ListJobsRequestSchema)` to create a new message.
  */
 export const ListJobsRequestSchema: GenMessage<ListJobsRequest> = /*@__PURE__*/
-  messageDesc(file_rexxar_job_v1_job, 1);
+  messageDesc(file_rexxar_job_v1_job, 2);
 
 /**
  * @generated from message rexxar.job.v1.ListJobsResponse
@@ -144,10 +196,48 @@ export type ListJobsResponse = Message<"rexxar.job.v1.ListJobsResponse"> & {
  * Use `create(ListJobsResponseSchema)` to create a new message.
  */
 export const ListJobsResponseSchema: GenMessage<ListJobsResponse> = /*@__PURE__*/
-  messageDesc(file_rexxar_job_v1_job, 2);
+  messageDesc(file_rexxar_job_v1_job, 3);
 
 /**
- * JobService reads Jobs.
+ * @generated from message rexxar.job.v1.RerunNormalizerRequest
+ */
+export type RerunNormalizerRequest = Message<"rexxar.job.v1.RerunNormalizerRequest"> & {
+  /**
+   * Zero means all Companies.
+   *
+   * @generated from field: int64 company_id = 1;
+   */
+  companyId: bigint;
+};
+
+/**
+ * Describes the message rexxar.job.v1.RerunNormalizerRequest.
+ * Use `create(RerunNormalizerRequestSchema)` to create a new message.
+ */
+export const RerunNormalizerRequestSchema: GenMessage<RerunNormalizerRequest> = /*@__PURE__*/
+  messageDesc(file_rexxar_job_v1_job, 4);
+
+/**
+ * @generated from message rexxar.job.v1.RerunNormalizerResponse
+ */
+export type RerunNormalizerResponse = Message<"rexxar.job.v1.RerunNormalizerResponse"> & {
+  /**
+   * Number of Jobs that were added to the queue.
+   *
+   * @generated from field: int32 queued = 1;
+   */
+  queued: number;
+};
+
+/**
+ * Describes the message rexxar.job.v1.RerunNormalizerResponse.
+ * Use `create(RerunNormalizerResponseSchema)` to create a new message.
+ */
+export const RerunNormalizerResponseSchema: GenMessage<RerunNormalizerResponse> = /*@__PURE__*/
+  messageDesc(file_rexxar_job_v1_job, 5);
+
+/**
+ * JobService reads Jobs and runs actions on them.
  *
  * @generated from service rexxar.job.v1.JobService
  */
@@ -161,6 +251,17 @@ export const JobService: GenService<{
     methodKind: "unary";
     input: typeof ListJobsRequestSchema;
     output: typeof ListJobsResponseSchema;
+  },
+  /**
+   * RerunNormalizer queues each Job that an older version of the rules
+   * normalized.
+   *
+   * @generated from rpc rexxar.job.v1.JobService.RerunNormalizer
+   */
+  rerunNormalizer: {
+    methodKind: "unary";
+    input: typeof RerunNormalizerRequestSchema;
+    output: typeof RerunNormalizerResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_rexxar_job_v1_job, 0);

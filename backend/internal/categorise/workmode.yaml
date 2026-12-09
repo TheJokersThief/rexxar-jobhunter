@@ -1,0 +1,29 @@
+# Keyword rules for the work mode. Phrases match whole words, without case.
+# When more than one mode matches, hybrid wins over remote, and remote over
+# onsite. Text that matches "ignore" is removed first: a denied mode, or a term
+# that says nothing about where the work is done.
+# Change normalize.Version when you change this file.
+ignore:
+  patterns:
+    - '\b(?:not|no|non|never|isn''t|cannot[ \t\p{Zs}]+be|can''t[ \t\p{Zs}]+be)[ \t\p{Zs}-]+(?:(?:a|an|the|fully|currently|offering|open[ \t\p{Zs}]+to|available[ \t\p{Zs}]+(?:for|as))[ \t\p{Zs}]+)*(?:remote|hybrid|on-?site|in-office)\b'
+    - '\b(?:remote|hybrid)(?:[ \t\p{Zs}]+work(?:ing)?)?[ \t\p{Zs}]+(?:is|are)[ \t\p{Zs}]+(?:not|unavailable)\b'
+    - '\bhybrid(?:[ \t\p{Zs}]+(?:and|or)[ \t\p{Zs}]+multi)?[ \t\p{Zs}-]*(?:cloud|apps?|mobile|search|vehicles?|infrastructure)\b'
+    - '\bremote[ \t\p{Zs}-]+(?:sensing|procedure|servers?|access|control(?:led)?|desktop)\b'
+    - '\bon-?site[ \t\p{Zs}]+(?:interviews?|gym|parking|canteen|catering|lunch(?:es)?|childcare)\b'
+hybrid:
+  phrases:
+    - hybrid
+  patterns:
+    - '\b(?:[1-4]\+?|one|two|three|four)\s+days?\s+(?:(?:a|per|each)\s+week\s+)?(?:in|at|from)[\s-]+(?:(?:the|our)\s+)?office\b'
+    - '\b(?:[1-4]\+?|one|two|three|four)\s+days?\s+(?:(?:a|per|each)\s+week\s+)?(?:on-?site|in-office)\b'
+remote:
+  phrases:
+    - remote
+    - work from home
+onsite:
+  phrases:
+    - on-site
+    - onsite
+    - in-office
+  patterns:
+    - '\b(?:5|five)\s+days?\s+(?:(?:a|per|each)\s+week\s+)?(?:in|at|from)[\s-]+(?:(?:the|our)\s+)?office\b'

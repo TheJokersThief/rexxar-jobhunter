@@ -4,6 +4,7 @@ go_library(
     name = "store",
     srcs = [
         "applypoll.go",
+        "categories.go",
         "companies.go",
         "errors.go",
         "jobdetails.go",
@@ -36,6 +37,7 @@ go_test(
     name = "store_test",
     srcs = [
         "applypoll_test.go",
+        "categories_test.go",
         "companies_test.go",
         "concurrency_test.go",
         "jobdetails_test.go",
