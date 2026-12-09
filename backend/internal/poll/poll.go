@@ -38,12 +38,8 @@ func (p *Poller) HandlePoll(ctx context.Context, item store.WorkItem) error {
 	if !company.Enabled {
 		return nil
 	}
-	if company.ATSKind != store.Greenhouse {
-		return fmt.Errorf("no fetcher for kind %s", company.ATSKind)
-	}
-
 	now := p.Now()
-	postings, err := p.ATS.GreenhouseJobs(ctx, company.Slug)
+	postings, err := p.ATS.Jobs(ctx, string(company.ATSKind), company.Slug)
 	if err != nil {
 		if recErr := p.Store.RecordPoll(ctx, company.ID, now, 0, err.Error()); recErr != nil {
 			slog.Error("poll: record failure", "company_id", company.ID, "err", recErr)
@@ -69,7 +65,10 @@ func (p *Poller) HandlePoll(ctx context.Context, item store.WorkItem) error {
 	for i, po := range postings {
 		jobs[i] = store.FetchedJob{ExternalID: po.ExternalID, URL: po.URL, Payload: po.Payload}
 	}
-	if _, err := p.Store.ApplyPoll(ctx, company.ID, jobs, now, true, true); err != nil {
+	// Only Greenhouse needs a request for each Job. The others send all of it in
+	// the list.
+	detail := company.ATSKind == store.Greenhouse
+	if _, err := p.Store.ApplyPoll(ctx, company.ID, jobs, now, true, detail); err != nil {
 		return err
 	}
 	return p.Store.RecordPoll(ctx, company.ID, now, len(postings), "")

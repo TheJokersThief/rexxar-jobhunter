@@ -73,9 +73,30 @@ func (n *Normalizer) normalize(ctx context.Context, snapshotID int64) error {
 		return nil
 	}
 
-	job, err := Greenhouse(snap.Payload, detail.Payload)
+	job, err := n.fields(ctx, snap, detail.Payload)
 	if err != nil {
 		return err
 	}
 	return n.Store.SaveNormalized(ctx, snap.JobID, Version, input, job)
+}
+
+// fields applies the rules of the board system that the Snapshot came from.
+func (n *Normalizer) fields(ctx context.Context, snap store.Snapshot, detail []byte) (store.NormalizedJob, error) {
+	job, err := n.Store.GetJob(ctx, snap.JobID)
+	if err != nil {
+		return store.NormalizedJob{}, err
+	}
+	company, err := n.Store.GetCompany(ctx, job.CompanyID)
+	if err != nil {
+		return store.NormalizedJob{}, err
+	}
+	switch company.ATSKind {
+	case store.Greenhouse:
+		return Greenhouse(snap.Payload, detail)
+	case store.Lever:
+		return Lever(snap.Payload)
+	case store.Ashby:
+		return Ashby(snap.Payload)
+	}
+	return store.NormalizedJob{}, fmt.Errorf("no normalizer for kind %s", company.ATSKind)
 }

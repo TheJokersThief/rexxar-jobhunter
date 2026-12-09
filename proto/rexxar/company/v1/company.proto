@@ -27,14 +27,15 @@ message Company {
   int64 id = 1;
   string name = 2;
   AtsKind ats_kind = 3;
-  // The ATS's name for the job board.
+  // The ATS's name for the job board. A Lever board on the EU host starts with
+  // "eu:".
   string slug = 4;
   // A disabled Company keeps its history but is not polled.
   bool enabled = 5;
 }
 
 message AddCompanyRequest {
-  // Address of the job board. Only Greenhouse boards are supported.
+  // Address of the job board: a Greenhouse, Lever or Ashby board.
   string url = 1;
   // Empty means that the slug is the name.
   string name = 2;

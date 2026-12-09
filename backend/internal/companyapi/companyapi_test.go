@@ -36,6 +36,14 @@ func (b *board) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case "/v1/boards/busy/jobs":
 		w.WriteHeader(http.StatusTooManyRequests)
 	default:
+		if strings.HasPrefix(r.URL.Path, "/v0/postings/") {
+			_, _ = w.Write([]byte(`[{"id":"1"},{"id":"2"}]`))
+			return
+		}
+		if strings.HasPrefix(r.URL.Path, "/posting-api/") {
+			_, _ = w.Write([]byte(`{"jobs":[{"id":"1"},{"id":"2"}]}`))
+			return
+		}
 		_, _ = w.Write([]byte(`{"jobs":[{"id":1},{"id":2}],"meta":{"total":2}}`))
 	}
 }
@@ -58,7 +66,9 @@ func setup(t *testing.T) (companyv1connect.CompanyServiceClient, *store.Store, *
 	t.Cleanup(boardServer.Close)
 
 	mux := http.NewServeMux()
-	mux.Handle(companyapi.Handler(db, &ats.Client{BaseURL: boardServer.URL}))
+	mux.Handle(companyapi.Handler(db, &ats.Client{
+		BaseURL: boardServer.URL, LeverURL: boardServer.URL, LeverEUURL: boardServer.URL, AshbyURL: boardServer.URL,
+	}))
 	server := httptest.NewServer(mux)
 	t.Cleanup(server.Close)
 	return companyv1connect.NewCompanyServiceClient(server.Client(), server.URL), db, b
@@ -116,6 +126,40 @@ func TestAddCompanyAcceptsBoardURLs(t *testing.T) {
 	}
 }
 
+func TestAddCompanyAcceptsLeverAndAshbyURLs(t *testing.T) {
+	const lever, ashby = companyv1.AtsKind_ATS_KIND_LEVER, companyv1.AtsKind_ATS_KIND_ASHBY
+	tests := []struct {
+		url, slug, name, path string
+		kind                  companyv1.AtsKind
+	}{
+		{"https://jobs.lever.co/acme", "acme", "acme", "/v0/postings/acme", lever},
+		{"https://jobs.lever.co/Acme/?lever-source=x", "Acme", "Acme", "/v0/postings/Acme", lever},
+		{"https://api.lever.co/v0/postings/acme?mode=json", "acme", "acme", "/v0/postings/acme", lever},
+		{"https://jobs.eu.lever.co/acme", "eu:acme", "acme", "/v0/postings/acme", lever},
+		{"https://api.eu.lever.co/v0/postings/acme/", "eu:acme", "acme", "/v0/postings/acme", lever},
+		{"https://jobs.ashbyhq.com/Acme", "acme", "Acme", "/posting-api/job-board/acme", ashby},
+		{"https://jobs.ashbyhq.com/Acme%20Labs/", "acme labs", "Acme Labs", "/posting-api/job-board/acme%20labs", ashby},
+		{"https://jobs.ashbyhq.com/acme.io", "acme.io", "acme.io", "/posting-api/job-board/acme.io", ashby},
+		{"https://api.ashbyhq.com/posting-api/job-board/acme?includeCompensation=true", "acme", "acme", "/posting-api/job-board/acme", ashby},
+	}
+	for _, tt := range tests {
+		t.Run(tt.url, func(t *testing.T) {
+			client, _, b := setup(t)
+			res, err := add(t, client, tt.url, "")
+			if err != nil {
+				t.Fatalf("AddCompany: %v", err)
+			}
+			got := res.GetCompany()
+			if got.GetSlug() != tt.slug || got.GetName() != tt.name || got.GetAtsKind() != tt.kind {
+				t.Errorf("company = %v", got)
+			}
+			if paths := b.requests(); len(paths) != 1 || paths[0] != tt.path {
+				t.Errorf("board requests = %q, want %q", paths, tt.path)
+			}
+		})
+	}
+}
+
 func TestAddCompanyRejectsURLs(t *testing.T) {
 	urls := []string{
 		"",
@@ -144,8 +188,30 @@ func TestAddCompanyRejectsURLs(t *testing.T) {
 		"https://boards-api.greenhouse.io/v1/boards/../jobs",
 		"https://boards-api.greenhouse.io/v2/boards/acme",
 		"https://boards-api.greenhouse.io/v1/boards/acme/departments",
-		"https://jobs.lever.co/acme",
-		"https://jobs.ashbyhq.com/acme",
+		"http://jobs.lever.co/acme",
+		"https://jobs.lever.co",
+		"https://jobs.lever.co/..",
+		"https://jobs.lever.co/%61cme",
+		"https://jobs.lever.co/acme/11111111-aaaa",
+		"https://jobs.lever.co.evil.com/acme",
+		"https://jobs.us.lever.co/acme",
+		"https://api.lever.co/acme",
+		"https://api.lever.co/v0/postings/",
+		"https://api.lever.co/v1/postings/acme",
+		"https://jobs.ashbyhq.com",
+		"https://jobs.ashbyhq.com/..",
+		"https://jobs.ashbyhq.com/%2e%2e",
+		"https://jobs.ashbyhq.com/.acme",
+		"https://jobs.ashbyhq.com/acme.",
+		"https://jobs.ashbyhq.com/a..b",
+		"https://jobs.ashbyhq.com/%20acme",
+		"https://jobs.ashbyhq.com/acme%2Fx",
+		"https://jobs.ashbyhq.com/acme%252Fx",
+		"https://jobs.ashbyhq.com/acme%3Fx",
+		"https://jobs.ashbyhq.com/acme/123",
+		"https://jobs.ashbyhq.com@evil.com/acme",
+		"https://api.ashbyhq.com/acme",
+		"https://api.ashbyhq.com/posting-api/job-board/../acme",
 		"https://127.0.0.1/acme",
 		"https://boards.greenhouse.io/%zz",
 	}

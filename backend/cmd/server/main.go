@@ -57,7 +57,12 @@ func run(addr, dbPath string) error {
 		stopWork()
 		workers.Wait()
 	}()
-	atsClient := &ats.Client{BaseURL: "https://boards-api.greenhouse.io"}
+	atsClient := &ats.Client{
+		BaseURL:    "https://boards-api.greenhouse.io",
+		LeverURL:   "https://api.lever.co",
+		LeverEUURL: "https://api.eu.lever.co",
+		AshbyURL:   "https://api.ashbyhq.com",
+	}
 	startWorkers(workCtx, &workers, db, atsClient)
 
 	mux := http.NewServeMux()

@@ -95,24 +95,26 @@ func salary(ranges []payRange) (lo, hi *int64, currency string) {
 func locations(name string) []store.Location {
 	var out []store.Location
 	for _, raw := range strings.FieldsFunc(name, func(r rune) bool { return r == ';' || r == '|' }) {
-		raw = strings.TrimSpace(raw)
-		if raw == "" {
-			continue
+		if raw = strings.TrimSpace(raw); raw != "" {
+			out = append(out, location(raw))
 		}
-		l := store.Location{Raw: raw}
-		parts := strings.Split(raw, ",")
-		for i := range parts {
-			parts[i] = strings.TrimSpace(parts[i])
-		}
-		switch len(parts) {
-		case 3:
-			l.City, l.Region, l.Country = parts[0], parts[1], parts[2]
-		case 2:
-			l.City, l.Region = parts[0], parts[1]
-		}
-		out = append(out, l)
 	}
 	return out
+}
+
+func location(raw string) store.Location {
+	l := store.Location{Raw: raw}
+	parts := strings.Split(raw, ",")
+	for i := range parts {
+		parts[i] = strings.TrimSpace(parts[i])
+	}
+	switch len(parts) {
+	case 3:
+		l.City, l.Region, l.Country = parts[0], parts[1], parts[2]
+	case 2:
+		l.City, l.Region = parts[0], parts[1]
+	}
+	return l
 }
 
 var (
@@ -128,7 +130,12 @@ var (
 // plainText turns the entity-escaped HTML that Greenhouse sends into text with
 // one line for each block.
 func plainText(content string) string {
-	s := hidden.ReplaceAllString(html.UnescapeString(content), "")
+	return htmlText(html.UnescapeString(content))
+}
+
+// htmlText turns HTML into text with one line for each block.
+func htmlText(content string) string {
+	s := hidden.ReplaceAllString(content, "")
 	s = tag.ReplaceAllStringFunc(s, func(t string) string {
 		if blockTag.MatchString(t) {
 			return "\n"

@@ -78,7 +78,8 @@ type Company struct {
 	Id      int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
 	Name    string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	AtsKind AtsKind                `protobuf:"varint,3,opt,name=ats_kind,json=atsKind,proto3,enum=rexxar.company.v1.AtsKind" json:"ats_kind,omitempty"`
-	// The ATS's name for the job board.
+	// The ATS's name for the job board. A Lever board on the EU host starts with
+	// "eu:".
 	Slug string `protobuf:"bytes,4,opt,name=slug,proto3" json:"slug,omitempty"`
 	// A disabled Company keeps its history but is not polled.
 	Enabled       bool `protobuf:"varint,5,opt,name=enabled,proto3" json:"enabled,omitempty"`
@@ -153,7 +154,7 @@ func (x *Company) GetEnabled() bool {
 
 type AddCompanyRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Address of the job board. Only Greenhouse boards are supported.
+	// Address of the job board: a Greenhouse, Lever or Ashby board.
 	Url string `protobuf:"bytes,1,opt,name=url,proto3" json:"url,omitempty"`
 	// Empty means that the slug is the name.
 	Name          string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`

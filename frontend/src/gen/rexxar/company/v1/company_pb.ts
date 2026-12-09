@@ -32,7 +32,8 @@ export type Company = Message<"rexxar.company.v1.Company"> & {
   atsKind: AtsKind;
 
   /**
-   * The ATS's name for the job board.
+   * The ATS's name for the job board. A Lever board on the EU host starts with
+   * "eu:".
    *
    * @generated from field: string slug = 4;
    */
@@ -58,7 +59,7 @@ export const CompanySchema: GenMessage<Company> = /*@__PURE__*/
  */
 export type AddCompanyRequest = Message<"rexxar.company.v1.AddCompanyRequest"> & {
   /**
-   * Address of the job board. Only Greenhouse boards are supported.
+   * Address of the job board: a Greenhouse, Lever or Ashby board.
    *
    * @generated from field: string url = 1;
    */
