@@ -1,5 +1,5 @@
 // The unsaved edits of the chosen Rule Set, their checks and their preview.
-import { useEffect, useMemo, useState } from "react";
+import { type Dispatch, type SetStateAction, useEffect, useMemo, useState } from "react";
 import type { Rule } from "./gen/rexxar/rules/v1/rules_pb";
 import type { SavedRuleSet } from "./gen/rexxar/ruleset/v1/ruleset_pb";
 import type { Draft } from "./RuleSetDrawer";
@@ -40,7 +40,11 @@ function check(draft: Draft) {
 }
 
 function usePreview(draftKey: string, wanted: string | undefined, rulesDirty: boolean) {
-  const [preview, setPreview] = useState<{ draftKey: string; json: string }>();
+  // A draft that is already dirty on mount previews at once, so a return from
+  // another screen does not show the saved Rules first.
+  const [preview, setPreview] = useState(() =>
+    wanted === undefined ? undefined : { draftKey, json: wanted },
+  );
   useEffect(() => {
     if (!rulesDirty) setPreview(undefined);
     if (wanted === undefined) return;
@@ -53,9 +57,14 @@ function usePreview(draftKey: string, wanted: string | undefined, rulesDirty: bo
   };
 }
 
-export function useRuleDraft(selected: SavedRuleSet | undefined, draftKey: string) {
-  // Unsaved edits are kept for each Rule Set, so a switch loses nothing.
-  const [drafts, setDrafts] = useState<Record<string, Draft>>({});
+// Unsaved edits are kept for each Rule Set, so a switch loses nothing.
+export type Drafts = [Record<string, Draft>, Dispatch<SetStateAction<Record<string, Draft>>>];
+
+export function useRuleDraft(
+  selected: SavedRuleSet | undefined,
+  draftKey: string,
+  [drafts, setDrafts]: Drafts,
+) {
   const saved = useMemo(() => savedDraft(selected), [selected]);
   const draft = drafts[draftKey] ?? saved;
   const rulesDirty = content(draft.rules) !== content(saved.rules);

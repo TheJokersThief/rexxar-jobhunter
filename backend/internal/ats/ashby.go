@@ -25,6 +25,7 @@ func (c *Client) ashbyJobs(ctx context.Context, slug string) ([]Posting, error) 
 	for _, raw := range resp.Jobs {
 		var j struct {
 			ID     string `json:"id"`
+			Title  string `json:"title"`
 			URL    string `json:"jobUrl"`
 			Listed *bool  `json:"isListed"`
 		}
@@ -38,7 +39,7 @@ func (c *Client) ashbyJobs(ctx context.Context, slug string) ([]Posting, error) 
 		if j.Listed != nil && !*j.Listed {
 			continue
 		}
-		out = append(out, Posting{ExternalID: j.ID, URL: j.URL, Payload: []byte(raw)})
+		out = append(out, Posting{ExternalID: j.ID, Title: j.Title, URL: j.URL, Payload: []byte(raw)})
 	}
 	return out, nil
 }

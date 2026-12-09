@@ -252,19 +252,163 @@ func (x *PollStatus) GetLastJobCount() int32 {
 	return 0
 }
 
+// Give url, or ats_kind and slug.
+type PreviewCompanyRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Address of the job board: a Greenhouse, Lever or Ashby board.
+	Url     string  `protobuf:"bytes,1,opt,name=url,proto3" json:"url,omitempty"`
+	AtsKind AtsKind `protobuf:"varint,2,opt,name=ats_kind,json=atsKind,proto3,enum=rexxar.company.v1.AtsKind" json:"ats_kind,omitempty"`
+	// As in Company.
+	Slug          string `protobuf:"bytes,3,opt,name=slug,proto3" json:"slug,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PreviewCompanyRequest) Reset() {
+	*x = PreviewCompanyRequest{}
+	mi := &file_rexxar_company_v1_company_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PreviewCompanyRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PreviewCompanyRequest) ProtoMessage() {}
+
+func (x *PreviewCompanyRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_rexxar_company_v1_company_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PreviewCompanyRequest.ProtoReflect.Descriptor instead.
+func (*PreviewCompanyRequest) Descriptor() ([]byte, []int) {
+	return file_rexxar_company_v1_company_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *PreviewCompanyRequest) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+func (x *PreviewCompanyRequest) GetAtsKind() AtsKind {
+	if x != nil {
+		return x.AtsKind
+	}
+	return AtsKind_ATS_KIND_UNSPECIFIED
+}
+
+func (x *PreviewCompanyRequest) GetSlug() string {
+	if x != nil {
+		return x.Slug
+	}
+	return ""
+}
+
+type PreviewCompanyResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AtsKind       AtsKind                `protobuf:"varint,1,opt,name=ats_kind,json=atsKind,proto3,enum=rexxar.company.v1.AtsKind" json:"ats_kind,omitempty"`
+	Slug          string                 `protobuf:"bytes,2,opt,name=slug,proto3" json:"slug,omitempty"`
+	PostingsFound int32                  `protobuf:"varint,3,opt,name=postings_found,json=postingsFound,proto3" json:"postings_found,omitempty"`
+	// At most 5.
+	Titles        []string `protobuf:"bytes,4,rep,name=titles,proto3" json:"titles,omitempty"`
+	AlreadyExists bool     `protobuf:"varint,5,opt,name=already_exists,json=alreadyExists,proto3" json:"already_exists,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PreviewCompanyResponse) Reset() {
+	*x = PreviewCompanyResponse{}
+	mi := &file_rexxar_company_v1_company_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PreviewCompanyResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PreviewCompanyResponse) ProtoMessage() {}
+
+func (x *PreviewCompanyResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_rexxar_company_v1_company_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PreviewCompanyResponse.ProtoReflect.Descriptor instead.
+func (*PreviewCompanyResponse) Descriptor() ([]byte, []int) {
+	return file_rexxar_company_v1_company_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *PreviewCompanyResponse) GetAtsKind() AtsKind {
+	if x != nil {
+		return x.AtsKind
+	}
+	return AtsKind_ATS_KIND_UNSPECIFIED
+}
+
+func (x *PreviewCompanyResponse) GetSlug() string {
+	if x != nil {
+		return x.Slug
+	}
+	return ""
+}
+
+func (x *PreviewCompanyResponse) GetPostingsFound() int32 {
+	if x != nil {
+		return x.PostingsFound
+	}
+	return 0
+}
+
+func (x *PreviewCompanyResponse) GetTitles() []string {
+	if x != nil {
+		return x.Titles
+	}
+	return nil
+}
+
+func (x *PreviewCompanyResponse) GetAlreadyExists() bool {
+	if x != nil {
+		return x.AlreadyExists
+	}
+	return false
+}
+
+// Give url, or ats_kind and slug.
 type AddCompanyRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Address of the job board: a Greenhouse, Lever or Ashby board.
 	Url string `protobuf:"bytes,1,opt,name=url,proto3" json:"url,omitempty"`
 	// Empty means that the slug is the name.
-	Name          string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Name    string  `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	AtsKind AtsKind `protobuf:"varint,3,opt,name=ats_kind,json=atsKind,proto3,enum=rexxar.company.v1.AtsKind" json:"ats_kind,omitempty"`
+	// As in Company.
+	Slug          string `protobuf:"bytes,4,opt,name=slug,proto3" json:"slug,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *AddCompanyRequest) Reset() {
 	*x = AddCompanyRequest{}
-	mi := &file_rexxar_company_v1_company_proto_msgTypes[2]
+	mi := &file_rexxar_company_v1_company_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -276,7 +420,7 @@ func (x *AddCompanyRequest) String() string {
 func (*AddCompanyRequest) ProtoMessage() {}
 
 func (x *AddCompanyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rexxar_company_v1_company_proto_msgTypes[2]
+	mi := &file_rexxar_company_v1_company_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -289,7 +433,7 @@ func (x *AddCompanyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddCompanyRequest.ProtoReflect.Descriptor instead.
 func (*AddCompanyRequest) Descriptor() ([]byte, []int) {
-	return file_rexxar_company_v1_company_proto_rawDescGZIP(), []int{2}
+	return file_rexxar_company_v1_company_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *AddCompanyRequest) GetUrl() string {
@@ -306,6 +450,20 @@ func (x *AddCompanyRequest) GetName() string {
 	return ""
 }
 
+func (x *AddCompanyRequest) GetAtsKind() AtsKind {
+	if x != nil {
+		return x.AtsKind
+	}
+	return AtsKind_ATS_KIND_UNSPECIFIED
+}
+
+func (x *AddCompanyRequest) GetSlug() string {
+	if x != nil {
+		return x.Slug
+	}
+	return ""
+}
+
 type AddCompanyResponse struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	Company *Company               `protobuf:"bytes,1,opt,name=company,proto3" json:"company,omitempty"`
@@ -317,7 +475,7 @@ type AddCompanyResponse struct {
 
 func (x *AddCompanyResponse) Reset() {
 	*x = AddCompanyResponse{}
-	mi := &file_rexxar_company_v1_company_proto_msgTypes[3]
+	mi := &file_rexxar_company_v1_company_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -329,7 +487,7 @@ func (x *AddCompanyResponse) String() string {
 func (*AddCompanyResponse) ProtoMessage() {}
 
 func (x *AddCompanyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rexxar_company_v1_company_proto_msgTypes[3]
+	mi := &file_rexxar_company_v1_company_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -342,7 +500,7 @@ func (x *AddCompanyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddCompanyResponse.ProtoReflect.Descriptor instead.
 func (*AddCompanyResponse) Descriptor() ([]byte, []int) {
-	return file_rexxar_company_v1_company_proto_rawDescGZIP(), []int{3}
+	return file_rexxar_company_v1_company_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *AddCompanyResponse) GetCompany() *Company {
@@ -367,7 +525,7 @@ type ListCompaniesRequest struct {
 
 func (x *ListCompaniesRequest) Reset() {
 	*x = ListCompaniesRequest{}
-	mi := &file_rexxar_company_v1_company_proto_msgTypes[4]
+	mi := &file_rexxar_company_v1_company_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -379,7 +537,7 @@ func (x *ListCompaniesRequest) String() string {
 func (*ListCompaniesRequest) ProtoMessage() {}
 
 func (x *ListCompaniesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rexxar_company_v1_company_proto_msgTypes[4]
+	mi := &file_rexxar_company_v1_company_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -392,7 +550,7 @@ func (x *ListCompaniesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCompaniesRequest.ProtoReflect.Descriptor instead.
 func (*ListCompaniesRequest) Descriptor() ([]byte, []int) {
-	return file_rexxar_company_v1_company_proto_rawDescGZIP(), []int{4}
+	return file_rexxar_company_v1_company_proto_rawDescGZIP(), []int{6}
 }
 
 type ListCompaniesResponse struct {
@@ -404,7 +562,7 @@ type ListCompaniesResponse struct {
 
 func (x *ListCompaniesResponse) Reset() {
 	*x = ListCompaniesResponse{}
-	mi := &file_rexxar_company_v1_company_proto_msgTypes[5]
+	mi := &file_rexxar_company_v1_company_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -416,7 +574,7 @@ func (x *ListCompaniesResponse) String() string {
 func (*ListCompaniesResponse) ProtoMessage() {}
 
 func (x *ListCompaniesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rexxar_company_v1_company_proto_msgTypes[5]
+	mi := &file_rexxar_company_v1_company_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -429,7 +587,7 @@ func (x *ListCompaniesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCompaniesResponse.ProtoReflect.Descriptor instead.
 func (*ListCompaniesResponse) Descriptor() ([]byte, []int) {
-	return file_rexxar_company_v1_company_proto_rawDescGZIP(), []int{5}
+	return file_rexxar_company_v1_company_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *ListCompaniesResponse) GetCompanies() []*Company {
@@ -449,7 +607,7 @@ type SetCompanyEnabledRequest struct {
 
 func (x *SetCompanyEnabledRequest) Reset() {
 	*x = SetCompanyEnabledRequest{}
-	mi := &file_rexxar_company_v1_company_proto_msgTypes[6]
+	mi := &file_rexxar_company_v1_company_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -461,7 +619,7 @@ func (x *SetCompanyEnabledRequest) String() string {
 func (*SetCompanyEnabledRequest) ProtoMessage() {}
 
 func (x *SetCompanyEnabledRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rexxar_company_v1_company_proto_msgTypes[6]
+	mi := &file_rexxar_company_v1_company_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -474,7 +632,7 @@ func (x *SetCompanyEnabledRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetCompanyEnabledRequest.ProtoReflect.Descriptor instead.
 func (*SetCompanyEnabledRequest) Descriptor() ([]byte, []int) {
-	return file_rexxar_company_v1_company_proto_rawDescGZIP(), []int{6}
+	return file_rexxar_company_v1_company_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *SetCompanyEnabledRequest) GetId() int64 {
@@ -500,7 +658,7 @@ type SetCompanyEnabledResponse struct {
 
 func (x *SetCompanyEnabledResponse) Reset() {
 	*x = SetCompanyEnabledResponse{}
-	mi := &file_rexxar_company_v1_company_proto_msgTypes[7]
+	mi := &file_rexxar_company_v1_company_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -512,7 +670,7 @@ func (x *SetCompanyEnabledResponse) String() string {
 func (*SetCompanyEnabledResponse) ProtoMessage() {}
 
 func (x *SetCompanyEnabledResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rexxar_company_v1_company_proto_msgTypes[7]
+	mi := &file_rexxar_company_v1_company_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -525,7 +683,7 @@ func (x *SetCompanyEnabledResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetCompanyEnabledResponse.ProtoReflect.Descriptor instead.
 func (*SetCompanyEnabledResponse) Descriptor() ([]byte, []int) {
-	return file_rexxar_company_v1_company_proto_rawDescGZIP(), []int{7}
+	return file_rexxar_company_v1_company_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *SetCompanyEnabledResponse) GetCompany() *Company {
@@ -546,7 +704,7 @@ type SetCompanyMaturityRequest struct {
 
 func (x *SetCompanyMaturityRequest) Reset() {
 	*x = SetCompanyMaturityRequest{}
-	mi := &file_rexxar_company_v1_company_proto_msgTypes[8]
+	mi := &file_rexxar_company_v1_company_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -558,7 +716,7 @@ func (x *SetCompanyMaturityRequest) String() string {
 func (*SetCompanyMaturityRequest) ProtoMessage() {}
 
 func (x *SetCompanyMaturityRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rexxar_company_v1_company_proto_msgTypes[8]
+	mi := &file_rexxar_company_v1_company_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -571,7 +729,7 @@ func (x *SetCompanyMaturityRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetCompanyMaturityRequest.ProtoReflect.Descriptor instead.
 func (*SetCompanyMaturityRequest) Descriptor() ([]byte, []int) {
-	return file_rexxar_company_v1_company_proto_rawDescGZIP(), []int{8}
+	return file_rexxar_company_v1_company_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *SetCompanyMaturityRequest) GetId() int64 {
@@ -597,7 +755,7 @@ type SetCompanyMaturityResponse struct {
 
 func (x *SetCompanyMaturityResponse) Reset() {
 	*x = SetCompanyMaturityResponse{}
-	mi := &file_rexxar_company_v1_company_proto_msgTypes[9]
+	mi := &file_rexxar_company_v1_company_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -609,7 +767,7 @@ func (x *SetCompanyMaturityResponse) String() string {
 func (*SetCompanyMaturityResponse) ProtoMessage() {}
 
 func (x *SetCompanyMaturityResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rexxar_company_v1_company_proto_msgTypes[9]
+	mi := &file_rexxar_company_v1_company_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -622,7 +780,7 @@ func (x *SetCompanyMaturityResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetCompanyMaturityResponse.ProtoReflect.Descriptor instead.
 func (*SetCompanyMaturityResponse) Descriptor() ([]byte, []int) {
-	return file_rexxar_company_v1_company_proto_rawDescGZIP(), []int{9}
+	return file_rexxar_company_v1_company_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *SetCompanyMaturityResponse) GetCompany() *Company {
@@ -653,10 +811,22 @@ const file_rexxar_company_v1_company_proto_rawDesc = "" +
 	"\n" +
 	"last_error\x18\x03 \x01(\tR\tlastError\x121\n" +
 	"\x14consecutive_failures\x18\x04 \x01(\x05R\x13consecutiveFailures\x12$\n" +
-	"\x0elast_job_count\x18\x05 \x01(\x05R\flastJobCount\"9\n" +
+	"\x0elast_job_count\x18\x05 \x01(\x05R\flastJobCount\"t\n" +
+	"\x15PreviewCompanyRequest\x12\x10\n" +
+	"\x03url\x18\x01 \x01(\tR\x03url\x125\n" +
+	"\bats_kind\x18\x02 \x01(\x0e2\x1a.rexxar.company.v1.AtsKindR\aatsKind\x12\x12\n" +
+	"\x04slug\x18\x03 \x01(\tR\x04slug\"\xc9\x01\n" +
+	"\x16PreviewCompanyResponse\x125\n" +
+	"\bats_kind\x18\x01 \x01(\x0e2\x1a.rexxar.company.v1.AtsKindR\aatsKind\x12\x12\n" +
+	"\x04slug\x18\x02 \x01(\tR\x04slug\x12%\n" +
+	"\x0epostings_found\x18\x03 \x01(\x05R\rpostingsFound\x12\x16\n" +
+	"\x06titles\x18\x04 \x03(\tR\x06titles\x12%\n" +
+	"\x0ealready_exists\x18\x05 \x01(\bR\ralreadyExists\"\x84\x01\n" +
 	"\x11AddCompanyRequest\x12\x10\n" +
 	"\x03url\x18\x01 \x01(\tR\x03url\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\"q\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x125\n" +
+	"\bats_kind\x18\x03 \x01(\x0e2\x1a.rexxar.company.v1.AtsKindR\aatsKind\x12\x12\n" +
+	"\x04slug\x18\x04 \x01(\tR\x04slug\"q\n" +
 	"\x12AddCompanyResponse\x124\n" +
 	"\acompany\x18\x01 \x01(\v2\x1a.rexxar.company.v1.CompanyR\acompany\x12%\n" +
 	"\x0epostings_found\x18\x02 \x01(\x05R\rpostingsFound\"\x16\n" +
@@ -677,8 +847,9 @@ const file_rexxar_company_v1_company_proto_rawDesc = "" +
 	"\x14ATS_KIND_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13ATS_KIND_GREENHOUSE\x10\x01\x12\x12\n" +
 	"\x0eATS_KIND_LEVER\x10\x02\x12\x12\n" +
-	"\x0eATS_KIND_ASHBY\x10\x032\xc1\x03\n" +
-	"\x0eCompanyService\x12Y\n" +
+	"\x0eATS_KIND_ASHBY\x10\x032\xa8\x04\n" +
+	"\x0eCompanyService\x12e\n" +
+	"\x0ePreviewCompany\x12(.rexxar.company.v1.PreviewCompanyRequest\x1a).rexxar.company.v1.PreviewCompanyResponse\x12Y\n" +
 	"\n" +
 	"AddCompany\x12$.rexxar.company.v1.AddCompanyRequest\x1a%.rexxar.company.v1.AddCompanyResponse\x12g\n" +
 	"\rListCompanies\x12'.rexxar.company.v1.ListCompaniesRequest\x1a(.rexxar.company.v1.ListCompaniesResponse\"\x03\x90\x02\x01\x12s\n" +
@@ -699,43 +870,50 @@ func file_rexxar_company_v1_company_proto_rawDescGZIP() []byte {
 }
 
 var file_rexxar_company_v1_company_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_rexxar_company_v1_company_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_rexxar_company_v1_company_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_rexxar_company_v1_company_proto_goTypes = []any{
 	(AtsKind)(0),                       // 0: rexxar.company.v1.AtsKind
 	(*Company)(nil),                    // 1: rexxar.company.v1.Company
 	(*PollStatus)(nil),                 // 2: rexxar.company.v1.PollStatus
-	(*AddCompanyRequest)(nil),          // 3: rexxar.company.v1.AddCompanyRequest
-	(*AddCompanyResponse)(nil),         // 4: rexxar.company.v1.AddCompanyResponse
-	(*ListCompaniesRequest)(nil),       // 5: rexxar.company.v1.ListCompaniesRequest
-	(*ListCompaniesResponse)(nil),      // 6: rexxar.company.v1.ListCompaniesResponse
-	(*SetCompanyEnabledRequest)(nil),   // 7: rexxar.company.v1.SetCompanyEnabledRequest
-	(*SetCompanyEnabledResponse)(nil),  // 8: rexxar.company.v1.SetCompanyEnabledResponse
-	(*SetCompanyMaturityRequest)(nil),  // 9: rexxar.company.v1.SetCompanyMaturityRequest
-	(*SetCompanyMaturityResponse)(nil), // 10: rexxar.company.v1.SetCompanyMaturityResponse
-	(*timestamppb.Timestamp)(nil),      // 11: google.protobuf.Timestamp
+	(*PreviewCompanyRequest)(nil),      // 3: rexxar.company.v1.PreviewCompanyRequest
+	(*PreviewCompanyResponse)(nil),     // 4: rexxar.company.v1.PreviewCompanyResponse
+	(*AddCompanyRequest)(nil),          // 5: rexxar.company.v1.AddCompanyRequest
+	(*AddCompanyResponse)(nil),         // 6: rexxar.company.v1.AddCompanyResponse
+	(*ListCompaniesRequest)(nil),       // 7: rexxar.company.v1.ListCompaniesRequest
+	(*ListCompaniesResponse)(nil),      // 8: rexxar.company.v1.ListCompaniesResponse
+	(*SetCompanyEnabledRequest)(nil),   // 9: rexxar.company.v1.SetCompanyEnabledRequest
+	(*SetCompanyEnabledResponse)(nil),  // 10: rexxar.company.v1.SetCompanyEnabledResponse
+	(*SetCompanyMaturityRequest)(nil),  // 11: rexxar.company.v1.SetCompanyMaturityRequest
+	(*SetCompanyMaturityResponse)(nil), // 12: rexxar.company.v1.SetCompanyMaturityResponse
+	(*timestamppb.Timestamp)(nil),      // 13: google.protobuf.Timestamp
 }
 var file_rexxar_company_v1_company_proto_depIdxs = []int32{
 	0,  // 0: rexxar.company.v1.Company.ats_kind:type_name -> rexxar.company.v1.AtsKind
 	2,  // 1: rexxar.company.v1.Company.poll_status:type_name -> rexxar.company.v1.PollStatus
-	11, // 2: rexxar.company.v1.PollStatus.last_poll_time:type_name -> google.protobuf.Timestamp
-	11, // 3: rexxar.company.v1.PollStatus.last_success_time:type_name -> google.protobuf.Timestamp
-	1,  // 4: rexxar.company.v1.AddCompanyResponse.company:type_name -> rexxar.company.v1.Company
-	1,  // 5: rexxar.company.v1.ListCompaniesResponse.companies:type_name -> rexxar.company.v1.Company
-	1,  // 6: rexxar.company.v1.SetCompanyEnabledResponse.company:type_name -> rexxar.company.v1.Company
-	1,  // 7: rexxar.company.v1.SetCompanyMaturityResponse.company:type_name -> rexxar.company.v1.Company
-	3,  // 8: rexxar.company.v1.CompanyService.AddCompany:input_type -> rexxar.company.v1.AddCompanyRequest
-	5,  // 9: rexxar.company.v1.CompanyService.ListCompanies:input_type -> rexxar.company.v1.ListCompaniesRequest
-	7,  // 10: rexxar.company.v1.CompanyService.SetCompanyEnabled:input_type -> rexxar.company.v1.SetCompanyEnabledRequest
-	9,  // 11: rexxar.company.v1.CompanyService.SetCompanyMaturity:input_type -> rexxar.company.v1.SetCompanyMaturityRequest
-	4,  // 12: rexxar.company.v1.CompanyService.AddCompany:output_type -> rexxar.company.v1.AddCompanyResponse
-	6,  // 13: rexxar.company.v1.CompanyService.ListCompanies:output_type -> rexxar.company.v1.ListCompaniesResponse
-	8,  // 14: rexxar.company.v1.CompanyService.SetCompanyEnabled:output_type -> rexxar.company.v1.SetCompanyEnabledResponse
-	10, // 15: rexxar.company.v1.CompanyService.SetCompanyMaturity:output_type -> rexxar.company.v1.SetCompanyMaturityResponse
-	12, // [12:16] is the sub-list for method output_type
-	8,  // [8:12] is the sub-list for method input_type
-	8,  // [8:8] is the sub-list for extension type_name
-	8,  // [8:8] is the sub-list for extension extendee
-	0,  // [0:8] is the sub-list for field type_name
+	13, // 2: rexxar.company.v1.PollStatus.last_poll_time:type_name -> google.protobuf.Timestamp
+	13, // 3: rexxar.company.v1.PollStatus.last_success_time:type_name -> google.protobuf.Timestamp
+	0,  // 4: rexxar.company.v1.PreviewCompanyRequest.ats_kind:type_name -> rexxar.company.v1.AtsKind
+	0,  // 5: rexxar.company.v1.PreviewCompanyResponse.ats_kind:type_name -> rexxar.company.v1.AtsKind
+	0,  // 6: rexxar.company.v1.AddCompanyRequest.ats_kind:type_name -> rexxar.company.v1.AtsKind
+	1,  // 7: rexxar.company.v1.AddCompanyResponse.company:type_name -> rexxar.company.v1.Company
+	1,  // 8: rexxar.company.v1.ListCompaniesResponse.companies:type_name -> rexxar.company.v1.Company
+	1,  // 9: rexxar.company.v1.SetCompanyEnabledResponse.company:type_name -> rexxar.company.v1.Company
+	1,  // 10: rexxar.company.v1.SetCompanyMaturityResponse.company:type_name -> rexxar.company.v1.Company
+	3,  // 11: rexxar.company.v1.CompanyService.PreviewCompany:input_type -> rexxar.company.v1.PreviewCompanyRequest
+	5,  // 12: rexxar.company.v1.CompanyService.AddCompany:input_type -> rexxar.company.v1.AddCompanyRequest
+	7,  // 13: rexxar.company.v1.CompanyService.ListCompanies:input_type -> rexxar.company.v1.ListCompaniesRequest
+	9,  // 14: rexxar.company.v1.CompanyService.SetCompanyEnabled:input_type -> rexxar.company.v1.SetCompanyEnabledRequest
+	11, // 15: rexxar.company.v1.CompanyService.SetCompanyMaturity:input_type -> rexxar.company.v1.SetCompanyMaturityRequest
+	4,  // 16: rexxar.company.v1.CompanyService.PreviewCompany:output_type -> rexxar.company.v1.PreviewCompanyResponse
+	6,  // 17: rexxar.company.v1.CompanyService.AddCompany:output_type -> rexxar.company.v1.AddCompanyResponse
+	8,  // 18: rexxar.company.v1.CompanyService.ListCompanies:output_type -> rexxar.company.v1.ListCompaniesResponse
+	10, // 19: rexxar.company.v1.CompanyService.SetCompanyEnabled:output_type -> rexxar.company.v1.SetCompanyEnabledResponse
+	12, // 20: rexxar.company.v1.CompanyService.SetCompanyMaturity:output_type -> rexxar.company.v1.SetCompanyMaturityResponse
+	16, // [16:21] is the sub-list for method output_type
+	11, // [11:16] is the sub-list for method input_type
+	11, // [11:11] is the sub-list for extension type_name
+	11, // [11:11] is the sub-list for extension extendee
+	0,  // [0:11] is the sub-list for field type_name
 }
 
 func init() { file_rexxar_company_v1_company_proto_init() }
@@ -749,7 +927,7 @@ func file_rexxar_company_v1_company_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_rexxar_company_v1_company_proto_rawDesc), len(file_rexxar_company_v1_company_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   10,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -1,24 +1,10 @@
 import { Link } from "react-router";
 import { JobCard } from "./JobCard";
 import { type JobsUrl, pageSearch } from "./jobsUrl";
+import { LoadError } from "./LoadError";
 import type { JobActions } from "./useJobActions";
 import type { JobList } from "./useJobList";
 import type { RuleSetChoice } from "./useRuleSetChoice";
-
-const ADD_COMPANY = `curl -X POST http://127.0.0.1:8080/rexxar.company.v1.CompanyService/AddCompany \\
-  -H 'Content-Type: application/json' \\
-  -d '{"url": "https://boards.greenhouse.io/<slug>"}'`;
-
-function LoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
-  return (
-    <div role="alert">
-      <p>{message}</p>
-      <button type="button" onClick={onRetry}>
-        Retry
-      </button>
-    </div>
-  );
-}
 
 export function RuleSetError({ sets }: { sets: RuleSetChoice["sets"] }) {
   if (!sets.error) return null;
@@ -44,10 +30,9 @@ function Empty({ paged, filtered }: { paged: boolean; filtered: boolean }) {
     <div className="empty">
       <p>No Jobs yet</p>
       <p>
-        Add a Company with a Greenhouse, Lever or Ashby job board. Its Jobs show here after the
-        first Poll; reload the page to see them.
+        <Link to="/companies">Add a Company</Link> with a Greenhouse, Lever or Ashby job board. Its
+        Jobs show here after the first Poll; reload the page to see them.
       </p>
-      <pre>{ADD_COMPANY}</pre>
     </div>
   );
 }

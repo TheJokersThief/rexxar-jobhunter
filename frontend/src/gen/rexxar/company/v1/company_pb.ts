@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file rexxar/company/v1/company.proto.
  */
 export const file_rexxar_company_v1_company: GenFile = /*@__PURE__*/
-  fileDesc("Ch9yZXh4YXIvY29tcGFueS92MS9jb21wYW55LnByb3RvEhFyZXh4YXIuY29tcGFueS52MSK2AQoHQ29tcGFueRIKCgJpZBgBIAEoAxIMCgRuYW1lGAIgASgJEiwKCGF0c19raW5kGAMgASgOMhoucmV4eGFyLmNvbXBhbnkudjEuQXRzS2luZBIMCgRzbHVnGAQgASgJEg8KB2VuYWJsZWQYBSABKAgSEAoIbWF0dXJpdHkYBiABKAkSMgoLcG9sbF9zdGF0dXMYByABKAsyHS5yZXh4YXIuY29tcGFueS52MS5Qb2xsU3RhdHVzIsEBCgpQb2xsU3RhdHVzEjIKDmxhc3RfcG9sbF90aW1lGAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI1ChFsYXN0X3N1Y2Nlc3NfdGltZRgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEgoKbGFzdF9lcnJvchgDIAEoCRIcChRjb25zZWN1dGl2ZV9mYWlsdXJlcxgEIAEoBRIWCg5sYXN0X2pvYl9jb3VudBgFIAEoBSIuChFBZGRDb21wYW55UmVxdWVzdBILCgN1cmwYASABKAkSDAoEbmFtZRgCIAEoCSJZChJBZGRDb21wYW55UmVzcG9uc2USKwoHY29tcGFueRgBIAEoCzIaLnJleHhhci5jb21wYW55LnYxLkNvbXBhbnkSFgoOcG9zdGluZ3NfZm91bmQYAiABKAUiFgoUTGlzdENvbXBhbmllc1JlcXVlc3QiRgoVTGlzdENvbXBhbmllc1Jlc3BvbnNlEi0KCWNvbXBhbmllcxgBIAMoCzIaLnJleHhhci5jb21wYW55LnYxLkNvbXBhbnkiNwoYU2V0Q29tcGFueUVuYWJsZWRSZXF1ZXN0EgoKAmlkGAEgASgDEg8KB2VuYWJsZWQYAiABKAgiSAoZU2V0Q29tcGFueUVuYWJsZWRSZXNwb25zZRIrCgdjb21wYW55GAEgASgLMhoucmV4eGFyLmNvbXBhbnkudjEuQ29tcGFueSI5ChlTZXRDb21wYW55TWF0dXJpdHlSZXF1ZXN0EgoKAmlkGAEgASgDEhAKCG1hdHVyaXR5GAIgASgJIkkKGlNldENvbXBhbnlNYXR1cml0eVJlc3BvbnNlEisKB2NvbXBhbnkYASABKAsyGi5yZXh4YXIuY29tcGFueS52MS5Db21wYW55KmQKB0F0c0tpbmQSGAoUQVRTX0tJTkRfVU5TUEVDSUZJRUQQABIXChNBVFNfS0lORF9HUkVFTkhPVVNFEAESEgoOQVRTX0tJTkRfTEVWRVIQAhISCg5BVFNfS0lORF9BU0hCWRADMsEDCg5Db21wYW55U2VydmljZRJZCgpBZGRDb21wYW55EiQucmV4eGFyLmNvbXBhbnkudjEuQWRkQ29tcGFueVJlcXVlc3QaJS5yZXh4YXIuY29tcGFueS52MS5BZGRDb21wYW55UmVzcG9uc2USZwoNTGlzdENvbXBhbmllcxInLnJleHhhci5jb21wYW55LnYxLkxpc3RDb21wYW5pZXNSZXF1ZXN0GigucmV4eGFyLmNvbXBhbnkudjEuTGlzdENvbXBhbmllc1Jlc3BvbnNlIgOQAgEScwoRU2V0Q29tcGFueUVuYWJsZWQSKy5yZXh4YXIuY29tcGFueS52MS5TZXRDb21wYW55RW5hYmxlZFJlcXVlc3QaLC5yZXh4YXIuY29tcGFueS52MS5TZXRDb21wYW55RW5hYmxlZFJlc3BvbnNlIgOQAgISdgoSU2V0Q29tcGFueU1hdHVyaXR5EiwucmV4eGFyLmNvbXBhbnkudjEuU2V0Q29tcGFueU1hdHVyaXR5UmVxdWVzdBotLnJleHhhci5jb21wYW55LnYxLlNldENvbXBhbnlNYXR1cml0eVJlc3BvbnNlIgOQAgJC5QEKFWNvbS5yZXh4YXIuY29tcGFueS52MUIMQ29tcGFueVByb3RvUAFaWGdpdGh1Yi5jb20vVGhlSm9rZXJzVGhpZWYvcmV4eGFyLWpvYmh1bnRlci9iYWNrZW5kL2dlbi9wcm90by9yZXh4YXIvY29tcGFueS92MTtjb21wYW55djGiAgNSQ1iqAhFSZXh4YXIuQ29tcGFueS5WMcoCEVJleHhhclxDb21wYW55XFYx4gIdUmV4eGFyXENvbXBhbnlcVjFcR1BCTWV0YWRhdGHqAhNSZXh4YXI6OkNvbXBhbnk6OlYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
+  fileDesc("Ch9yZXh4YXIvY29tcGFueS92MS9jb21wYW55LnByb3RvEhFyZXh4YXIuY29tcGFueS52MSK2AQoHQ29tcGFueRIKCgJpZBgBIAEoAxIMCgRuYW1lGAIgASgJEiwKCGF0c19raW5kGAMgASgOMhoucmV4eGFyLmNvbXBhbnkudjEuQXRzS2luZBIMCgRzbHVnGAQgASgJEg8KB2VuYWJsZWQYBSABKAgSEAoIbWF0dXJpdHkYBiABKAkSMgoLcG9sbF9zdGF0dXMYByABKAsyHS5yZXh4YXIuY29tcGFueS52MS5Qb2xsU3RhdHVzIsEBCgpQb2xsU3RhdHVzEjIKDmxhc3RfcG9sbF90aW1lGAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI1ChFsYXN0X3N1Y2Nlc3NfdGltZRgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEgoKbGFzdF9lcnJvchgDIAEoCRIcChRjb25zZWN1dGl2ZV9mYWlsdXJlcxgEIAEoBRIWCg5sYXN0X2pvYl9jb3VudBgFIAEoBSJgChVQcmV2aWV3Q29tcGFueVJlcXVlc3QSCwoDdXJsGAEgASgJEiwKCGF0c19raW5kGAIgASgOMhoucmV4eGFyLmNvbXBhbnkudjEuQXRzS2luZBIMCgRzbHVnGAMgASgJIpQBChZQcmV2aWV3Q29tcGFueVJlc3BvbnNlEiwKCGF0c19raW5kGAEgASgOMhoucmV4eGFyLmNvbXBhbnkudjEuQXRzS2luZBIMCgRzbHVnGAIgASgJEhYKDnBvc3RpbmdzX2ZvdW5kGAMgASgFEg4KBnRpdGxlcxgEIAMoCRIWCg5hbHJlYWR5X2V4aXN0cxgFIAEoCCJqChFBZGRDb21wYW55UmVxdWVzdBILCgN1cmwYASABKAkSDAoEbmFtZRgCIAEoCRIsCghhdHNfa2luZBgDIAEoDjIaLnJleHhhci5jb21wYW55LnYxLkF0c0tpbmQSDAoEc2x1ZxgEIAEoCSJZChJBZGRDb21wYW55UmVzcG9uc2USKwoHY29tcGFueRgBIAEoCzIaLnJleHhhci5jb21wYW55LnYxLkNvbXBhbnkSFgoOcG9zdGluZ3NfZm91bmQYAiABKAUiFgoUTGlzdENvbXBhbmllc1JlcXVlc3QiRgoVTGlzdENvbXBhbmllc1Jlc3BvbnNlEi0KCWNvbXBhbmllcxgBIAMoCzIaLnJleHhhci5jb21wYW55LnYxLkNvbXBhbnkiNwoYU2V0Q29tcGFueUVuYWJsZWRSZXF1ZXN0EgoKAmlkGAEgASgDEg8KB2VuYWJsZWQYAiABKAgiSAoZU2V0Q29tcGFueUVuYWJsZWRSZXNwb25zZRIrCgdjb21wYW55GAEgASgLMhoucmV4eGFyLmNvbXBhbnkudjEuQ29tcGFueSI5ChlTZXRDb21wYW55TWF0dXJpdHlSZXF1ZXN0EgoKAmlkGAEgASgDEhAKCG1hdHVyaXR5GAIgASgJIkkKGlNldENvbXBhbnlNYXR1cml0eVJlc3BvbnNlEisKB2NvbXBhbnkYASABKAsyGi5yZXh4YXIuY29tcGFueS52MS5Db21wYW55KmQKB0F0c0tpbmQSGAoUQVRTX0tJTkRfVU5TUEVDSUZJRUQQABIXChNBVFNfS0lORF9HUkVFTkhPVVNFEAESEgoOQVRTX0tJTkRfTEVWRVIQAhISCg5BVFNfS0lORF9BU0hCWRADMqgECg5Db21wYW55U2VydmljZRJlCg5QcmV2aWV3Q29tcGFueRIoLnJleHhhci5jb21wYW55LnYxLlByZXZpZXdDb21wYW55UmVxdWVzdBopLnJleHhhci5jb21wYW55LnYxLlByZXZpZXdDb21wYW55UmVzcG9uc2USWQoKQWRkQ29tcGFueRIkLnJleHhhci5jb21wYW55LnYxLkFkZENvbXBhbnlSZXF1ZXN0GiUucmV4eGFyLmNvbXBhbnkudjEuQWRkQ29tcGFueVJlc3BvbnNlEmcKDUxpc3RDb21wYW5pZXMSJy5yZXh4YXIuY29tcGFueS52MS5MaXN0Q29tcGFuaWVzUmVxdWVzdBooLnJleHhhci5jb21wYW55LnYxLkxpc3RDb21wYW5pZXNSZXNwb25zZSIDkAIBEnMKEVNldENvbXBhbnlFbmFibGVkEisucmV4eGFyLmNvbXBhbnkudjEuU2V0Q29tcGFueUVuYWJsZWRSZXF1ZXN0GiwucmV4eGFyLmNvbXBhbnkudjEuU2V0Q29tcGFueUVuYWJsZWRSZXNwb25zZSIDkAICEnYKElNldENvbXBhbnlNYXR1cml0eRIsLnJleHhhci5jb21wYW55LnYxLlNldENvbXBhbnlNYXR1cml0eVJlcXVlc3QaLS5yZXh4YXIuY29tcGFueS52MS5TZXRDb21wYW55TWF0dXJpdHlSZXNwb25zZSIDkAICQuUBChVjb20ucmV4eGFyLmNvbXBhbnkudjFCDENvbXBhbnlQcm90b1ABWlhnaXRodWIuY29tL1RoZUpva2Vyc1RoaWVmL3JleHhhci1qb2JodW50ZXIvYmFja2VuZC9nZW4vcHJvdG8vcmV4eGFyL2NvbXBhbnkvdjE7Y29tcGFueXYxogIDUkNYqgIRUmV4eGFyLkNvbXBhbnkuVjHKAhFSZXh4YXJcQ29tcGFueVxWMeICHVJleHhhclxDb21wYW55XFYxXEdQQk1ldGFkYXRh6gITUmV4eGFyOjpDb21wYW55OjpWMWIGcHJvdG8z", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message rexxar.company.v1.Company
@@ -117,6 +117,80 @@ export const PollStatusSchema: GenMessage<PollStatus> = /*@__PURE__*/
   messageDesc(file_rexxar_company_v1_company, 1);
 
 /**
+ * Give url, or ats_kind and slug.
+ *
+ * @generated from message rexxar.company.v1.PreviewCompanyRequest
+ */
+export type PreviewCompanyRequest = Message<"rexxar.company.v1.PreviewCompanyRequest"> & {
+  /**
+   * Address of the job board: a Greenhouse, Lever or Ashby board.
+   *
+   * @generated from field: string url = 1;
+   */
+  url: string;
+
+  /**
+   * @generated from field: rexxar.company.v1.AtsKind ats_kind = 2;
+   */
+  atsKind: AtsKind;
+
+  /**
+   * As in Company.
+   *
+   * @generated from field: string slug = 3;
+   */
+  slug: string;
+};
+
+/**
+ * Describes the message rexxar.company.v1.PreviewCompanyRequest.
+ * Use `create(PreviewCompanyRequestSchema)` to create a new message.
+ */
+export const PreviewCompanyRequestSchema: GenMessage<PreviewCompanyRequest> = /*@__PURE__*/
+  messageDesc(file_rexxar_company_v1_company, 2);
+
+/**
+ * @generated from message rexxar.company.v1.PreviewCompanyResponse
+ */
+export type PreviewCompanyResponse = Message<"rexxar.company.v1.PreviewCompanyResponse"> & {
+  /**
+   * @generated from field: rexxar.company.v1.AtsKind ats_kind = 1;
+   */
+  atsKind: AtsKind;
+
+  /**
+   * @generated from field: string slug = 2;
+   */
+  slug: string;
+
+  /**
+   * @generated from field: int32 postings_found = 3;
+   */
+  postingsFound: number;
+
+  /**
+   * At most 5.
+   *
+   * @generated from field: repeated string titles = 4;
+   */
+  titles: string[];
+
+  /**
+   * @generated from field: bool already_exists = 5;
+   */
+  alreadyExists: boolean;
+};
+
+/**
+ * Describes the message rexxar.company.v1.PreviewCompanyResponse.
+ * Use `create(PreviewCompanyResponseSchema)` to create a new message.
+ */
+export const PreviewCompanyResponseSchema: GenMessage<PreviewCompanyResponse> = /*@__PURE__*/
+  messageDesc(file_rexxar_company_v1_company, 3);
+
+/**
+ * Give url, or ats_kind and slug.
+ *
  * @generated from message rexxar.company.v1.AddCompanyRequest
  */
 export type AddCompanyRequest = Message<"rexxar.company.v1.AddCompanyRequest"> & {
@@ -133,6 +207,18 @@ export type AddCompanyRequest = Message<"rexxar.company.v1.AddCompanyRequest"> &
    * @generated from field: string name = 2;
    */
   name: string;
+
+  /**
+   * @generated from field: rexxar.company.v1.AtsKind ats_kind = 3;
+   */
+  atsKind: AtsKind;
+
+  /**
+   * As in Company.
+   *
+   * @generated from field: string slug = 4;
+   */
+  slug: string;
 };
 
 /**
@@ -140,7 +226,7 @@ export type AddCompanyRequest = Message<"rexxar.company.v1.AddCompanyRequest"> &
  * Use `create(AddCompanyRequestSchema)` to create a new message.
  */
 export const AddCompanyRequestSchema: GenMessage<AddCompanyRequest> = /*@__PURE__*/
-  messageDesc(file_rexxar_company_v1_company, 2);
+  messageDesc(file_rexxar_company_v1_company, 4);
 
 /**
  * @generated from message rexxar.company.v1.AddCompanyResponse
@@ -164,7 +250,7 @@ export type AddCompanyResponse = Message<"rexxar.company.v1.AddCompanyResponse">
  * Use `create(AddCompanyResponseSchema)` to create a new message.
  */
 export const AddCompanyResponseSchema: GenMessage<AddCompanyResponse> = /*@__PURE__*/
-  messageDesc(file_rexxar_company_v1_company, 3);
+  messageDesc(file_rexxar_company_v1_company, 5);
 
 /**
  * @generated from message rexxar.company.v1.ListCompaniesRequest
@@ -177,7 +263,7 @@ export type ListCompaniesRequest = Message<"rexxar.company.v1.ListCompaniesReque
  * Use `create(ListCompaniesRequestSchema)` to create a new message.
  */
 export const ListCompaniesRequestSchema: GenMessage<ListCompaniesRequest> = /*@__PURE__*/
-  messageDesc(file_rexxar_company_v1_company, 4);
+  messageDesc(file_rexxar_company_v1_company, 6);
 
 /**
  * @generated from message rexxar.company.v1.ListCompaniesResponse
@@ -194,7 +280,7 @@ export type ListCompaniesResponse = Message<"rexxar.company.v1.ListCompaniesResp
  * Use `create(ListCompaniesResponseSchema)` to create a new message.
  */
 export const ListCompaniesResponseSchema: GenMessage<ListCompaniesResponse> = /*@__PURE__*/
-  messageDesc(file_rexxar_company_v1_company, 5);
+  messageDesc(file_rexxar_company_v1_company, 7);
 
 /**
  * @generated from message rexxar.company.v1.SetCompanyEnabledRequest
@@ -216,7 +302,7 @@ export type SetCompanyEnabledRequest = Message<"rexxar.company.v1.SetCompanyEnab
  * Use `create(SetCompanyEnabledRequestSchema)` to create a new message.
  */
 export const SetCompanyEnabledRequestSchema: GenMessage<SetCompanyEnabledRequest> = /*@__PURE__*/
-  messageDesc(file_rexxar_company_v1_company, 6);
+  messageDesc(file_rexxar_company_v1_company, 8);
 
 /**
  * @generated from message rexxar.company.v1.SetCompanyEnabledResponse
@@ -233,7 +319,7 @@ export type SetCompanyEnabledResponse = Message<"rexxar.company.v1.SetCompanyEna
  * Use `create(SetCompanyEnabledResponseSchema)` to create a new message.
  */
 export const SetCompanyEnabledResponseSchema: GenMessage<SetCompanyEnabledResponse> = /*@__PURE__*/
-  messageDesc(file_rexxar_company_v1_company, 7);
+  messageDesc(file_rexxar_company_v1_company, 9);
 
 /**
  * @generated from message rexxar.company.v1.SetCompanyMaturityRequest
@@ -257,7 +343,7 @@ export type SetCompanyMaturityRequest = Message<"rexxar.company.v1.SetCompanyMat
  * Use `create(SetCompanyMaturityRequestSchema)` to create a new message.
  */
 export const SetCompanyMaturityRequestSchema: GenMessage<SetCompanyMaturityRequest> = /*@__PURE__*/
-  messageDesc(file_rexxar_company_v1_company, 8);
+  messageDesc(file_rexxar_company_v1_company, 10);
 
 /**
  * @generated from message rexxar.company.v1.SetCompanyMaturityResponse
@@ -274,7 +360,7 @@ export type SetCompanyMaturityResponse = Message<"rexxar.company.v1.SetCompanyMa
  * Use `create(SetCompanyMaturityResponseSchema)` to create a new message.
  */
 export const SetCompanyMaturityResponseSchema: GenMessage<SetCompanyMaturityResponse> = /*@__PURE__*/
-  messageDesc(file_rexxar_company_v1_company, 9);
+  messageDesc(file_rexxar_company_v1_company, 11);
 
 /**
  * @generated from enum rexxar.company.v1.AtsKind
@@ -313,6 +399,17 @@ export const AtsKindSchema: GenEnum<AtsKind> = /*@__PURE__*/
  * @generated from service rexxar.company.v1.CompanyService
  */
 export const CompanyService: GenService<{
+  /**
+   * PreviewCompany reads the board and saves nothing. It makes the server call
+   * another host, so it has no idempotency level that would allow a GET.
+   *
+   * @generated from rpc rexxar.company.v1.CompanyService.PreviewCompany
+   */
+  previewCompany: {
+    methodKind: "unary";
+    input: typeof PreviewCompanyRequestSchema;
+    output: typeof PreviewCompanyResponseSchema;
+  },
   /**
    * AddCompany reads the board once before it saves the Company.
    *

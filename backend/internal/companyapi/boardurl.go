@@ -14,6 +14,9 @@ var (
 	errBoardURL = errors.New("enter a Greenhouse, Lever or Ashby job board address such as " +
 		"https://boards.greenhouse.io/acme, https://jobs.lever.co/acme or https://jobs.ashbyhq.com/acme")
 
+	errBoardSlug = errors.New("choose an ATS and enter the slug of its job board, such as acme, " +
+		"or give an address, not both")
+
 	// The characters leave no room for a path separator or a dot segment.
 	boardToken = regexp.MustCompile(`^[A-Za-z0-9_-]+$`)
 	// An Ashby name may also have single dots and spaces inside it. It cannot
@@ -62,24 +65,48 @@ func parseBoardURL(raw string) (boardRef, error) {
 		return boardRef{}, errBoardURL
 	}
 
-	valid := boardToken
 	if kind == store.Ashby {
 		if token, err = url.PathUnescape(token); err != nil {
 			return boardRef{}, errBoardURL
 		}
+	}
+	board, ok := newBoard(kind, token, kind == store.Lever && strings.Contains(u.Host, ".eu."))
+	if !ok {
+		return boardRef{}, errBoardURL
+	}
+	return board, nil
+}
+
+// parseBoardSlug reads a board that the user typed as a kind and a slug.
+func parseBoardSlug(kind store.ATSKind, slug string) (boardRef, error) {
+	token, eu := strings.TrimSpace(slug), false
+	if kind == store.Lever {
+		token, eu = strings.CutPrefix(token, ats.LeverEUPrefix)
+	}
+	board, ok := newBoard(kind, token, eu)
+	if kind == "" || !ok {
+		return boardRef{}, errBoardSlug
+	}
+	return board, nil
+}
+
+// newBoard checks the board's own name. It is the only part of the input that
+// reaches an address that the server fetches.
+func newBoard(kind store.ATSKind, token string, eu bool) (boardRef, bool) {
+	valid := boardToken
+	if kind == store.Ashby {
 		valid = ashbyName
 	}
 	if !valid.MatchString(token) {
-		return boardRef{}, errBoardURL
+		return boardRef{}, false
 	}
-
 	board := boardRef{kind: kind, slug: token, name: token}
 	switch {
 	case kind == store.Ashby:
 		// Ashby ignores case, so one board must not make two Companies.
 		board.slug = strings.ToLower(token)
-	case kind == store.Lever && strings.Contains(u.Host, ".eu."):
+	case eu:
 		board.slug = ats.LeverEUPrefix + token
 	}
-	return board, nil
+	return board, true
 }

@@ -33,6 +33,9 @@ const (
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
+	// CompanyServicePreviewCompanyProcedure is the fully-qualified name of the CompanyService's
+	// PreviewCompany RPC.
+	CompanyServicePreviewCompanyProcedure = "/rexxar.company.v1.CompanyService/PreviewCompany"
 	// CompanyServiceAddCompanyProcedure is the fully-qualified name of the CompanyService's AddCompany
 	// RPC.
 	CompanyServiceAddCompanyProcedure = "/rexxar.company.v1.CompanyService/AddCompany"
@@ -49,6 +52,9 @@ const (
 
 // CompanyServiceClient is a client for the rexxar.company.v1.CompanyService service.
 type CompanyServiceClient interface {
+	// PreviewCompany reads the board and saves nothing. It makes the server call
+	// another host, so it has no idempotency level that would allow a GET.
+	PreviewCompany(context.Context, *connect.Request[v1.PreviewCompanyRequest]) (*connect.Response[v1.PreviewCompanyResponse], error)
 	// AddCompany reads the board once before it saves the Company.
 	AddCompany(context.Context, *connect.Request[v1.AddCompanyRequest]) (*connect.Response[v1.AddCompanyResponse], error)
 	ListCompanies(context.Context, *connect.Request[v1.ListCompaniesRequest]) (*connect.Response[v1.ListCompaniesResponse], error)
@@ -67,6 +73,12 @@ func NewCompanyServiceClient(httpClient connect.HTTPClient, baseURL string, opts
 	baseURL = strings.TrimRight(baseURL, "/")
 	companyServiceMethods := v1.File_rexxar_company_v1_company_proto.Services().ByName("CompanyService").Methods()
 	return &companyServiceClient{
+		previewCompany: connect.NewClient[v1.PreviewCompanyRequest, v1.PreviewCompanyResponse](
+			httpClient,
+			baseURL+CompanyServicePreviewCompanyProcedure,
+			connect.WithSchema(companyServiceMethods.ByName("PreviewCompany")),
+			connect.WithClientOptions(opts...),
+		),
 		addCompany: connect.NewClient[v1.AddCompanyRequest, v1.AddCompanyResponse](
 			httpClient,
 			baseURL+CompanyServiceAddCompanyProcedure,
@@ -99,10 +111,16 @@ func NewCompanyServiceClient(httpClient connect.HTTPClient, baseURL string, opts
 
 // companyServiceClient implements CompanyServiceClient.
 type companyServiceClient struct {
+	previewCompany     *connect.Client[v1.PreviewCompanyRequest, v1.PreviewCompanyResponse]
 	addCompany         *connect.Client[v1.AddCompanyRequest, v1.AddCompanyResponse]
 	listCompanies      *connect.Client[v1.ListCompaniesRequest, v1.ListCompaniesResponse]
 	setCompanyEnabled  *connect.Client[v1.SetCompanyEnabledRequest, v1.SetCompanyEnabledResponse]
 	setCompanyMaturity *connect.Client[v1.SetCompanyMaturityRequest, v1.SetCompanyMaturityResponse]
+}
+
+// PreviewCompany calls rexxar.company.v1.CompanyService.PreviewCompany.
+func (c *companyServiceClient) PreviewCompany(ctx context.Context, req *connect.Request[v1.PreviewCompanyRequest]) (*connect.Response[v1.PreviewCompanyResponse], error) {
+	return c.previewCompany.CallUnary(ctx, req)
 }
 
 // AddCompany calls rexxar.company.v1.CompanyService.AddCompany.
@@ -127,6 +145,9 @@ func (c *companyServiceClient) SetCompanyMaturity(ctx context.Context, req *conn
 
 // CompanyServiceHandler is an implementation of the rexxar.company.v1.CompanyService service.
 type CompanyServiceHandler interface {
+	// PreviewCompany reads the board and saves nothing. It makes the server call
+	// another host, so it has no idempotency level that would allow a GET.
+	PreviewCompany(context.Context, *connect.Request[v1.PreviewCompanyRequest]) (*connect.Response[v1.PreviewCompanyResponse], error)
 	// AddCompany reads the board once before it saves the Company.
 	AddCompany(context.Context, *connect.Request[v1.AddCompanyRequest]) (*connect.Response[v1.AddCompanyResponse], error)
 	ListCompanies(context.Context, *connect.Request[v1.ListCompaniesRequest]) (*connect.Response[v1.ListCompaniesResponse], error)
@@ -141,6 +162,12 @@ type CompanyServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewCompanyServiceHandler(svc CompanyServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	companyServiceMethods := v1.File_rexxar_company_v1_company_proto.Services().ByName("CompanyService").Methods()
+	companyServicePreviewCompanyHandler := connect.NewUnaryHandler(
+		CompanyServicePreviewCompanyProcedure,
+		svc.PreviewCompany,
+		connect.WithSchema(companyServiceMethods.ByName("PreviewCompany")),
+		connect.WithHandlerOptions(opts...),
+	)
 	companyServiceAddCompanyHandler := connect.NewUnaryHandler(
 		CompanyServiceAddCompanyProcedure,
 		svc.AddCompany,
@@ -170,6 +197,8 @@ func NewCompanyServiceHandler(svc CompanyServiceHandler, opts ...connect.Handler
 	)
 	return "/rexxar.company.v1.CompanyService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
+		case CompanyServicePreviewCompanyProcedure:
+			companyServicePreviewCompanyHandler.ServeHTTP(w, r)
 		case CompanyServiceAddCompanyProcedure:
 			companyServiceAddCompanyHandler.ServeHTTP(w, r)
 		case CompanyServiceListCompaniesProcedure:
@@ -186,6 +215,10 @@ func NewCompanyServiceHandler(svc CompanyServiceHandler, opts ...connect.Handler
 
 // UnimplementedCompanyServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedCompanyServiceHandler struct{}
+
+func (UnimplementedCompanyServiceHandler) PreviewCompany(context.Context, *connect.Request[v1.PreviewCompanyRequest]) (*connect.Response[v1.PreviewCompanyResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("rexxar.company.v1.CompanyService.PreviewCompany is not implemented"))
+}
 
 func (UnimplementedCompanyServiceHandler) AddCompany(context.Context, *connect.Request[v1.AddCompanyRequest]) (*connect.Response[v1.AddCompanyResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("rexxar.company.v1.CompanyService.AddCompany is not implemented"))

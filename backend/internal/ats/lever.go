@@ -28,8 +28,9 @@ func (c *Client) leverJobs(ctx context.Context, slug string) ([]Posting, error) 
 	out := make([]Posting, 0, len(jobs))
 	for _, raw := range jobs {
 		var j struct {
-			ID  string `json:"id"`
-			URL string `json:"hostedUrl"`
+			ID    string `json:"id"`
+			Title string `json:"text"`
+			URL   string `json:"hostedUrl"`
 		}
 		if err := json.Unmarshal(raw, &j); err != nil {
 			return nil, fmt.Errorf("%w: decode job: %w", ErrIncomplete, err)
@@ -37,7 +38,7 @@ func (c *Client) leverJobs(ctx context.Context, slug string) ([]Posting, error) 
 		if j.ID == "" {
 			return nil, fmt.Errorf("%w: job without id", ErrIncomplete)
 		}
-		out = append(out, Posting{ExternalID: j.ID, URL: j.URL, Payload: []byte(raw)})
+		out = append(out, Posting{ExternalID: j.ID, Title: j.Title, URL: j.URL, Payload: []byte(raw)})
 	}
 	return out, nil
 }

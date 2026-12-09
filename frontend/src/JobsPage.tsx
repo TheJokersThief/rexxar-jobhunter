@@ -5,14 +5,14 @@ import { TopBar } from "./TopBar";
 import { useDrawer } from "./useDrawer";
 import { useJobActions } from "./useJobActions";
 import { useJobList } from "./useJobList";
-import { useRuleDraft } from "./useRuleDraft";
+import { type Drafts, useRuleDraft } from "./useRuleDraft";
 import { useRuleSetChoice } from "./useRuleSetChoice";
 
-export function JobsPage() {
+export function JobsPage({ drafts }: { drafts: Drafts }) {
   const url = useJobsUrl();
   const choice = useRuleSetChoice(url.params.get("rules") ?? "");
   const { selected, broken, editable } = choice;
-  const editor = useRuleDraft(selected, choice.draftKey);
+  const editor = useRuleDraft(selected, choice.draftKey, drafts);
   const list = useJobList(url, choice, editor.previewJson);
   const actions = useJobActions(url, editor, selected);
   const drawer = useDrawer();
