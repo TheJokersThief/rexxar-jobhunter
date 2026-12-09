@@ -47,6 +47,8 @@ vite_bin.vite(
     # Vite's native bundler resolves the sandbox's symlinked inputs to paths
     # outside the sandbox, which breaks the HTML entry point.
     tags = ["no-sandbox"],
+    # The server embeds this output, and its test compares the two.
+    visibility = ["//backend:__subpackages__"],
 )
 
 typescript_bin.tsc_test(

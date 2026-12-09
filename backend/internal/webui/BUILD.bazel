@@ -1,0 +1,24 @@
+load("@bazel_lib//lib:copy_directory.bzl", "copy_directory")
+load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
+
+# go:embed reads only below its own package, so the frontend build is copied here.
+copy_directory(
+    name = "dist",
+    src = "//frontend:build",
+    out = "dist",
+)
+
+go_library(
+    name = "webui",
+    srcs = ["webui.go"],
+    # The build output, not the placeholder page that is in Git.
+    embedsrcs = [":dist"],  # keep
+    importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/internal/webui",
+    visibility = ["//backend:__subpackages__"],
+)
+
+go_test(
+    name = "webui_test",
+    srcs = ["webui_test.go"],
+    deps = [":webui"],
+)
