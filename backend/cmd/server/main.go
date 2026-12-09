@@ -50,6 +50,13 @@ func run(addr, dbPath string) error {
 	}
 	defer func() { _ = db.Close() }()
 
+	// Jobs that older rules normalized are queued before the workers start.
+	queued, err := normalize.QueueStale(ctx, db, 0, time.Now())
+	if err != nil {
+		return err
+	}
+	slog.Info("queued stale Jobs", "count", queued)
+
 	// The workers and the scheduler use the store, so they stop before it closes.
 	workCtx, stopWork := context.WithCancel(ctx)
 	var workers sync.WaitGroup

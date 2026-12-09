@@ -1,0 +1,22 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "categorise",
+    srcs = ["categorise.go"],
+    embedsrcs = [
+        "redflags.yaml",
+        "workmode.yaml",
+    ],
+    importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/internal/categorise",
+    visibility = ["//backend:__subpackages__"],
+    deps = [
+        "//backend/internal/store",
+        "@in_yaml_go_yaml_v3//:yaml",
+    ],
+)
+
+go_test(
+    name = "categorise_test",
+    srcs = ["categorise_test.go"],
+    deps = [":categorise"],
+)

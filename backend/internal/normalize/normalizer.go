@@ -5,14 +5,17 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"sync"
+	"time"
 
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/categorise"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/store"
 )
 
-// Version is the version of the normalization rules. Raise it when they change,
-// so that Jobs are normalized again.
-const Version = 1
+// Version is the version of the normalization rules. Raise it when they or the
+// lists of package categorise change, so that Jobs are normalized again.
+const Version = 2
 
 // Normalizer handles "normalize" work items.
 type Normalizer struct {
@@ -22,6 +25,12 @@ type Normalizer struct {
 	// that read an older Snapshot or no detail can save after a run that read the
 	// newer data, and replace it.
 	mu sync.Mutex
+}
+
+// QueueStale queues the Jobs that an older Version normalized, and returns how
+// many it queued. companyID 0 means all Companies. It is safe to run again.
+func QueueStale(ctx context.Context, s *store.Store, companyID int64, now time.Time) (int, error) {
+	return s.QueueStaleNormalize(ctx, Version, companyID, now)
 }
 
 // Handle normalizes the Job of one Snapshot. It skips a stale Snapshot, and a
@@ -90,13 +99,47 @@ func (n *Normalizer) fields(ctx context.Context, snap store.Snapshot, detail []b
 	if err != nil {
 		return store.NormalizedJob{}, err
 	}
+	var out store.NormalizedJob
 	switch company.ATSKind {
 	case store.Greenhouse:
-		return Greenhouse(snap.Payload, detail)
+		out, err = Greenhouse(snap.Payload, detail)
 	case store.Lever:
-		return Lever(snap.Payload)
+		out, err = Lever(snap.Payload)
 	case store.Ashby:
-		return Ashby(snap.Payload)
+		out, err = Ashby(snap.Payload)
+	default:
+		err = fmt.Errorf("no normalizer for kind %s", company.ATSKind)
 	}
-	return store.NormalizedJob{}, fmt.Errorf("no normalizer for kind %s", company.ATSKind)
+	if err != nil {
+		return store.NormalizedJob{}, err
+	}
+	categorize(&out)
+	return out, nil
+}
+
+// categorize adds the values that do not depend on the board system.
+func categorize(n *store.NormalizedJob) {
+	// Only a board states the employment type.
+	if n.EmploymentType != "unknown" {
+		n.Candidates = append(n.Candidates, store.Candidate{Dimension: "employment_type", Source: "ats", Value: n.EmploymentType})
+	}
+	locations := make([]string, len(n.Locations))
+	for i, l := range n.Locations {
+		locations[i] = l.Raw
+	}
+	if mode := categorise.WorkMode(n.Title, locations, n.Description); mode != "" {
+		n.Candidates = append(n.Candidates, store.Candidate{Dimension: "work_mode", Source: "keyword", Value: mode})
+	}
+	n.RedFlags = categorise.RedFlags(n.Title, n.Description, n.SalaryMin != nil)
+}
+
+// workModeCandidate turns the workplace type of a board into a candidate. Any
+// other text, such as "unspecified", states nothing.
+func workModeCandidate(workplaceType string) []store.Candidate {
+	mode := strings.ReplaceAll(strings.ToLower(workplaceType), "-", "")
+	switch mode {
+	case "onsite", "hybrid", "remote":
+		return []store.Candidate{{Dimension: "work_mode", Source: "ats", Value: mode}}
+	}
+	return nil
 }

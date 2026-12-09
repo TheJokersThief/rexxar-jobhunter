@@ -35,12 +35,18 @@ const (
 const (
 	// JobServiceListJobsProcedure is the fully-qualified name of the JobService's ListJobs RPC.
 	JobServiceListJobsProcedure = "/rexxar.job.v1.JobService/ListJobs"
+	// JobServiceRerunNormalizerProcedure is the fully-qualified name of the JobService's
+	// RerunNormalizer RPC.
+	JobServiceRerunNormalizerProcedure = "/rexxar.job.v1.JobService/RerunNormalizer"
 )
 
 // JobServiceClient is a client for the rexxar.job.v1.JobService service.
 type JobServiceClient interface {
 	// ListJobs returns Open Jobs that the user did not ignore, newest first.
 	ListJobs(context.Context, *connect.Request[v1.ListJobsRequest]) (*connect.Response[v1.ListJobsResponse], error)
+	// RerunNormalizer queues each Job that an older version of the rules
+	// normalized.
+	RerunNormalizer(context.Context, *connect.Request[v1.RerunNormalizerRequest]) (*connect.Response[v1.RerunNormalizerResponse], error)
 }
 
 // NewJobServiceClient constructs a client for the rexxar.job.v1.JobService service. By default, it
@@ -61,12 +67,20 @@ func NewJobServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...
 			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 			connect.WithClientOptions(opts...),
 		),
+		rerunNormalizer: connect.NewClient[v1.RerunNormalizerRequest, v1.RerunNormalizerResponse](
+			httpClient,
+			baseURL+JobServiceRerunNormalizerProcedure,
+			connect.WithSchema(jobServiceMethods.ByName("RerunNormalizer")),
+			connect.WithIdempotency(connect.IdempotencyIdempotent),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // jobServiceClient implements JobServiceClient.
 type jobServiceClient struct {
-	listJobs *connect.Client[v1.ListJobsRequest, v1.ListJobsResponse]
+	listJobs        *connect.Client[v1.ListJobsRequest, v1.ListJobsResponse]
+	rerunNormalizer *connect.Client[v1.RerunNormalizerRequest, v1.RerunNormalizerResponse]
 }
 
 // ListJobs calls rexxar.job.v1.JobService.ListJobs.
@@ -74,10 +88,18 @@ func (c *jobServiceClient) ListJobs(ctx context.Context, req *connect.Request[v1
 	return c.listJobs.CallUnary(ctx, req)
 }
 
+// RerunNormalizer calls rexxar.job.v1.JobService.RerunNormalizer.
+func (c *jobServiceClient) RerunNormalizer(ctx context.Context, req *connect.Request[v1.RerunNormalizerRequest]) (*connect.Response[v1.RerunNormalizerResponse], error) {
+	return c.rerunNormalizer.CallUnary(ctx, req)
+}
+
 // JobServiceHandler is an implementation of the rexxar.job.v1.JobService service.
 type JobServiceHandler interface {
 	// ListJobs returns Open Jobs that the user did not ignore, newest first.
 	ListJobs(context.Context, *connect.Request[v1.ListJobsRequest]) (*connect.Response[v1.ListJobsResponse], error)
+	// RerunNormalizer queues each Job that an older version of the rules
+	// normalized.
+	RerunNormalizer(context.Context, *connect.Request[v1.RerunNormalizerRequest]) (*connect.Response[v1.RerunNormalizerResponse], error)
 }
 
 // NewJobServiceHandler builds an HTTP handler from the service implementation. It returns the path
@@ -94,10 +116,19 @@ func NewJobServiceHandler(svc JobServiceHandler, opts ...connect.HandlerOption) 
 		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 		connect.WithHandlerOptions(opts...),
 	)
+	jobServiceRerunNormalizerHandler := connect.NewUnaryHandler(
+		JobServiceRerunNormalizerProcedure,
+		svc.RerunNormalizer,
+		connect.WithSchema(jobServiceMethods.ByName("RerunNormalizer")),
+		connect.WithIdempotency(connect.IdempotencyIdempotent),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/rexxar.job.v1.JobService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case JobServiceListJobsProcedure:
 			jobServiceListJobsHandler.ServeHTTP(w, r)
+		case JobServiceRerunNormalizerProcedure:
+			jobServiceRerunNormalizerHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -109,4 +140,8 @@ type UnimplementedJobServiceHandler struct{}
 
 func (UnimplementedJobServiceHandler) ListJobs(context.Context, *connect.Request[v1.ListJobsRequest]) (*connect.Response[v1.ListJobsResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("rexxar.job.v1.JobService.ListJobs is not implemented"))
+}
+
+func (UnimplementedJobServiceHandler) RerunNormalizer(context.Context, *connect.Request[v1.RerunNormalizerRequest]) (*connect.Response[v1.RerunNormalizerResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("rexxar.job.v1.JobService.RerunNormalizer is not implemented"))
 }

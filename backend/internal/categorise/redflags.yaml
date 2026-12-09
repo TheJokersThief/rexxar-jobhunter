@@ -1,0 +1,64 @@
+# Red Flag rules over the title and description. Phrases match whole words,
+# without case. Patterns are Go regular expressions. A flag with unless_salary
+# is not raised when the board gives a salary; unless is a pattern that also
+# stops it. A match that follows "no", "not", "never" or "without" does not
+# count. Severity is info, warn or high.
+# Change normalize.Version when you change this file.
+flags:
+  - id: competitive-salary
+    reason: Calls the salary competitive but gives no range
+    severity: warn
+    patterns:
+      - '\bcompetitive\s+(?:base\s+)?(?:salary|pay|compensation)\b'
+    unless_salary: true
+    # A range has a currency sign, or two amounts such as 100,000 or 100k.
+    unless: '(?:[$€£]\s?\d[\d,.]*\s?k?|\b\d{2,3}(?:,\d{3}|k))\s*(?:(?:USD|EUR|GBP)\s*)?(?:-|–|—|to)\s*(?:(?:USD|EUR|GBP)\s*)?(?:[$€£]\s?\d|\d{2,3}(?:,\d{3}|k)\b)'
+  - id: unpaid-work
+    reason: Asks for unpaid or commission-only work
+    severity: high
+    phrases:
+      - unpaid trial
+      - unpaid internship
+      - commission only
+      - commission-only
+  - id: long-hours
+    reason: Expects work outside normal hours
+    severity: high
+    phrases:
+      - long hours
+      - nights and weekends
+      - evenings and weekends
+  - id: work-hard-play-hard
+    reason: '"Work hard, play hard" culture'
+    severity: warn
+    phrases:
+      - work hard, play hard
+      - work hard and play hard
+  - id: family
+    reason: Describes the company as a family
+    severity: warn
+    phrases:
+      - we are a family
+      - we're a family
+      - like a family
+  - id: hype-title
+    reason: Asks for a rockstar or a ninja
+    severity: info
+    phrases:
+      - rockstar
+      - rock star
+      - ninja
+      - guru
+  - id: many-hats
+    reason: One person is expected to do many roles
+    severity: info
+    phrases:
+      - wear many hats
+      - wearing many hats
+  - id: unlimited-time-off
+    reason: Unlimited time off often has no guaranteed minimum
+    severity: info
+    phrases:
+      - unlimited pto
+      - unlimited vacation
+      - unlimited holiday

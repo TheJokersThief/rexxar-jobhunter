@@ -10,18 +10,23 @@ go_library(
     ],
     importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/internal/normalize",
     visibility = ["//backend:__subpackages__"],
-    deps = ["//backend/internal/store"],
+    deps = [
+        "//backend/internal/categorise",
+        "//backend/internal/store",
+    ],
 )
 
 go_test(
     name = "normalize_test",
     srcs = [
         "boards_test.go",
+        "categorise_test.go",
         "greenhouse_test.go",
         "normalizer_test.go",
     ],
     deps = [
         ":normalize",
+        "//backend/internal/categorise",
         "//backend/internal/store",
     ],
 )

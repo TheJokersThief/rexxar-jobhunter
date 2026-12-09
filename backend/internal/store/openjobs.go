@@ -24,6 +24,10 @@ type OpenJob struct {
 	// AgeBasis is when the board created the Job, or FirstSeen when the board
 	// does not say.
 	AgeBasis time.Time
+	// WorkMode is "onsite", "hybrid", "remote" or "unknown".
+	WorkMode string
+	// RedFlags holds the flags that the user did not dismiss.
+	RedFlags []RedFlag
 }
 
 // ListOpenJobs returns the Open Jobs that the user did not ignore, newest first
@@ -35,7 +39,11 @@ func (s *Store) ListOpenJobs(ctx context.Context, limit int, offset int64) ([]Op
 		`WITH page AS (
 		   SELECT j.id, j.company_id, c.name, j.title, j.url, j.department,
 		     j.salary_min, j.salary_max, j.salary_currency, j.employment_type, j.first_seen_at,
-		     COALESCE(j.board_created_at, j.first_seen_at) AS age_basis
+		     COALESCE(j.board_created_at, j.first_seen_at) AS age_basis,
+		     COALESCE(NULLIF(o.work_mode, ''), (
+		       SELECT a.value FROM job_attributes a WHERE a.job_id = j.id AND a.dimension = 'work_mode'
+		       ORDER BY CASE a.source WHEN 'ats' THEN 0 WHEN 'llm' THEN 1 ELSE 2 END LIMIT 1
+		     ), 'unknown') AS work_mode
 		   FROM jobs j
 		   JOIN companies c ON c.id = j.company_id
 		   LEFT JOIN job_overrides o ON o.job_id = j.id
@@ -60,7 +68,7 @@ func (s *Store) ListOpenJobs(ctx context.Context, limit int, offset int64) ([]Op
 		var location sql.NullString
 		if err := rows.Scan(&j.ID, &j.CompanyID, &j.CompanyName, &j.Title, &j.URL, &j.Department,
 			&j.SalaryMin, &j.SalaryMax, &j.SalaryCurrency, &j.EmploymentType, &firstSeen, &ageBasis,
-			&location); err != nil {
+			&j.WorkMode, &location); err != nil {
 			return nil, fmt.Errorf("list open jobs: %w", err)
 		}
 		// A Job has one row for each location, and the rows are adjacent.
@@ -80,6 +88,21 @@ func (s *Store) ListOpenJobs(ctx context.Context, limit int, offset int64) ([]Op
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("list open jobs: %w", err)
+	}
+	ids := make([]int64, len(out))
+	for i, j := range out {
+		ids[i] = j.ID
+	}
+	// The rows hold the connection, so they close before the next query.
+	if err := rows.Close(); err != nil {
+		return nil, fmt.Errorf("list open jobs: %w", err)
+	}
+	flags, err := s.shownRedFlags(ctx, ids)
+	if err != nil {
+		return nil, err
+	}
+	for i := range out {
+		out[i].RedFlags = flags[out[i].ID]
 	}
 	return out, nil
 }

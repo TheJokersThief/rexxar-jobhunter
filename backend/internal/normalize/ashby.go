@@ -35,6 +35,8 @@ func Ashby(snapshot []byte) (store.NormalizedJob, error) {
 		Department     string       `json:"department"`
 		Team           string       `json:"team"`
 		EmploymentType string       `json:"employmentType"`
+		WorkplaceType  string       `json:"workplaceType"`
+		IsRemote       bool         `json:"isRemote"`
 		Description    string       `json:"descriptionHtml"`
 		PublishedAt    string       `json:"publishedAt"`
 		Secondary      []ashbyPlace `json:"secondaryLocations"`
@@ -52,6 +54,10 @@ func Ashby(snapshot []byte) (store.NormalizedJob, error) {
 		return store.NormalizedJob{}, fmt.Errorf("ashby snapshot: %w", err)
 	}
 
+	// A Job that is not remote can still be hybrid, so only true states a mode.
+	if src.WorkplaceType == "" && src.IsRemote {
+		src.WorkplaceType = "remote"
+	}
 	n := store.NormalizedJob{
 		Title:          src.Title,
 		Department:     src.Department,
@@ -59,6 +65,7 @@ func Ashby(snapshot []byte) (store.NormalizedJob, error) {
 		Description:    htmlText(src.Description),
 		EmploymentType: "unknown",
 		BoardCreatedAt: boardTime(src.PublishedAt),
+		Candidates:     workModeCandidate(src.WorkplaceType),
 	}
 	if t, ok := ashbyTypes[src.EmploymentType]; ok {
 		n.EmploymentType = t
