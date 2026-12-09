@@ -1,0 +1,28 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "queue",
+    srcs = [
+        "backoff.go",
+        "hostlimit.go",
+        "runner.go",
+        "scheduler.go",
+    ],
+    importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/internal/queue",
+    visibility = ["//backend:__subpackages__"],
+    deps = ["//backend/internal/store"],
+)
+
+go_test(
+    name = "queue_test",
+    srcs = [
+        "backoff_test.go",
+        "hostlimit_test.go",
+        "runner_test.go",
+        "scheduler_test.go",
+    ],
+    deps = [
+        ":queue",
+        "//backend/internal/store",
+    ],
+)

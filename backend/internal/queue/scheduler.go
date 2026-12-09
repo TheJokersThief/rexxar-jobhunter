@@ -1,0 +1,59 @@
+package queue
+
+import (
+	"context"
+	"fmt"
+	"time"
+
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/store"
+)
+
+// ScheduleConfig configures a Scheduler.
+type ScheduleConfig struct {
+	// DefaultInterval applies to Companies without their own poll interval.
+	DefaultInterval time.Duration
+	// Jitter spreads run times: run_after = now + Jitter*Rand().
+	Jitter time.Duration
+	// Rand returns a value in [0,1).
+	Rand func() float64
+	Now  func() time.Time
+}
+
+// Scheduler queues a poll work item for each Company that is due.
+type Scheduler struct {
+	s   *store.Store
+	cfg ScheduleConfig
+}
+
+// NewScheduler returns a Scheduler. A nil Now defaults to time.Now and a nil Rand to zero jitter.
+func NewScheduler(s *store.Store, cfg ScheduleConfig) *Scheduler {
+	if cfg.Now == nil {
+		cfg.Now = time.Now
+	}
+	if cfg.Rand == nil {
+		cfg.Rand = func() float64 { return 0 }
+	}
+	return &Scheduler{s: s, cfg: cfg}
+}
+
+// Tick queues one poll item for each due Company and returns how many were new.
+// A Company that already has an open poll item is skipped by its dedupe key.
+func (sc *Scheduler) Tick(ctx context.Context) (int, error) {
+	now := sc.cfg.Now()
+	due, err := sc.s.ListCompaniesDue(ctx, now, sc.cfg.DefaultInterval)
+	if err != nil {
+		return 0, err
+	}
+	queued := 0
+	for _, c := range due {
+		runAfter := now.Add(time.Duration(float64(sc.cfg.Jitter) * sc.cfg.Rand()))
+		id, err := sc.s.Enqueue(ctx, "poll", fmt.Sprintf(`{"company_id":%d}`, c.ID), fmt.Sprintf("poll:%d", c.ID), runAfter, now)
+		if err != nil {
+			return queued, err
+		}
+		if id != 0 {
+			queued++
+		}
+	}
+	return queued, nil
+}
