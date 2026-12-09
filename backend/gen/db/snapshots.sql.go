@@ -28,8 +28,10 @@ func (q *Queries) GetLatestSnapshot(ctx context.Context, jobID int64) (Snapshot,
 
 const insertSnapshot = `-- name: InsertSnapshot :execrows
 INSERT INTO snapshots (job_id, content_hash, payload, fetched_at)
-VALUES (?1, ?2, ?3, ?4)
-ON CONFLICT (job_id, content_hash) DO NOTHING
+SELECT ?1, ?2, ?3, ?4
+WHERE ?2 IS NOT (
+  SELECT content_hash FROM snapshots WHERE job_id = ?1 ORDER BY id DESC LIMIT 1
+)
 `
 
 type InsertSnapshotParams struct {

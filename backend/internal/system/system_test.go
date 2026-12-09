@@ -21,7 +21,7 @@ func TestGetStatus(t *testing.T) {
 		wantUp     bool
 		wantSchema int64
 	}{
-		{name: "database up", wantUp: true, wantSchema: 3},
+		{name: "database up", wantUp: true, wantSchema: 4},
 		{name: "database down", closeDB: true},
 	}
 

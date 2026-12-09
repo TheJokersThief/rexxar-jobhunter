@@ -87,6 +87,20 @@ func TestApplyPollDetailItemPayload(t *testing.T) {
 	}
 }
 
+func TestApplyPollRevertedPayload(t *testing.T) {
+	s := openJobsStore(t)
+	cid := addCompany(t, s, "a")
+	for i, p := range []string{"A", "B", "A"} {
+		r, err := s.ApplyPoll(t.Context(), cid, []FetchedJob{{"a1", "u", []byte(p)}}, t0.Add(time.Duration(i)*time.Hour), true, true)
+		if err != nil || !r.Results[0].NewSnapshot {
+			t.Fatalf("poll %d: %+v %v", i, r, err)
+		}
+	}
+	if countKind(t, s, "normalize") != 3 || countKind(t, s, "detail") != 3 {
+		t.Fatal("want 3 normalize and 3 detail items")
+	}
+}
+
 func TestApplyPollAtomicRollback(t *testing.T) {
 	s := openJobsStore(t)
 	cid := addCompany(t, s, "a")

@@ -92,20 +92,56 @@ func TestSnapshotOnlyOnChange(t *testing.T) {
 		}
 		id = r.JobID
 	}
-	// UNIQUE(job_id, content_hash): the returning v1 is not stored again.
-	if n := count(t, s, "snapshots"); n != 2 {
-		t.Errorf("snapshots = %d, want 2", n)
+	// A revert differs from the latest Snapshot, so it is stored again.
+	if n := count(t, s, "snapshots"); n != 3 {
+		t.Errorf("snapshots = %d, want 3", n)
 	}
-	if n := count(t, s, "work_items"); n != 2 {
-		t.Errorf("work_items = %d, want 2", n)
+	if n := countKind(t, s, "normalize"); n != 3 {
+		t.Errorf("normalize items = %d, want 3", n)
 	}
 	j, _ := s.GetJob(t.Context(), id)
-	if !j.ContentChangedAt.Equal(t0.Add(2 * time.Hour)) {
+	if !j.ContentChangedAt.Equal(t0.Add(3 * time.Hour)) {
 		t.Errorf("content changed at = %v", j.ContentChangedAt)
 	}
 	snap, err := s.LatestSnapshot(t.Context(), id)
-	if err != nil || string(snap.Payload) != "v2" {
+	if err != nil || string(snap.Payload) != "v1" {
 		t.Errorf("latest = %+v, %v", snap, err)
+	}
+}
+
+func TestSnapshotRevertMigration(t *testing.T) {
+	s := openJobsStore(t)
+	cid := addCompany(t, s, "a")
+	if _, err := s.provider.DownTo(t.Context(), 3); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.UpsertJob(t.Context(), cid, FetchedJob{"a1", "u", []byte("A")}, t0); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.provider.Up(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range []string{"B", "A"} {
+		if _, err := s.UpsertJob(t.Context(), cid, FetchedJob{"a1", "u", []byte(p)}, t0); err != nil {
+			t.Fatal(err)
+		}
+	}
+	ids := func() string {
+		var got string
+		if err := s.conn.QueryRowContext(t.Context(),
+			"SELECT group_concat(id) FROM (SELECT id FROM snapshots ORDER BY id)").Scan(&got); err != nil {
+			t.Fatal(err)
+		}
+		return got
+	}
+	if got := ids(); got != "1,2,3" {
+		t.Fatalf("ids after up = %s, want 1,2,3", got)
+	}
+	if _, err := s.provider.DownTo(t.Context(), 3); err != nil {
+		t.Fatal(err)
+	}
+	if got := ids(); got != "2,3" {
+		t.Errorf("ids after down = %s, want 2,3", got)
 	}
 }
 
