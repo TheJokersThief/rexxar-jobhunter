@@ -7,13 +7,13 @@ ON CONFLICT (dedupe_key) DO NOTHING;
 UPDATE work_items
 SET status = 'leased',
     attempts = attempts + 1,
-    lease_expires_at = sqlc.arg(lease_expires_at)
+    lease_expires_at = ?
 WHERE id = (
   SELECT w.id FROM work_items AS w
   WHERE w.kind IN (sqlc.slice('kinds'))
-    AND w.run_after <= sqlc.arg(now)
+    AND w.run_after <= ?
     AND (w.status = 'queued'
-         OR (w.status = 'leased' AND w.lease_expires_at <= sqlc.arg(now)))
+         OR (w.status = 'leased' AND w.lease_expires_at <= ?))
   ORDER BY w.run_after, w.id
   LIMIT 1
 )

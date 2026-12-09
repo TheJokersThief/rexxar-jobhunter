@@ -80,6 +80,51 @@ func TestTwoClaimsDistinct(t *testing.T) {
 	}
 }
 
+func TestClaimTwoKinds(t *testing.T) {
+	s := openTestStore(t)
+	first, _ := s.Enqueue(t.Context(), "detail", `{}`, "d1", t0, t0)
+	second, _ := s.Enqueue(t.Context(), "poll", `{}`, "p1", t0.Add(time.Second), t0)
+	kinds := []string{"poll", "detail"}
+	now := t0.Add(time.Minute)
+	for _, want := range []int64{first, second} {
+		got, err := s.ClaimWorkItem(t.Context(), kinds, now, time.Hour)
+		if err != nil || got.ID != want {
+			t.Fatalf("claim = %d, %v, want %d", got.ID, err, want)
+		}
+	}
+	if _, err := s.ClaimWorkItem(t.Context(), kinds, now, time.Hour); !errors.Is(err, store.ErrNotFound) {
+		t.Errorf("third claim err = %v, want ErrNotFound", err)
+	}
+}
+
+func TestClaimTwoKindsSkipsFutureAndHonoursLease(t *testing.T) {
+	s := openTestStore(t)
+	if _, err := s.Enqueue(t.Context(), "poll", `{}`, "p1", t0.Add(time.Hour), t0); err != nil {
+		t.Fatal(err)
+	}
+	kinds := []string{"poll", "detail"}
+	if _, err := s.ClaimWorkItem(t.Context(), kinds, t0, time.Hour); !errors.Is(err, store.ErrNotFound) {
+		t.Fatalf("future item claimed: %v", err)
+	}
+	now := t0.Add(2 * time.Hour)
+	if _, err := s.ClaimWorkItem(t.Context(), kinds, now, time.Hour); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.ClaimWorkItem(t.Context(), kinds, now.Add(time.Minute), time.Hour); !errors.Is(err, store.ErrNotFound) {
+		t.Errorf("leased item reclaimed early: %v", err)
+	}
+}
+
+func TestClaimThreeKindsSkipsOtherKind(t *testing.T) {
+	s := openTestStore(t)
+	if _, err := s.Enqueue(t.Context(), "normalize", `{}`, "n1", t0, t0); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.ClaimWorkItem(t.Context(), []string{"poll", "detail", "other"}, t0, time.Hour); !errors.Is(err, store.ErrNotFound) {
+		t.Errorf("claim err = %v, want ErrNotFound", err)
+	}
+}
+
 func TestFailNotLeased(t *testing.T) {
 	s := openTestStore(t)
 	id, _ := s.Enqueue(t.Context(), "poll", `{}`, "k", t0, t0)

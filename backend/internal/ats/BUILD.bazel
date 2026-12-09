@@ -1,0 +1,14 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "ats",
+    srcs = ["greenhouse.go"],
+    importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/internal/ats",
+    visibility = ["//backend:__subpackages__"],
+)
+
+go_test(
+    name = "ats_test",
+    srcs = ["greenhouse_test.go"],
+    deps = [":ats"],
+)

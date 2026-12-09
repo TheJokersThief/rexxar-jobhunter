@@ -3,10 +3,13 @@ load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
 go_library(
     name = "store",
     srcs = [
+        "applypoll.go",
         "companies.go",
         "errors.go",
+        "jobdetails.go",
         "jobs.go",
         "overrides.go",
+        "pollinfo.go",
         "pollstatus.go",
         "store.go",
         "workitems.go",
@@ -14,6 +17,7 @@ go_library(
     embedsrcs = [
         "migrations/00001_app_metadata.sql",
         "migrations/00002_core_schema.sql",
+        "migrations/00003_job_details.sql",
     ],
     importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/internal/store",
     visibility = ["//backend:__subpackages__"],
@@ -27,9 +31,12 @@ go_library(
 go_test(
     name = "store_test",
     srcs = [
+        "applypoll_test.go",
         "companies_test.go",
+        "jobdetails_test.go",
         "jobs_test.go",
         "overrides_test.go",
+        "pollinfo_test.go",
         "pollstatus_test.go",
         "store_test.go",
         "workitems_test.go",

@@ -64,15 +64,24 @@ func parseTime(s string) (time.Time, error) {
 // normalize work item only when the payload hash is new for the Job. All of it
 // happens in one transaction.
 func (s *Store) UpsertJob(ctx context.Context, companyID int64, j FetchedJob, now time.Time) (UpsertResult, error) {
-	var res UpsertResult
 	tx, err := s.conn.BeginTx(ctx, nil)
 	if err != nil {
-		return res, fmt.Errorf("begin upsert job: %w", err)
+		return UpsertResult{}, fmt.Errorf("begin upsert job: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
-	q := s.queries.WithTx(tx)
-	nowText := formatTime(now)
+	res, err := upsertJobTx(ctx, s.queries.WithTx(tx), companyID, j, formatTime(now))
+	if err != nil {
+		return UpsertResult{}, err
+	}
+	if err := tx.Commit(); err != nil {
+		return UpsertResult{}, fmt.Errorf("commit upsert job: %w", err)
+	}
+	return res, nil
+}
 
+// upsertJobTx does the work of UpsertJob on a transaction the caller owns.
+func upsertJobTx(ctx context.Context, q *db.Queries, companyID int64, j FetchedJob, nowText string) (UpsertResult, error) {
+	var res UpsertResult
 	job, err := q.GetJobByExternalID(ctx, db.GetJobByExternalIDParams{CompanyID: companyID, ExternalID: j.ExternalID})
 	switch {
 	case errors.Is(err, sql.ErrNoRows):
@@ -124,9 +133,6 @@ func (s *Store) UpsertJob(ctx context.Context, companyID int64, j FetchedJob, no
 		res.SnapshotID = snap.ID
 	}
 
-	if err := tx.Commit(); err != nil {
-		return UpsertResult{}, fmt.Errorf("commit upsert job: %w", err)
-	}
 	return res, nil
 }
 

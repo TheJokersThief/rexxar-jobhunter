@@ -15,13 +15,13 @@ const claimWorkItem = `-- name: ClaimWorkItem :one
 UPDATE work_items
 SET status = 'leased',
     attempts = attempts + 1,
-    lease_expires_at = ?1
+    lease_expires_at = ?
 WHERE id = (
   SELECT w.id FROM work_items AS w
   WHERE w.kind IN (/*SLICE:kinds*/?)
-    AND w.run_after <= ?3
+    AND w.run_after <= ?
     AND (w.status = 'queued'
-         OR (w.status = 'leased' AND w.lease_expires_at <= ?3))
+         OR (w.status = 'leased' AND w.lease_expires_at <= ?))
   ORDER BY w.run_after, w.id
   LIMIT 1
 )
@@ -29,9 +29,10 @@ RETURNING id, kind, payload, status, attempts, max_attempts, run_after, lease_ex
 `
 
 type ClaimWorkItemParams struct {
-	LeaseExpiresAt sql.NullString
-	Kinds          []string
-	Now            string
+	LeaseExpiresAt   sql.NullString
+	Kinds            []string
+	RunAfter         string
+	LeaseExpiresAt_2 sql.NullString
 }
 
 func (q *Queries) ClaimWorkItem(ctx context.Context, arg ClaimWorkItemParams) (WorkItem, error) {
@@ -46,7 +47,8 @@ func (q *Queries) ClaimWorkItem(ctx context.Context, arg ClaimWorkItemParams) (W
 	} else {
 		query = strings.Replace(query, "/*SLICE:kinds*/?", "NULL", 1)
 	}
-	queryParams = append(queryParams, arg.Now)
+	queryParams = append(queryParams, arg.RunAfter)
+	queryParams = append(queryParams, arg.LeaseExpiresAt_2)
 	row := q.db.QueryRowContext(ctx, query, queryParams...)
 	var i WorkItem
 	err := row.Scan(
