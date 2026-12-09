@@ -45,17 +45,20 @@ func (e *RateLimitedError) Error() string {
 	return fmt.Sprintf("ats: rate limited, retry after %s", e.After)
 }
 
-// Client talks to the Greenhouse board API.
+// Client talks to the public job board APIs.
 type Client struct {
-	HTTP     *http.Client // nil means a client with a 30s timeout
-	BaseURL  string       // for example https://boards-api.greenhouse.io
-	MaxBytes int64        // zero means 32 MiB
+	HTTP       *http.Client // nil means a client with a 30s timeout
+	BaseURL    string       // Greenhouse, for example https://boards-api.greenhouse.io
+	LeverURL   string       // for example https://api.lever.co
+	LeverEUURL string       // for example https://api.eu.lever.co
+	AshbyURL   string       // for example https://api.ashbyhq.com
+	MaxBytes   int64        // zero means 32 MiB
 }
 
 // GreenhouseJobs fetches all postings of one board. It returns an error
 // unless the response is complete.
 func (c *Client) GreenhouseJobs(ctx context.Context, token string) ([]Posting, error) {
-	data, err := c.get(ctx, "/v1/boards/"+url.PathEscape(token)+"/jobs?content=true")
+	data, err := c.get(ctx, c.BaseURL+"/v1/boards/"+url.PathEscape(token)+"/jobs?content=true")
 	if err != nil {
 		return nil, err
 	}
@@ -94,7 +97,7 @@ func (c *Client) GreenhouseJobs(ctx context.Context, token string) ([]Posting, e
 
 // GreenhouseJobDetail fetches one job, including pay transparency data.
 func (c *Client) GreenhouseJobDetail(ctx context.Context, token string, externalID string) ([]byte, error) {
-	data, err := c.get(ctx, "/v1/boards/"+url.PathEscape(token)+"/jobs/"+url.PathEscape(externalID)+"?pay_transparency=true")
+	data, err := c.get(ctx, c.BaseURL+"/v1/boards/"+url.PathEscape(token)+"/jobs/"+url.PathEscape(externalID)+"?pay_transparency=true")
 	if err != nil {
 		return nil, err
 	}
@@ -104,7 +107,7 @@ func (c *Client) GreenhouseJobDetail(ctx context.Context, token string, external
 	return data, nil
 }
 
-func (c *Client) get(ctx context.Context, pathAndQuery string) ([]byte, error) {
+func (c *Client) get(ctx context.Context, target string) ([]byte, error) {
 	hc := c.HTTP
 	if hc == nil {
 		hc = &http.Client{Timeout: defaultTimeout}
@@ -113,7 +116,7 @@ func (c *Client) get(ctx context.Context, pathAndQuery string) ([]byte, error) {
 	if maxBytes <= 0 {
 		maxBytes = defaultMaxBytes
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.BaseURL+pathAndQuery, nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, target, nil)
 	if err != nil {
 		return nil, err
 	}

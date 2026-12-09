@@ -2,13 +2,21 @@ load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
 
 go_library(
     name = "ats",
-    srcs = ["greenhouse.go"],
+    srcs = [
+        "ashby.go",
+        "boards.go",
+        "greenhouse.go",
+        "lever.go",
+    ],
     importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/internal/ats",
     visibility = ["//backend:__subpackages__"],
 )
 
 go_test(
     name = "ats_test",
-    srcs = ["greenhouse_test.go"],
+    srcs = [
+        "boards_test.go",
+        "greenhouse_test.go",
+    ],
     deps = [":ats"],
 )

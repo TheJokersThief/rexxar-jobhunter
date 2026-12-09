@@ -17,6 +17,7 @@ go_library(
 go_test(
     name = "jobapi_test",
     srcs = [
+        "boards_e2e_test.go",
         "e2e_test.go",
         "jobapi_test.go",
     ],

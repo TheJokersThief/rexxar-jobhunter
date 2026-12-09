@@ -41,8 +41,8 @@ export function JobsPage() {
         <div className="empty">
           <p>No Jobs yet</p>
           <p>
-            Add a Company with a Greenhouse job board. Its Jobs show here after the first Poll;
-            reload the page to see them.
+            Add a Company with a Greenhouse, Lever or Ashby job board. Its Jobs show here after the
+            first Poll; reload the page to see them.
           </p>
           <pre>{ADD_COMPANY}</pre>
         </div>

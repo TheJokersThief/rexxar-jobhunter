@@ -244,14 +244,6 @@ func TestDisabledCompanySkipped(t *testing.T) {
 	}
 }
 
-func TestNonGreenhouseCompanyFails(t *testing.T) {
-	e := newEnv(t, store.Lever)
-	err := e.handle()
-	if err == nil || err.Error() != "no fetcher for kind lever" {
-		t.Fatalf("err = %v", err)
-	}
-}
-
 func TestHostOf(t *testing.T) {
 	e := newEnv(t, store.Greenhouse)
 	if h := e.p.HostOf(e.item()); h != "boards-api.greenhouse.io" {

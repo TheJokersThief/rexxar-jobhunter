@@ -11,9 +11,6 @@ import (
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/store"
 )
 
-// greenhouseHost is the host that the queue rate-limits Greenhouse items by.
-const greenhouseHost = "boards-api.greenhouse.io"
-
 // Poller handles `poll` work items.
 type Poller struct {
 	Store *store.Store
@@ -48,8 +45,8 @@ func (p *Poller) HostOf(item store.WorkItem) string {
 		pl.CompanyID = job.CompanyID
 	}
 	c, err := p.Store.GetCompany(ctx, pl.CompanyID)
-	if err != nil || c.ATSKind != store.Greenhouse {
+	if err != nil {
 		return ""
 	}
-	return greenhouseHost
+	return ats.Host(string(c.ATSKind), c.Slug)
 }

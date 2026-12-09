@@ -33,25 +33,25 @@ func (s *service) AddCompany(
 	ctx context.Context,
 	req *connect.Request[companyv1.AddCompanyRequest],
 ) (*connect.Response[companyv1.AddCompanyResponse], error) {
-	token, err := greenhouseToken(req.Msg.GetUrl())
+	board, err := parseBoardURL(req.Msg.GetUrl())
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInvalidArgument, err)
 	}
 
-	postings, err := s.ats.GreenhouseJobs(ctx, token)
+	postings, err := s.ats.Jobs(ctx, string(board.kind), board.slug)
 	if errors.Is(err, ats.ErrNotFound) {
 		return nil, connect.NewError(connect.CodeNotFound, errors.New("no job board exists at this address"))
 	}
 	if err != nil {
-		slog.WarnContext(ctx, "test read of board failed", "token", token, "error", err)
+		slog.WarnContext(ctx, "test read of board failed", "kind", board.kind, "slug", board.slug, "error", err)
 		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("could not read the job board, try again later"))
 	}
 
 	name := strings.TrimSpace(req.Msg.GetName())
 	if name == "" {
-		name = token
+		name = board.name
 	}
-	company, err := s.db.CreateCompany(ctx, store.NewCompany{Name: name, ATSKind: store.Greenhouse, Slug: token})
+	company, err := s.db.CreateCompany(ctx, store.NewCompany{Name: name, ATSKind: board.kind, Slug: board.slug})
 	if errors.Is(err, store.ErrDuplicate) {
 		return nil, connect.NewError(connect.CodeAlreadyExists, errors.New("this job board was added before"))
 	}

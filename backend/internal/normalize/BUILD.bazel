@@ -3,7 +3,9 @@ load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
 go_library(
     name = "normalize",
     srcs = [
+        "ashby.go",
         "greenhouse.go",
+        "lever.go",
         "normalizer.go",
     ],
     importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/internal/normalize",
@@ -14,6 +16,7 @@ go_library(
 go_test(
     name = "normalize_test",
     srcs = [
+        "boards_test.go",
         "greenhouse_test.go",
         "normalizer_test.go",
     ],
