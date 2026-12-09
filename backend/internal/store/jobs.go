@@ -41,7 +41,8 @@ type Job struct {
 	ContentChangedAt time.Time
 }
 
-// Snapshot is one distinct payload that was fetched for a Job.
+// Snapshot is a fetched payload of a Job that differed from the Snapshot before
+// it.
 type Snapshot struct {
 	ID        int64
 	JobID     int64
@@ -61,8 +62,8 @@ func parseTime(s string) (time.Time, error) {
 }
 
 // UpsertJob records that a Job was seen. It stores a Snapshot and queues a
-// normalize work item only when the payload hash is new for the Job. All of it
-// happens in one transaction.
+// normalize work item only when the payload differs from the latest Snapshot of
+// the Job. All of it happens in one transaction.
 func (s *Store) UpsertJob(ctx context.Context, companyID int64, j FetchedJob, now time.Time) (UpsertResult, error) {
 	tx, err := s.conn.BeginTx(ctx, nil)
 	if err != nil {

@@ -18,6 +18,7 @@ go_library(
         "migrations/00001_app_metadata.sql",
         "migrations/00002_core_schema.sql",
         "migrations/00003_job_details.sql",
+        "migrations/00004_snapshot_reverts.sql",
     ],
     importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/internal/store",
     visibility = ["//backend:__subpackages__"],

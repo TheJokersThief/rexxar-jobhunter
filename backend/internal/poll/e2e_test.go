@@ -170,6 +170,32 @@ func TestE2EPollClosesAndDetails(t *testing.T) {
 	}
 }
 
+func TestE2ERevertedPostingIsDetailedAgain(t *testing.T) {
+	e := newE2E(t)
+	ctx := t.Context()
+	e.tickAndDrain(t)
+	e.claimNormalize(ctx, t)
+
+	for _, updated := range []string{"u1b", "u1"} {
+		before, _ := e.s.LatestSnapshot(ctx, 1)
+		e.board.mu.Lock()
+		e.board.updated[1] = updated
+		e.board.mu.Unlock()
+		e.now = e.now.Add(2 * time.Hour)
+		e.tickAndDrain(t)
+
+		if after, _ := e.s.LatestSnapshot(ctx, 1); after.ID == before.ID {
+			t.Errorf("%s: no new snapshot", updated)
+		}
+		if d, _ := e.s.GetJobDetail(ctx, 1); d.SourceUpdatedAt != updated {
+			t.Errorf("detail updated_at = %q, want %q", d.SourceUpdatedAt, updated)
+		}
+		if n := e.claimNormalize(ctx, t); n != 1 {
+			t.Errorf("%s: new normalize items = %d, want 1", updated, n)
+		}
+	}
+}
+
 func TestE2EFailedPollClosesNothing(t *testing.T) {
 	e := newE2E(t)
 	ctx := t.Context()
