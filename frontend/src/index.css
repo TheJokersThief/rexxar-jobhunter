@@ -83,3 +83,119 @@ nav {
 footer {
   color: #777;
 }
+.jobs-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+.jobs-main {
+  flex: 1;
+  min-width: 0;
+}
+.top-bar,
+.rule-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.push-right {
+  margin-left: auto;
+}
+.toggles {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.toggles legend {
+  float: left;
+  margin-right: 8px;
+}
+.drawer {
+  box-sizing: border-box;
+  width: 420px;
+  position: sticky;
+  top: 8px;
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  border-left: 1px solid #ddd;
+  padding-left: 12px;
+}
+.drawer-head {
+  justify-content: space-between;
+}
+.drawer fieldset {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 6px;
+  min-width: 0;
+}
+.drawer .plain {
+  align-items: stretch;
+  border: 0;
+  margin: 8px 0;
+  padding: 0;
+}
+.add-rule {
+  align-self: start;
+}
+.drawer .rule {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+.stacked {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+}
+.drawer input,
+.drawer select,
+.drawer textarea {
+  font: inherit;
+  max-width: 100%;
+}
+.drawer input.short {
+  width: 6em;
+}
+.preview {
+  background: #eef6ff;
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+.rule-error {
+  margin: 0;
+  color: #c92a2a;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+.chip {
+  font-size: 12px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #d8f3e0;
+}
+.chip.unknown {
+  background: #fdf0c8;
+}
+@media (max-width: 800px) {
+  .jobs-body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .drawer {
+    order: -1;
+    width: 100%;
+    position: static;
+    max-height: none;
+    border-left: 0;
+    border-bottom: 1px solid #ddd;
+    padding: 0 0 8px;
+  }
+}
