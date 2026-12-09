@@ -1,0 +1,57 @@
+# Rexxar jobhunter
+
+A personal service that collects job listings from company job boards and helps one person find the jobs that fit them.
+
+## Language
+
+**Company**:
+An employer the user follows. It has an ATS kind and a slug that locate its job board, and an enabled flag. A disabled Company keeps its history but is not polled.
+_Avoid_: Board, Watchlist, Employer
+
+**Job**:
+One role at a Company, identified by the Company and the ATS's own job id, or the job URL when the ATS gives no id. It carries the normalized fields. A role reposted under a new id is a new Job.
+_Avoid_: Posting, Listing, Opening
+
+**Snapshot**:
+One raw payload of a Job as fetched in a Poll. A Job has many Snapshots over time. The Normalizer reads the latest one.
+_Avoid_: Raw job, Payload
+
+**Poll**:
+One fetch of one Company's job board. A Poll produces Snapshots.
+_Avoid_: Crawl, Scrape, Sync
+
+**Closed**:
+The state of a Job that is absent from a successful Poll. A failed Poll never closes a Job. A Closed Job is kept.
+_Avoid_: Deleted, Expired
+
+**Category**:
+A labelled value on one dimension. Maturity (startup, scale-up, established, old-school) belongs to a Company. Work mode (onsite, hybrid, remote) belongs to a Job.
+_Avoid_: Tag, Label
+
+**Red Flag**:
+A warning raised on a Job, with a reason and the evidence text. A Job has zero or more. A Red Flag is not a Category. Every Category and Red Flag records its source (rule or LLM). A user override always wins over both.
+_Avoid_: Warning, Concern
+
+**Rule**:
+One deterministic test or weighted criterion on a Job, such as age, location, title contains, salary listed, or Category.
+_Avoid_: Filter, Condition
+
+**Rule Set**:
+A named, saved group of Rules. It is evaluated at query time to filter and sort Jobs.
+_Avoid_: Profile, Query, Scoring model
+
+**Goals**:
+The user's free-text description of an ideal job. Only the optional LLM assessment reads it. Goals are not Rules.
+_Avoid_: Preferences, Criteria
+
+**Score**:
+The number a Rule Set gives a Job when it is evaluated. It is computed at query time and never stored.
+_Avoid_: Rank, Rating
+
+**Assessment**:
+The stored result of one LLM run on a Job: Red Flags, Categories and a Fit rating against the Goals. It records the model and prompt version that made it.
+_Avoid_: Analysis, Review
+
+**Fit**:
+The LLM's rating of how well a Job matches the Goals. Part of an Assessment.
+_Avoid_: Match, Suitability
