@@ -1,11 +1,14 @@
-import { createClient } from "@connectrpc/connect";
+import { TransportProvider } from "@connectrpc/connect-query";
 import { createConnectTransport } from "@connectrpc/connect-web";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { BrowserRouter } from "react-router";
 import { App } from "./App";
-import { SystemService } from "./gen/rexxar/system/v1/system_pb";
+import "./index.css";
 
-const client = createClient(SystemService, createConnectTransport({ baseUrl: "/" }));
+const transport = createConnectTransport({ baseUrl: "/" });
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } });
 
 const root = document.getElementById("root");
 if (!root) {
@@ -13,6 +16,12 @@ if (!root) {
 }
 createRoot(root).render(
   <StrictMode>
-    <App client={client} />
+    <TransportProvider transport={transport}>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </QueryClientProvider>
+    </TransportProvider>
   </StrictMode>,
 );

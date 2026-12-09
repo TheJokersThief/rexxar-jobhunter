@@ -9,14 +9,17 @@
   "dependencies": {
     "@bufbuild/protobuf": "2.17.0",
     "@connectrpc/connect": "2.3.0",
+    "@connectrpc/connect-query": "2.3.1",
     "@connectrpc/connect-web": "2.3.0",
+    "@tanstack/react-query": "5.108.7",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "react-router": "8.5.3"
   },
   "devDependencies": {
     "@bufbuild/protoc-gen-es": "2.17.0",
-    "@testing-library/react": "16.3.3",
     "@testing-library/dom": "^10.4.1",
+    "@testing-library/react": "16.3.3",
     "@types/react": "19.3.3",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "6.3.1",

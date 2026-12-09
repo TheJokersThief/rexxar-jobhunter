@@ -1,36 +1,244 @@
 // @vitest-environment jsdom
-import { Code, ConnectError, createClient, createRouterTransport } from "@connectrpc/connect";
-import { cleanup, render, screen } from "@testing-library/react";
+import { create, type MessageInitShape } from "@bufbuild/protobuf";
+import { timestampFromDate } from "@bufbuild/protobuf/wkt";
+import { Code, ConnectError, createRouterTransport } from "@connectrpc/connect";
+import { TransportProvider } from "@connectrpc/connect-query";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter, useLocation } from "react-router";
 import { afterEach, expect, test } from "vitest";
 import { App } from "./App";
+import { JobSchema, JobService } from "./gen/rexxar/job/v1/job_pb";
 import { SystemService } from "./gen/rexxar/system/v1/system_pb";
 
 afterEach(cleanup);
 
-function renderWith(getStatus: () => { version: string; databaseReachable: boolean }) {
-  const transport = createRouterTransport(({ service }) => {
-    service(SystemService, { getStatus });
+const DAY = 24 * 60 * 60 * 1000;
+const daysAgo = (days: number) => timestampFromDate(new Date(Date.now() - days * DAY));
+
+function job(fields: MessageInitShape<typeof JobSchema> = {}) {
+  return create(JobSchema, {
+    id: 1n,
+    companyName: "Acme",
+    title: "Platform Engineer",
+    url: "https://example.com/jobs/1",
+    firstSeenTime: daysAgo(10),
+    ageBasisTime: daysAgo(12),
+    ...fields,
   });
-  render(<App client={createClient(SystemService, transport)} />);
 }
 
-test("shows the backend status", async () => {
-  renderWith(() => ({ version: "v-test", databaseReachable: true }));
+type Page = { jobs?: ReturnType<typeof job>[]; nextPageToken?: string };
 
-  expect(await screen.findByText("v-test")).toBeDefined();
-  expect(screen.getByText("reachable, schema 0")).toBeDefined();
+let location = "";
+function Location() {
+  const { pathname, search } = useLocation();
+  location = pathname + search;
+  return null;
+}
+
+function renderApp({
+  listJobs = () => ({ jobs: [job()] }),
+  getStatus = () => ({ version: "v-test", databaseReachable: true }),
+  path = "/",
+}: {
+  listJobs?: (request: { pageToken: string }) => Page;
+  getStatus?: () => { version: string; databaseReachable: boolean };
+  path?: string;
+} = {}) {
+  const transport = createRouterTransport(({ service }) => {
+    service(SystemService, { getStatus });
+    service(JobService, { listJobs });
+  });
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <TransportProvider transport={transport}>
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter initialEntries={[path]}>
+          <App />
+          <Location />
+        </MemoryRouter>
+      </QueryClientProvider>
+    </TransportProvider>,
+  );
+}
+
+test("shows the fields of a Job on its card", async () => {
+  renderApp({
+    listJobs: () => ({
+      jobs: [
+        job({
+          department: "Infrastructure",
+          locations: ["Dublin", "Remote - EU"],
+          salaryMin: 120000n,
+          salaryMax: 150000n,
+          salaryCurrency: "USD",
+        }),
+      ],
+    }),
+  });
+
+  const card = await screen.findByRole("article");
+  const link = screen.getByRole("link", { name: "Platform Engineer" });
+  expect(link.getAttribute("href")).toBe("https://example.com/jobs/1");
+  expect(link.getAttribute("target")).toBe("_blank");
+  expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+  for (const text of ["Acme", "Infrastructure", "Dublin; Remote - EU", "12d old"]) {
+    expect(card.textContent).toContain(text);
+  }
+  expect(card.textContent).toMatch(/\$120,000.+150,000/);
+  expect(screen.getByTitle("No Rule Set gives a Score yet").textContent).toBe("Score –");
 });
 
-test("shows an unreachable database", async () => {
-  renderWith(() => ({ version: "v-test", databaseReachable: false }));
+test("falls back for a Job without a title", async () => {
+  renderApp({ listJobs: () => ({ jobs: [job({ title: "" })] }) });
 
-  expect(await screen.findByText("unreachable")).toBeDefined();
+  expect(await screen.findByRole("link", { name: "Untitled posting" })).toBeDefined();
 });
 
-test("shows why the backend call failed", async () => {
-  renderWith(() => {
-    throw new ConnectError("down for maintenance", Code.Unavailable);
+test("shows no salary unless both bounds exist", async () => {
+  renderApp({
+    listJobs: () => ({ jobs: [job({ salaryMin: 120000n, salaryCurrency: "USD" })] }),
+  });
+
+  expect((await screen.findByRole("article")).textContent).not.toContain("120");
+});
+
+test("shows a salary without a currency as plain numbers", async () => {
+  renderApp({ listJobs: () => ({ jobs: [job({ salaryMin: 0n, salaryMax: 90000n })] }) });
+
+  expect((await screen.findByRole("article")).textContent).toMatch(/0.+90,000/);
+});
+
+test("shows equal salary bounds as one exact amount", async () => {
+  renderApp({
+    listJobs: () => ({
+      jobs: [job({ salaryMin: 120000n, salaryMax: 120000n, salaryCurrency: "USD" })],
+    }),
+  });
+
+  const text = (await screen.findByRole("article")).textContent;
+  expect(text).toContain("$120,000");
+  expect(text).not.toContain("~");
+});
+
+test("links the url as parsed, never relative to this page", async () => {
+  renderApp({ listJobs: () => ({ jobs: [job({ url: "https:example.com/jobs/1" })] }) });
+
+  const link = await screen.findByRole("link", { name: "Platform Engineer" });
+  expect(link.getAttribute("href")).toBe("https://example.com/jobs/1");
+});
+
+test.each(["javascript:alert(1)", "data:text/html,x", "/relative", ""])(
+  "does not link the url %j",
+  async (url) => {
+    renderApp({ listJobs: () => ({ jobs: [job({ url })] }) });
+
+    const card = await screen.findByRole("article");
+    expect(card.textContent).toContain("Platform Engineer");
+    expect(card.querySelector("a")).toBeNull();
+  },
+);
+
+test("marks only a Job first seen within 3 days as New", async () => {
+  renderApp({
+    listJobs: () => ({
+      jobs: [
+        job({ id: 1n, title: "Fresh", firstSeenTime: daysAgo(2.9), ageBasisTime: daysAgo(40) }),
+        job({ id: 2n, title: "Stale", firstSeenTime: daysAgo(3.1), ageBasisTime: daysAgo(1) }),
+      ],
+    }),
+  });
+
+  const [fresh, stale] = await screen.findAllByRole("article");
+  expect(fresh?.textContent).toContain("New");
+  expect(stale?.textContent).not.toContain("New");
+});
+
+test("says how to add a Company when there are no Jobs", async () => {
+  renderApp({ listJobs: () => ({}) });
+
+  expect(await screen.findByText("No Jobs yet")).toBeDefined();
+  expect(screen.getByText(/curl/).textContent).toContain(
+    "rexxar.company.v1.CompanyService/AddCompany",
+  );
+});
+
+test("shows an error and retries", async () => {
+  let calls = 0;
+  renderApp({
+    listJobs: () => {
+      calls += 1;
+      if (calls === 1) throw new ConnectError("down for maintenance", Code.Unavailable);
+      return { jobs: [job()] };
+    },
   });
 
   expect((await screen.findByRole("alert")).textContent).toContain("down for maintenance");
+  fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+  expect(await screen.findByRole("article")).toBeDefined();
+});
+
+const pages: Record<string, Page> = {
+  "": { jobs: [job({ title: "One" })], nextPageToken: "t2" },
+  t2: { jobs: [job({ title: "Two" })], nextPageToken: "t3" },
+  t3: { jobs: [job({ title: "Three" })] },
+};
+const paged = ({ pageToken }: { pageToken: string }) => pages[pageToken] ?? {};
+const follow = (name: string) => fireEvent.click(screen.getByRole("link", { name }));
+
+test("pages forward and back, and keeps the page in the URL", async () => {
+  renderApp({ listJobs: paged });
+
+  await screen.findByRole("link", { name: "One" });
+  expect(screen.queryByRole("link", { name: "Previous" })).toBeNull();
+  follow("Next");
+  await screen.findByRole("link", { name: "Two" });
+  expect(location).toBe("/?page=t2");
+  follow("Next");
+  await screen.findByRole("link", { name: "Three" });
+  expect(location).toBe("/?page=t2&page=t3");
+  expect(screen.queryByRole("link", { name: "Next" })).toBeNull();
+  follow("Previous");
+  await screen.findByRole("link", { name: "Two" });
+  follow("Previous");
+  await screen.findByRole("link", { name: "One" });
+  expect(location).toBe("/");
+});
+
+test("opens the page that the URL names", async () => {
+  renderApp({ listJobs: paged, path: "/?page=t2&page=t3" });
+
+  expect(await screen.findByRole("link", { name: "Three" })).toBeDefined();
+  expect(screen.getByRole("link", { name: "Previous" })).toBeDefined();
+});
+
+test("keeps a way back from an empty later page", async () => {
+  renderApp({ listJobs: () => ({}), path: "/?page=gone" });
+
+  expect(await screen.findByText("No Jobs on this page")).toBeDefined();
+  expect(screen.getByRole("link", { name: "Previous" })).toBeDefined();
+  expect(screen.queryByText(/curl/)).toBeNull();
+});
+
+test("shows the backend status", async () => {
+  renderApp();
+
+  expect((await screen.findByText(/v-test/)).textContent).toContain("database reachable, schema 0");
+});
+
+test("shows an unreachable database", async () => {
+  renderApp({ getStatus: () => ({ version: "v-test", databaseReachable: false }) });
+
+  expect((await screen.findByText(/v-test/)).textContent).toContain("database unreachable");
+});
+
+test("shows why the status call failed", async () => {
+  renderApp({
+    getStatus: () => {
+      throw new ConnectError("no status", Code.Unavailable);
+    },
+  });
+
+  expect(await screen.findByText(/Backend unavailable: .*no status/)).toBeDefined();
 });
