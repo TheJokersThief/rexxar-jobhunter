@@ -102,6 +102,13 @@ type JobRedFlag struct {
 	Evidence string
 }
 
+type RuleSet struct {
+	ID        int64
+	Name      string
+	Document  string
+	IsDefault int64
+}
+
 type Snapshot struct {
 	ID          int64
 	JobID       int64
