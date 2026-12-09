@@ -33,6 +33,7 @@ var (
 // element, byte for byte, so its content hash is stable.
 type Posting struct {
 	ExternalID string
+	Title      string
 	URL        string
 	UpdatedAt  string
 	Payload    []byte
@@ -81,6 +82,7 @@ func (c *Client) GreenhouseJobs(ctx context.Context, token string) ([]Posting, e
 	for _, raw := range resp.Jobs {
 		var j struct {
 			ID        json.Number `json:"id"`
+			Title     string      `json:"title"`
 			URL       string      `json:"absolute_url"`
 			UpdatedAt string      `json:"updated_at"`
 		}
@@ -90,7 +92,7 @@ func (c *Client) GreenhouseJobs(ctx context.Context, token string) ([]Posting, e
 		if j.ID == "" {
 			return nil, fmt.Errorf("%w: job without id", ErrIncomplete)
 		}
-		out = append(out, Posting{ExternalID: j.ID.String(), URL: j.URL, UpdatedAt: j.UpdatedAt, Payload: []byte(raw)})
+		out = append(out, Posting{ExternalID: j.ID.String(), Title: j.Title, URL: j.URL, UpdatedAt: j.UpdatedAt, Payload: []byte(raw)})
 	}
 	return out, nil
 }

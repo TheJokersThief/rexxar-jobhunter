@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -29,6 +30,9 @@ func (b *board) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	defer b.mu.Unlock()
 	b.paths = append(b.paths, r.URL.EscapedPath())
 	switch r.URL.Path {
+	case "/v1/boards/many/jobs":
+		_, _ = w.Write([]byte(`{"jobs":[{"id":1,"title":"One"},{"id":2,"title":" "},{"id":3,"title":"Two"},` +
+			`{"id":4,"title":"Three"},{"id":5,"title":"Four"},{"id":6,"title":"Five"},{"id":7,"title":"Six"}],"meta":{"total":7}}`))
 	case "/v1/boards/missing/jobs":
 		http.NotFound(w, r)
 	case "/v1/boards/broken/jobs":
@@ -392,5 +396,106 @@ func TestSetCompanyMaturityAndPollStatus(t *testing.T) {
 		if _, err := set(tc.id, tc.maturity); connect.CodeOf(err) != tc.code {
 			t.Errorf("%v: %v", tc, err)
 		}
+	}
+}
+
+func preview(t *testing.T, c companyv1connect.CompanyServiceClient, req *companyv1.PreviewCompanyRequest) (*companyv1.PreviewCompanyResponse, error) {
+	t.Helper()
+	res, err := c.PreviewCompany(t.Context(), connect.NewRequest(req))
+	if err != nil {
+		return nil, err
+	}
+	return res.Msg, nil
+}
+
+func TestPreviewCompanyCreatesNothing(t *testing.T) {
+	client, db, _ := setup(t)
+	req := &companyv1.PreviewCompanyRequest{Url: "https://jobs.eu.lever.co/acme"}
+	res, err := preview(t, client, req)
+	if err != nil {
+		t.Fatalf("PreviewCompany: %v", err)
+	}
+	if res.GetAtsKind() != companyv1.AtsKind_ATS_KIND_LEVER || res.GetSlug() != "eu:acme" ||
+		res.GetPostingsFound() != 2 || res.GetAlreadyExists() {
+		t.Errorf("preview = %v", res)
+	}
+	if got := companies(t, client); len(got) != 0 {
+		t.Errorf("companies = %v, want none", got)
+	}
+	if _, err := db.ClaimWorkItem(t.Context(), []string{"poll"}, time.Now(), time.Minute); err == nil {
+		t.Error("a poll was queued")
+	}
+	if _, err := add(t, client, req.GetUrl(), ""); err != nil {
+		t.Fatalf("AddCompany: %v", err)
+	}
+	if res, err = preview(t, client, req); err != nil || !res.GetAlreadyExists() {
+		t.Errorf("preview = %v, %v, want already_exists", res, err)
+	}
+}
+
+func TestPreviewCompanyGivesUpToFiveTitles(t *testing.T) {
+	client, _, _ := setup(t)
+	res, err := preview(t, client, &companyv1.PreviewCompanyRequest{Url: "https://boards.greenhouse.io/many"})
+	if err != nil {
+		t.Fatalf("PreviewCompany: %v", err)
+	}
+	want := []string{"One", "Two", "Three", "Four", "Five"}
+	if res.GetPostingsFound() != 7 || !slices.Equal(res.GetTitles(), want) {
+		t.Errorf("preview = %v, want titles %q", res, want)
+	}
+}
+
+func TestCompanyByKindAndSlug(t *testing.T) {
+	tests := []struct {
+		kind       companyv1.AtsKind
+		slug, want string
+	}{
+		{companyv1.AtsKind_ATS_KIND_GREENHOUSE, " acme ", "acme"},
+		{companyv1.AtsKind_ATS_KIND_LEVER, "eu:acme", "eu:acme"},
+		{companyv1.AtsKind_ATS_KIND_ASHBY, "Acme Inc", "acme inc"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.want, func(t *testing.T) {
+			client, _, _ := setup(t)
+			res, err := preview(t, client, &companyv1.PreviewCompanyRequest{AtsKind: tt.kind, Slug: tt.slug})
+			if err != nil || res.GetSlug() != tt.want {
+				t.Fatalf("preview = %v, %v", res, err)
+			}
+			added, err := client.AddCompany(t.Context(), connect.NewRequest(
+				&companyv1.AddCompanyRequest{AtsKind: tt.kind, Slug: tt.slug}))
+			if err != nil || added.Msg.GetCompany().GetSlug() != tt.want {
+				t.Fatalf("AddCompany = %v, %v", added, err)
+			}
+		})
+	}
+}
+
+func TestCompanyByKindAndSlugRejects(t *testing.T) {
+	greenhouse := companyv1.AtsKind_ATS_KIND_GREENHOUSE
+	tests := []*companyv1.PreviewCompanyRequest{
+		{AtsKind: greenhouse},
+		{Slug: "acme"},
+		{AtsKind: 99, Slug: "acme"},
+		{AtsKind: greenhouse, Slug: ".."},
+		{AtsKind: greenhouse, Slug: "acme/x"},
+		{AtsKind: greenhouse, Slug: "evil.com"},
+		{AtsKind: greenhouse, Slug: "eu:acme"},
+		{AtsKind: companyv1.AtsKind_ATS_KIND_LEVER, Slug: "eu:"},
+		{AtsKind: companyv1.AtsKind_ATS_KIND_ASHBY, Slug: "a..b"},
+		{AtsKind: greenhouse, Slug: "acme", Url: "https://boards.greenhouse.io/acme"},
+	}
+	client, _, b := setup(t)
+	for _, req := range tests {
+		if _, err := preview(t, client, req); connect.CodeOf(err) != connect.CodeInvalidArgument {
+			t.Errorf("preview(%v) = %v, want invalid_argument", req, err)
+		}
+		_, err := client.AddCompany(t.Context(), connect.NewRequest(
+			&companyv1.AddCompanyRequest{AtsKind: req.GetAtsKind(), Slug: req.GetSlug(), Url: req.GetUrl()}))
+		if connect.CodeOf(err) != connect.CodeInvalidArgument {
+			t.Errorf("add(%v) = %v, want invalid_argument", req, err)
+		}
+	}
+	if paths := b.requests(); len(paths) != 0 {
+		t.Errorf("board requests = %q, want none", paths)
 	}
 }

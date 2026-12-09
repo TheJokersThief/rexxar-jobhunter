@@ -6,6 +6,10 @@ import "google/protobuf/timestamp.proto";
 
 // CompanyService manages the Companies that the user follows.
 service CompanyService {
+  // PreviewCompany reads the board and saves nothing. It makes the server call
+  // another host, so it has no idempotency level that would allow a GET.
+  rpc PreviewCompany(PreviewCompanyRequest) returns (PreviewCompanyResponse);
+
   // AddCompany reads the board once before it saves the Company.
   rpc AddCompany(AddCompanyRequest) returns (AddCompanyResponse);
 
@@ -57,11 +61,33 @@ message PollStatus {
   int32 last_job_count = 5;
 }
 
+// Give url, or ats_kind and slug.
+message PreviewCompanyRequest {
+  // Address of the job board: a Greenhouse, Lever or Ashby board.
+  string url = 1;
+  AtsKind ats_kind = 2;
+  // As in Company.
+  string slug = 3;
+}
+
+message PreviewCompanyResponse {
+  AtsKind ats_kind = 1;
+  string slug = 2;
+  int32 postings_found = 3;
+  // At most 5.
+  repeated string titles = 4;
+  bool already_exists = 5;
+}
+
+// Give url, or ats_kind and slug.
 message AddCompanyRequest {
   // Address of the job board: a Greenhouse, Lever or Ashby board.
   string url = 1;
   // Empty means that the slug is the name.
   string name = 2;
+  AtsKind ats_kind = 3;
+  // As in Company.
+  string slug = 4;
 }
 
 message AddCompanyResponse {

@@ -81,7 +81,9 @@ test("shows the fields of a Job on its card", async () => {
   });
 
   const card = await screen.findByRole("article");
-  const link = screen.getByRole("link", { name: "Platform Engineer" });
+  const title = screen.getByRole("link", { name: "Platform Engineer" });
+  expect(title.getAttribute("href")).toBe("/jobs/1");
+  const link = screen.getByRole("link", { name: "Posting for Platform Engineer" });
   expect(link.getAttribute("href")).toBe("https://example.com/jobs/1");
   expect(link.getAttribute("target")).toBe("_blank");
   expect(link.getAttribute("rel")).toBe("noopener noreferrer");
@@ -156,7 +158,7 @@ test("shows equal salary bounds as one exact amount", async () => {
 test("links the url as parsed, never relative to this page", async () => {
   renderApp({ listJobs: () => ({ jobs: [job({ url: "https:example.com/jobs/1" })] }) });
 
-  const link = await screen.findByRole("link", { name: "Platform Engineer" });
+  const link = await screen.findByRole("link", { name: "Posting for Platform Engineer" });
   expect(link.getAttribute("href")).toBe("https://example.com/jobs/1");
 });
 
@@ -167,7 +169,7 @@ test.each(["javascript:alert(1)", "data:text/html,x", "/relative", ""])(
 
     const card = await screen.findByRole("article");
     expect(card.textContent).toContain("Platform Engineer");
-    expect(card.querySelector("a")).toBeNull();
+    expect(within(card).queryByRole("link", { name: /^Posting/ })).toBeNull();
   },
 );
 
@@ -190,9 +192,8 @@ test("says how to add a Company when there are no Jobs", async () => {
   renderApp({ listJobs: () => ({}) });
 
   expect(await screen.findByText("No Jobs yet")).toBeDefined();
-  expect(screen.getByText(/curl/).textContent).toContain(
-    "rexxar.company.v1.CompanyService/AddCompany",
-  );
+  const link = screen.getByRole("link", { name: "Add a Company" });
+  expect(link.getAttribute("href")).toBe("/companies");
 });
 
 test("shows an error and retries", async () => {
@@ -249,7 +250,7 @@ test("keeps a way back from an empty later page", async () => {
 
   expect(await screen.findByText("No Jobs on this page")).toBeDefined();
   expect(screen.getByRole("link", { name: "Previous" })).toBeDefined();
-  expect(screen.queryByText(/curl/)).toBeNull();
+  expect(screen.queryByText("No Jobs yet")).toBeNull();
 });
 
 test("shows the backend status", async () => {

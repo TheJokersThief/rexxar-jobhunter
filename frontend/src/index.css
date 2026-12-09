@@ -80,6 +80,32 @@ nav {
   gap: 16px;
   margin: 12px 0;
 }
+nav a[aria-current="page"] {
+  font-weight: 700;
+}
+table {
+  border-collapse: collapse;
+}
+th,
+td {
+  border-bottom: 1px solid #ddd;
+  padding: 4px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+dt {
+  font-weight: 700;
+}
+dd {
+  margin: 0 0 4px;
+}
+.description {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.card-action {
+  margin-left: 8px;
+}
 footer {
   color: #777;
 }

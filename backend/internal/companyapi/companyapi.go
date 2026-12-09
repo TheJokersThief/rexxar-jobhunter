@@ -6,6 +6,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
@@ -32,22 +33,89 @@ type service struct {
 	ats *ats.Client
 }
 
-func (s *service) AddCompany(
-	ctx context.Context,
-	req *connect.Request[companyv1.AddCompanyRequest],
-) (*connect.Response[companyv1.AddCompanyResponse], error) {
-	board, err := parseBoardURL(req.Msg.GetUrl())
+// boardInput is what the two requests that name a board share.
+type boardInput interface {
+	GetUrl() string
+	GetAtsKind() companyv1.AtsKind
+	GetSlug() string
+}
+
+func parseBoard(in boardInput) (boardRef, error) {
+	if in.GetAtsKind() == companyv1.AtsKind_ATS_KIND_UNSPECIFIED && in.GetSlug() == "" {
+		return parseBoardURL(in.GetUrl())
+	}
+	if in.GetUrl() != "" {
+		return boardRef{}, errBoardSlug
+	}
+	var kind store.ATSKind
+	for k, v := range atsKinds {
+		if v == in.GetAtsKind() {
+			kind = k
+		}
+	}
+	return parseBoardSlug(kind, in.GetSlug())
+}
+
+// readBoard parses the input and fetches the board. Its errors are for the caller.
+func (s *service) readBoard(ctx context.Context, in boardInput) (boardRef, []ats.Posting, error) {
+	board, err := parseBoard(in)
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return boardRef{}, nil, connect.NewError(connect.CodeInvalidArgument, err)
 	}
 
 	postings, err := s.ats.Jobs(ctx, string(board.kind), board.slug)
 	if errors.Is(err, ats.ErrNotFound) {
-		return nil, connect.NewError(connect.CodeNotFound, errors.New("no job board exists at this address"))
+		return boardRef{}, nil, connect.NewError(connect.CodeNotFound, errors.New("no job board exists at this address"))
 	}
 	if err != nil {
 		slog.WarnContext(ctx, "test read of board failed", "kind", board.kind, "slug", board.slug, "error", err)
-		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("could not read the job board, try again later"))
+		return boardRef{}, nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("could not read the job board, try again later"))
+	}
+	return board, postings, nil
+}
+
+func (s *service) PreviewCompany(
+	ctx context.Context,
+	req *connect.Request[companyv1.PreviewCompanyRequest],
+) (*connect.Response[companyv1.PreviewCompanyResponse], error) {
+	board, postings, err := s.readBoard(ctx, req.Msg)
+	if err != nil {
+		return nil, err
+	}
+	companies, err := s.db.ListCompanies(ctx)
+	if err != nil {
+		return nil, api.Internal(ctx, "preview company", err)
+	}
+	return connect.NewResponse(&companyv1.PreviewCompanyResponse{
+		AtsKind:       atsKinds[board.kind],
+		Slug:          board.slug,
+		PostingsFound: int32(len(postings)), //nolint:gosec // The response size cap keeps the count far below the limit.
+		Titles:        titles(postings),
+		AlreadyExists: slices.ContainsFunc(companies, func(c store.Company) bool {
+			return c.ATSKind == board.kind && c.Slug == board.slug
+		}),
+	}), nil
+}
+
+// titles gives the first few titles, each cut because a board is not trusted.
+func titles(postings []ats.Posting) []string {
+	var out []string
+	for _, p := range postings {
+		title := []rune(strings.TrimSpace(p.Title))
+		if len(title) > 0 && len(out) < 5 {
+			out = append(out, string(title[:min(len(title), 200)]))
+		}
+	}
+	return out
+}
+
+func (s *service) AddCompany(
+	ctx context.Context,
+	req *connect.Request[companyv1.AddCompanyRequest],
+) (*connect.Response[companyv1.AddCompanyResponse], error) {
+	board, postings, err := s.readBoard(ctx, req.Msg)
+	if err != nil {
+		return nil, err
 	}
 
 	name := strings.TrimSpace(req.Msg.GetName())
