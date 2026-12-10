@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file rexxar/rules/v1/rules.proto.
  */
 export const file_rexxar_rules_v1_rules: GenFile = /*@__PURE__*/
-  fileDesc("ChtyZXh4YXIvcnVsZXMvdjEvcnVsZXMucHJvdG8SD3JleHhhci5ydWxlcy52MSJVCgdSdWxlU2V0EgwKBG5hbWUYASABKAkSFgoOc2NoZW1hX3ZlcnNpb24YAiABKAUSJAoFcnVsZXMYAyADKAsyFS5yZXh4YXIucnVsZXMudjEuUnVsZSKgAwoEUnVsZRInCgRraW5kGAEgASgOMhkucmV4eGFyLnJ1bGVzLnYxLlJ1bGVLaW5kEhcKD2luY2x1ZGVfdW5rbm93bhgCIAEoCBIOCgZ3ZWlnaHQYAyABKAUSLAoDYWdlGAQgASgLMh0ucmV4eGFyLnJ1bGVzLnYxLkFnZUNyaXRlcmlvbkgAEjYKCGxvY2F0aW9uGAUgASgLMiIucmV4eGFyLnJ1bGVzLnYxLkxvY2F0aW9uQ3JpdGVyaW9uSAASMAoFdGl0bGUYBiABKAsyHy5yZXh4YXIucnVsZXMudjEuVGl0bGVDcml0ZXJpb25IABIyCgZzYWxhcnkYByABKAsyIC5yZXh4YXIucnVsZXMudjEuU2FsYXJ5Q3JpdGVyaW9uSAASNgoIY2F0ZWdvcnkYCCABKAsyIi5yZXh4YXIucnVsZXMudjEuQ2F0ZWdvcnlDcml0ZXJpb25IABI1CghyZWRfZmxhZxgJIAEoCzIhLnJleHhhci5ydWxlcy52MS5SZWRGbGFnQ3JpdGVyaW9uSABCCwoJY3JpdGVyaW9uIiAKDEFnZUNyaXRlcmlvbhIQCghtYXhfZGF5cxgBIAEoBSJbChFMb2NhdGlvbkNyaXRlcmlvbhIRCgljb3VudHJpZXMYASADKAkSDgoGY2l0aWVzGAIgAygJEg0KBXRleHRzGAMgAygJEhQKDGFsbG93X3JlbW90ZRgEIAEoCCI2Cg5UaXRsZUNyaXRlcmlvbhIOCgZ2YWx1ZXMYASADKAkSFAoMbm90X2NvbnRhaW5zGAIgASgIIksKD1NhbGFyeUNyaXRlcmlvbhIXCgptaW5fYW1vdW50GAEgASgDSACIAQESEAoIY3VycmVuY3kYAiABKAlCDQoLX21pbl9hbW91bnQiWgoRQ2F0ZWdvcnlDcml0ZXJpb24SNQoJZGltZW5zaW9uGAEgASgOMiIucmV4eGFyLnJ1bGVzLnYxLkNhdGVnb3J5RGltZW5zaW9uEg4KBnZhbHVlcxgCIAMoCSJoChBSZWRGbGFnQ3JpdGVyaW9uEjgKDG1pbl9zZXZlcml0eRgBIAEoDjIgLnJleHhhci5ydWxlcy52MS5SZWRGbGFnU2V2ZXJpdHlIABIRCgdmbGFnX2lkGAIgASgJSABCBwoFbWF0Y2gqaQoIUnVsZUtpbmQSGQoVUlVMRV9LSU5EX1VOU1BFQ0lGSUVEEAASFQoRUlVMRV9LSU5EX1JFUVVJUkUQARIVChFSVUxFX0tJTkRfRVhDTFVERRACEhQKEFJVTEVfS0lORF9XRUlHSFQQAyqiAQoRQ2F0ZWdvcnlEaW1lbnNpb24SIgoeQ0FURUdPUllfRElNRU5TSU9OX1VOU1BFQ0lGSUVEEAASIAocQ0FURUdPUllfRElNRU5TSU9OX1dPUktfTU9ERRABEh8KG0NBVEVHT1JZX0RJTUVOU0lPTl9NQVRVUklUWRACEiYKIkNBVEVHT1JZX0RJTUVOU0lPTl9FTVBMT1lNRU5UX1RZUEUQAyqIAQoPUmVkRmxhZ1NldmVyaXR5EiEKHVJFRF9GTEFHX1NFVkVSSVRZX1VOU1BFQ0lGSUVEEAASGgoWUkVEX0ZMQUdfU0VWRVJJVFlfSU5GTxABEhoKFlJFRF9GTEFHX1NFVkVSSVRZX1dBUk4QAhIaChZSRURfRkxBR19TRVZFUklUWV9ISUdIEANC1QEKE2NvbS5yZXh4YXIucnVsZXMudjFCClJ1bGVzUHJvdG9QAVpUZ2l0aHViLmNvbS9UaGVKb2tlcnNUaGllZi9yZXh4YXItam9iaHVudGVyL2JhY2tlbmQvZ2VuL3Byb3RvL3JleHhhci9ydWxlcy92MTtydWxlc3YxogIDUlJYqgIPUmV4eGFyLlJ1bGVzLlYxygIPUmV4eGFyXFJ1bGVzXFYx4gIbUmV4eGFyXFJ1bGVzXFYxXEdQQk1ldGFkYXRh6gIRUmV4eGFyOjpSdWxlczo6VjFiBnByb3RvMw");
+  fileDesc("ChtyZXh4YXIvcnVsZXMvdjEvcnVsZXMucHJvdG8SD3JleHhhci5ydWxlcy52MSJVCgdSdWxlU2V0EgwKBG5hbWUYASABKAkSFgoOc2NoZW1hX3ZlcnNpb24YAiABKAUSJAoFcnVsZXMYAyADKAsyFS5yZXh4YXIucnVsZXMudjEuUnVsZSLkAwoEUnVsZRInCgRraW5kGAEgASgOMhkucmV4eGFyLnJ1bGVzLnYxLlJ1bGVLaW5kEhcKD2luY2x1ZGVfdW5rbm93bhgCIAEoCBIOCgZ3ZWlnaHQYAyABKAUSLAoDYWdlGAQgASgLMh0ucmV4eGFyLnJ1bGVzLnYxLkFnZUNyaXRlcmlvbkgAEjYKCGxvY2F0aW9uGAUgASgLMiIucmV4eGFyLnJ1bGVzLnYxLkxvY2F0aW9uQ3JpdGVyaW9uSAASMAoFdGl0bGUYBiABKAsyHy5yZXh4YXIucnVsZXMudjEuVGl0bGVDcml0ZXJpb25IABIyCgZzYWxhcnkYByABKAsyIC5yZXh4YXIucnVsZXMudjEuU2FsYXJ5Q3JpdGVyaW9uSAASNgoIY2F0ZWdvcnkYCCABKAsyIi5yZXh4YXIucnVsZXMudjEuQ2F0ZWdvcnlDcml0ZXJpb25IABI1CghyZWRfZmxhZxgJIAEoCzIhLnJleHhhci5ydWxlcy52MS5SZWRGbGFnQ3JpdGVyaW9uSAASQgoSc2ltaWxhcl90b19zdGFycmVkGAogASgLMiQucmV4eGFyLnJ1bGVzLnYxLlNpbWlsYXJpdHlDcml0ZXJpb25IAEILCgljcml0ZXJpb24iLQoTU2ltaWxhcml0eUNyaXRlcmlvbhIWCg5taW5fc2ltaWxhcml0eRgBIAEoASIgCgxBZ2VDcml0ZXJpb24SEAoIbWF4X2RheXMYASABKAUiWwoRTG9jYXRpb25Dcml0ZXJpb24SEQoJY291bnRyaWVzGAEgAygJEg4KBmNpdGllcxgCIAMoCRINCgV0ZXh0cxgDIAMoCRIUCgxhbGxvd19yZW1vdGUYBCABKAgiNgoOVGl0bGVDcml0ZXJpb24SDgoGdmFsdWVzGAEgAygJEhQKDG5vdF9jb250YWlucxgCIAEoCCJLCg9TYWxhcnlDcml0ZXJpb24SFwoKbWluX2Ftb3VudBgBIAEoA0gAiAEBEhAKCGN1cnJlbmN5GAIgASgJQg0KC19taW5fYW1vdW50IloKEUNhdGVnb3J5Q3JpdGVyaW9uEjUKCWRpbWVuc2lvbhgBIAEoDjIiLnJleHhhci5ydWxlcy52MS5DYXRlZ29yeURpbWVuc2lvbhIOCgZ2YWx1ZXMYAiADKAkiaAoQUmVkRmxhZ0NyaXRlcmlvbhI4CgxtaW5fc2V2ZXJpdHkYASABKA4yIC5yZXh4YXIucnVsZXMudjEuUmVkRmxhZ1NldmVyaXR5SAASEQoHZmxhZ19pZBgCIAEoCUgAQgcKBW1hdGNoKmkKCFJ1bGVLaW5kEhkKFVJVTEVfS0lORF9VTlNQRUNJRklFRBAAEhUKEVJVTEVfS0lORF9SRVFVSVJFEAESFQoRUlVMRV9LSU5EX0VYQ0xVREUQAhIUChBSVUxFX0tJTkRfV0VJR0hUEAMqogEKEUNhdGVnb3J5RGltZW5zaW9uEiIKHkNBVEVHT1JZX0RJTUVOU0lPTl9VTlNQRUNJRklFRBAAEiAKHENBVEVHT1JZX0RJTUVOU0lPTl9XT1JLX01PREUQARIfChtDQVRFR09SWV9ESU1FTlNJT05fTUFUVVJJVFkQAhImCiJDQVRFR09SWV9ESU1FTlNJT05fRU1QTE9ZTUVOVF9UWVBFEAMqiAEKD1JlZEZsYWdTZXZlcml0eRIhCh1SRURfRkxBR19TRVZFUklUWV9VTlNQRUNJRklFRBAAEhoKFlJFRF9GTEFHX1NFVkVSSVRZX0lORk8QARIaChZSRURfRkxBR19TRVZFUklUWV9XQVJOEAISGgoWUkVEX0ZMQUdfU0VWRVJJVFlfSElHSBADQtUBChNjb20ucmV4eGFyLnJ1bGVzLnYxQgpSdWxlc1Byb3RvUAFaVGdpdGh1Yi5jb20vVGhlSm9rZXJzVGhpZWYvcmV4eGFyLWpvYmh1bnRlci9iYWNrZW5kL2dlbi9wcm90by9yZXh4YXIvcnVsZXMvdjE7cnVsZXN2MaICA1JSWKoCD1JleHhhci5SdWxlcy5WMcoCD1JleHhhclxSdWxlc1xWMeICG1JleHhhclxSdWxlc1xWMVxHUEJNZXRhZGF0YeoCEVJleHhhcjo6UnVsZXM6OlYxYgZwcm90bzM");
 
 /**
  * RuleSet is a named group of Rules. Its JSON form is also how it is stored.
@@ -108,6 +108,12 @@ export type Rule = Message<"rexxar.rules.v1.Rule"> & {
      */
     value: RedFlagCriterion;
     case: "redFlag";
+  } | {
+    /**
+     * @generated from field: rexxar.rules.v1.SimilarityCriterion similar_to_starred = 10;
+     */
+    value: SimilarityCriterion;
+    case: "similarToStarred";
   } | { case: undefined; value?: undefined };
 };
 
@@ -117,6 +123,29 @@ export type Rule = Message<"rexxar.rules.v1.Rule"> & {
  */
 export const RuleSchema: GenMessage<Rule> = /*@__PURE__*/
   messageDesc(file_rexxar_rules_v1_rules, 1);
+
+/**
+ * SimilarityCriterion matches a Job whose highest cosine similarity to a
+ * starred Job is at least min_similarity. Without embeddings every Job is
+ * unknown.
+ *
+ * @generated from message rexxar.rules.v1.SimilarityCriterion
+ */
+export type SimilarityCriterion = Message<"rexxar.rules.v1.SimilarityCriterion"> & {
+  /**
+   * More than 0 and at most 1.
+   *
+   * @generated from field: double min_similarity = 1;
+   */
+  minSimilarity: number;
+};
+
+/**
+ * Describes the message rexxar.rules.v1.SimilarityCriterion.
+ * Use `create(SimilarityCriterionSchema)` to create a new message.
+ */
+export const SimilarityCriterionSchema: GenMessage<SimilarityCriterion> = /*@__PURE__*/
+  messageDesc(file_rexxar_rules_v1_rules, 2);
 
 /**
  * AgeCriterion matches a Job whose age basis is at most max_days old.
@@ -135,7 +164,7 @@ export type AgeCriterion = Message<"rexxar.rules.v1.AgeCriterion"> & {
  * Use `create(AgeCriterionSchema)` to create a new message.
  */
 export const AgeCriterionSchema: GenMessage<AgeCriterion> = /*@__PURE__*/
-  messageDesc(file_rexxar_rules_v1_rules, 2);
+  messageDesc(file_rexxar_rules_v1_rules, 3);
 
 /**
  * LocationCriterion matches a Job that meets any one of its entries. Text is
@@ -178,7 +207,7 @@ export type LocationCriterion = Message<"rexxar.rules.v1.LocationCriterion"> & {
  * Use `create(LocationCriterionSchema)` to create a new message.
  */
 export const LocationCriterionSchema: GenMessage<LocationCriterion> = /*@__PURE__*/
-  messageDesc(file_rexxar_rules_v1_rules, 3);
+  messageDesc(file_rexxar_rules_v1_rules, 4);
 
 /**
  * TitleCriterion matches a title that contains any of the values, without case.
@@ -204,7 +233,7 @@ export type TitleCriterion = Message<"rexxar.rules.v1.TitleCriterion"> & {
  * Use `create(TitleCriterionSchema)` to create a new message.
  */
 export const TitleCriterionSchema: GenMessage<TitleCriterion> = /*@__PURE__*/
-  messageDesc(file_rexxar_rules_v1_rules, 4);
+  messageDesc(file_rexxar_rules_v1_rules, 5);
 
 /**
  * SalaryCriterion matches a Job that lists a salary. With min_amount, the top
@@ -231,7 +260,7 @@ export type SalaryCriterion = Message<"rexxar.rules.v1.SalaryCriterion"> & {
  * Use `create(SalaryCriterionSchema)` to create a new message.
  */
 export const SalaryCriterionSchema: GenMessage<SalaryCriterion> = /*@__PURE__*/
-  messageDesc(file_rexxar_rules_v1_rules, 5);
+  messageDesc(file_rexxar_rules_v1_rules, 6);
 
 /**
  * CategoryCriterion matches a Job whose value on a dimension is one of values.
@@ -259,7 +288,7 @@ export type CategoryCriterion = Message<"rexxar.rules.v1.CategoryCriterion"> & {
  * Use `create(CategoryCriterionSchema)` to create a new message.
  */
 export const CategoryCriterionSchema: GenMessage<CategoryCriterion> = /*@__PURE__*/
-  messageDesc(file_rexxar_rules_v1_rules, 6);
+  messageDesc(file_rexxar_rules_v1_rules, 7);
 
 /**
  * RedFlagCriterion matches a Job with a Red Flag that the user did not dismiss.
@@ -294,7 +323,7 @@ export type RedFlagCriterion = Message<"rexxar.rules.v1.RedFlagCriterion"> & {
  * Use `create(RedFlagCriterionSchema)` to create a new message.
  */
 export const RedFlagCriterionSchema: GenMessage<RedFlagCriterion> = /*@__PURE__*/
-  messageDesc(file_rexxar_rules_v1_rules, 7);
+  messageDesc(file_rexxar_rules_v1_rules, 8);
 
 /**
  * @generated from enum rexxar.rules.v1.RuleKind

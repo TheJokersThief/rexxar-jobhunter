@@ -34,6 +34,30 @@ func TestDefaults(t *testing.T) {
 	}
 }
 
+func TestOnlyTheSwitchTurnsEmbeddingsOn(t *testing.T) {
+	for name, got := range map[string]struct {
+		env  map[string]string
+		args []string
+		want bool
+	}{
+		"nothing":               {},
+		"model path flag":       {args: []string{"-model-path", "dir"}},
+		"model path variable":   {env: map[string]string{"REXXAR_MODEL_PATH": "dir"}},
+		"empty variable":        {env: map[string]string{"REXXAR_EMBEDDINGS": ""}},
+		"switch":                {args: []string{"-embeddings"}, want: true},
+		"variable":              {env: map[string]string{"REXXAR_EMBEDDINGS": "true"}, want: true},
+		"variable beats switch": {args: []string{"-embeddings"}, env: map[string]string{"REXXAR_EMBEDDINGS": "false"}},
+	} {
+		c, err := load(got.env, got.args...)
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if c.Embeddings != got.want {
+			t.Errorf("%s: Embeddings = %v, want %v", name, c.Embeddings, got.want)
+		}
+	}
+}
+
 var flags = []string{
 	"-addr", "127.0.0.1:1", "-db", "flag.db", "-backup-dir", "flag-backups", "-backup-keep", "3", "-per-host-limit", "2", "-poll-interval", "1h",
 	"-embeddings", "-model-path", "flag.onnx",

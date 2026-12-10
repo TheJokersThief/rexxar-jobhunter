@@ -5,6 +5,7 @@ import {
   RuleKind,
 } from "./gen/rexxar/rules/v1/rules_pb";
 import { type DraftRule, dimensions, type RuleType, severities } from "./ruleDraft";
+import { useEmbeddings } from "./useEmbeddings";
 
 const unknownHelp: Partial<Record<RuleKind, string>> = {
   [RuleKind.REQUIRE]: "Also keeps Jobs with unknown values.",
@@ -23,6 +24,8 @@ type Props = {
 export function RuleFields({ number, rule, error, onChange, onRemove }: Props) {
   const id = useId();
   const set = (fields: Partial<DraftRule>) => onChange({ ...rule, ...fields });
+  const embeddings = useEmbeddings();
+  const similarity = rule.type === "similarToStarred";
 
   return (
     <fieldset className="rule" aria-describedby={error ? `${id}-error` : undefined}>
@@ -45,6 +48,10 @@ export function RuleFields({ number, rule, error, onChange, onRemove }: Props) {
             <option value="salary">salary</option>
             <option value="category">category</option>
             <option value="redFlag">red flag</option>
+            {/* A saved Rule keeps its type when embeddings are off. */}
+            {(embeddings || similarity) && (
+              <option value="similarToStarred">similar to starred</option>
+            )}
           </select>
         </label>
         {rule.kind === RuleKind.WEIGHT && (
@@ -63,6 +70,9 @@ export function RuleFields({ number, rule, error, onChange, onRemove }: Props) {
         </button>
       </div>
       <Criterion rule={rule} set={set} />
+      {similarity && !embeddings && (
+        <p>Embeddings are off, so every Job is unknown to this Rule.</p>
+      )}
       <label>
         <input
           type="checkbox"
@@ -191,6 +201,18 @@ function Criterion({ rule, set }: { rule: DraftRule; set: (fields: Partial<Draft
               ))}
           </div>
         </>
+      );
+    case "similarToStarred":
+      return (
+        <label>
+          Minimum similarity, up to 1{" "}
+          <input
+            className="short"
+            inputMode="decimal"
+            value={rule.minSimilarity}
+            onChange={(e) => set({ minSimilarity: e.target.value })}
+          />
+        </label>
       );
     case "redFlag":
       return (

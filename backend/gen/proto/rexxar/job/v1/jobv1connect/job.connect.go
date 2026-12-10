@@ -43,6 +43,12 @@ const (
 	// JobServiceSetJobWorkModeProcedure is the fully-qualified name of the JobService's SetJobWorkMode
 	// RPC.
 	JobServiceSetJobWorkModeProcedure = "/rexxar.job.v1.JobService/SetJobWorkMode"
+	// JobServiceSetJobStarredProcedure is the fully-qualified name of the JobService's SetJobStarred
+	// RPC.
+	JobServiceSetJobStarredProcedure = "/rexxar.job.v1.JobService/SetJobStarred"
+	// JobServiceListSimilarJobsProcedure is the fully-qualified name of the JobService's
+	// ListSimilarJobs RPC.
+	JobServiceListSimilarJobsProcedure = "/rexxar.job.v1.JobService/ListSimilarJobs"
 	// JobServiceDismissRedFlagProcedure is the fully-qualified name of the JobService's DismissRedFlag
 	// RPC.
 	JobServiceDismissRedFlagProcedure = "/rexxar.job.v1.JobService/DismissRedFlag"
@@ -59,6 +65,12 @@ type JobServiceClient interface {
 	// SetJobIgnored hides a Job from the list, or shows it again.
 	SetJobIgnored(context.Context, *connect.Request[v1.SetJobIgnoredRequest]) (*connect.Response[v1.SetJobIgnoredResponse], error)
 	SetJobWorkMode(context.Context, *connect.Request[v1.SetJobWorkModeRequest]) (*connect.Response[v1.SetJobWorkModeResponse], error)
+	// SetJobStarred marks a Job as interesting, or removes the mark. It needs
+	// embeddings.
+	SetJobStarred(context.Context, *connect.Request[v1.SetJobStarredRequest]) (*connect.Response[v1.SetJobStarredResponse], error)
+	// ListSimilarJobs returns the Open Jobs nearest to one Job. It needs
+	// embeddings.
+	ListSimilarJobs(context.Context, *connect.Request[v1.ListSimilarJobsRequest]) (*connect.Response[v1.ListSimilarJobsResponse], error)
 	DismissRedFlag(context.Context, *connect.Request[v1.DismissRedFlagRequest]) (*connect.Response[v1.DismissRedFlagResponse], error)
 	UndismissRedFlag(context.Context, *connect.Request[v1.UndismissRedFlagRequest]) (*connect.Response[v1.UndismissRedFlagResponse], error)
 }
@@ -102,6 +114,20 @@ func NewJobServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...
 			connect.WithIdempotency(connect.IdempotencyIdempotent),
 			connect.WithClientOptions(opts...),
 		),
+		setJobStarred: connect.NewClient[v1.SetJobStarredRequest, v1.SetJobStarredResponse](
+			httpClient,
+			baseURL+JobServiceSetJobStarredProcedure,
+			connect.WithSchema(jobServiceMethods.ByName("SetJobStarred")),
+			connect.WithIdempotency(connect.IdempotencyIdempotent),
+			connect.WithClientOptions(opts...),
+		),
+		listSimilarJobs: connect.NewClient[v1.ListSimilarJobsRequest, v1.ListSimilarJobsResponse](
+			httpClient,
+			baseURL+JobServiceListSimilarJobsProcedure,
+			connect.WithSchema(jobServiceMethods.ByName("ListSimilarJobs")),
+			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+			connect.WithClientOptions(opts...),
+		),
 		dismissRedFlag: connect.NewClient[v1.DismissRedFlagRequest, v1.DismissRedFlagResponse](
 			httpClient,
 			baseURL+JobServiceDismissRedFlagProcedure,
@@ -125,6 +151,8 @@ type jobServiceClient struct {
 	getJob           *connect.Client[v1.GetJobRequest, v1.GetJobResponse]
 	setJobIgnored    *connect.Client[v1.SetJobIgnoredRequest, v1.SetJobIgnoredResponse]
 	setJobWorkMode   *connect.Client[v1.SetJobWorkModeRequest, v1.SetJobWorkModeResponse]
+	setJobStarred    *connect.Client[v1.SetJobStarredRequest, v1.SetJobStarredResponse]
+	listSimilarJobs  *connect.Client[v1.ListSimilarJobsRequest, v1.ListSimilarJobsResponse]
 	dismissRedFlag   *connect.Client[v1.DismissRedFlagRequest, v1.DismissRedFlagResponse]
 	undismissRedFlag *connect.Client[v1.UndismissRedFlagRequest, v1.UndismissRedFlagResponse]
 }
@@ -149,6 +177,16 @@ func (c *jobServiceClient) SetJobWorkMode(ctx context.Context, req *connect.Requ
 	return c.setJobWorkMode.CallUnary(ctx, req)
 }
 
+// SetJobStarred calls rexxar.job.v1.JobService.SetJobStarred.
+func (c *jobServiceClient) SetJobStarred(ctx context.Context, req *connect.Request[v1.SetJobStarredRequest]) (*connect.Response[v1.SetJobStarredResponse], error) {
+	return c.setJobStarred.CallUnary(ctx, req)
+}
+
+// ListSimilarJobs calls rexxar.job.v1.JobService.ListSimilarJobs.
+func (c *jobServiceClient) ListSimilarJobs(ctx context.Context, req *connect.Request[v1.ListSimilarJobsRequest]) (*connect.Response[v1.ListSimilarJobsResponse], error) {
+	return c.listSimilarJobs.CallUnary(ctx, req)
+}
+
 // DismissRedFlag calls rexxar.job.v1.JobService.DismissRedFlag.
 func (c *jobServiceClient) DismissRedFlag(ctx context.Context, req *connect.Request[v1.DismissRedFlagRequest]) (*connect.Response[v1.DismissRedFlagResponse], error) {
 	return c.dismissRedFlag.CallUnary(ctx, req)
@@ -167,6 +205,12 @@ type JobServiceHandler interface {
 	// SetJobIgnored hides a Job from the list, or shows it again.
 	SetJobIgnored(context.Context, *connect.Request[v1.SetJobIgnoredRequest]) (*connect.Response[v1.SetJobIgnoredResponse], error)
 	SetJobWorkMode(context.Context, *connect.Request[v1.SetJobWorkModeRequest]) (*connect.Response[v1.SetJobWorkModeResponse], error)
+	// SetJobStarred marks a Job as interesting, or removes the mark. It needs
+	// embeddings.
+	SetJobStarred(context.Context, *connect.Request[v1.SetJobStarredRequest]) (*connect.Response[v1.SetJobStarredResponse], error)
+	// ListSimilarJobs returns the Open Jobs nearest to one Job. It needs
+	// embeddings.
+	ListSimilarJobs(context.Context, *connect.Request[v1.ListSimilarJobsRequest]) (*connect.Response[v1.ListSimilarJobsResponse], error)
 	DismissRedFlag(context.Context, *connect.Request[v1.DismissRedFlagRequest]) (*connect.Response[v1.DismissRedFlagResponse], error)
 	UndismissRedFlag(context.Context, *connect.Request[v1.UndismissRedFlagRequest]) (*connect.Response[v1.UndismissRedFlagResponse], error)
 }
@@ -206,6 +250,20 @@ func NewJobServiceHandler(svc JobServiceHandler, opts ...connect.HandlerOption) 
 		connect.WithIdempotency(connect.IdempotencyIdempotent),
 		connect.WithHandlerOptions(opts...),
 	)
+	jobServiceSetJobStarredHandler := connect.NewUnaryHandler(
+		JobServiceSetJobStarredProcedure,
+		svc.SetJobStarred,
+		connect.WithSchema(jobServiceMethods.ByName("SetJobStarred")),
+		connect.WithIdempotency(connect.IdempotencyIdempotent),
+		connect.WithHandlerOptions(opts...),
+	)
+	jobServiceListSimilarJobsHandler := connect.NewUnaryHandler(
+		JobServiceListSimilarJobsProcedure,
+		svc.ListSimilarJobs,
+		connect.WithSchema(jobServiceMethods.ByName("ListSimilarJobs")),
+		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+		connect.WithHandlerOptions(opts...),
+	)
 	jobServiceDismissRedFlagHandler := connect.NewUnaryHandler(
 		JobServiceDismissRedFlagProcedure,
 		svc.DismissRedFlag,
@@ -230,6 +288,10 @@ func NewJobServiceHandler(svc JobServiceHandler, opts ...connect.HandlerOption) 
 			jobServiceSetJobIgnoredHandler.ServeHTTP(w, r)
 		case JobServiceSetJobWorkModeProcedure:
 			jobServiceSetJobWorkModeHandler.ServeHTTP(w, r)
+		case JobServiceSetJobStarredProcedure:
+			jobServiceSetJobStarredHandler.ServeHTTP(w, r)
+		case JobServiceListSimilarJobsProcedure:
+			jobServiceListSimilarJobsHandler.ServeHTTP(w, r)
 		case JobServiceDismissRedFlagProcedure:
 			jobServiceDismissRedFlagHandler.ServeHTTP(w, r)
 		case JobServiceUndismissRedFlagProcedure:
@@ -257,6 +319,14 @@ func (UnimplementedJobServiceHandler) SetJobIgnored(context.Context, *connect.Re
 
 func (UnimplementedJobServiceHandler) SetJobWorkMode(context.Context, *connect.Request[v1.SetJobWorkModeRequest]) (*connect.Response[v1.SetJobWorkModeResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("rexxar.job.v1.JobService.SetJobWorkMode is not implemented"))
+}
+
+func (UnimplementedJobServiceHandler) SetJobStarred(context.Context, *connect.Request[v1.SetJobStarredRequest]) (*connect.Response[v1.SetJobStarredResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("rexxar.job.v1.JobService.SetJobStarred is not implemented"))
+}
+
+func (UnimplementedJobServiceHandler) ListSimilarJobs(context.Context, *connect.Request[v1.ListSimilarJobsRequest]) (*connect.Response[v1.ListSimilarJobsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("rexxar.job.v1.JobService.ListSimilarJobs is not implemented"))
 }
 
 func (UnimplementedJobServiceHandler) DismissRedFlag(context.Context, *connect.Request[v1.DismissRedFlagRequest]) (*connect.Response[v1.DismissRedFlagResponse], error) {

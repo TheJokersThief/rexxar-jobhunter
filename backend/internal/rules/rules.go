@@ -32,6 +32,9 @@ type Job struct {
 	SalaryPeriod string
 	AgeBasis     time.Time
 	RedFlags     []RedFlag
+	// Similarity is the highest cosine similarity to a starred Job, 0 when no
+	// Job is starred, and nil when it cannot be told.
+	Similarity *float64
 }
 
 // Location is one place a Job is offered in.
@@ -157,6 +160,11 @@ func outcome(rule *rulesv1.Rule, job Job, now time.Time) Outcome {
 			return Unknown
 		}
 		return is(slices.Contains(c.Category.GetValues(), have))
+	case *rulesv1.Rule_SimilarToStarred:
+		if job.Similarity == nil {
+			return Unknown
+		}
+		return is(*job.Similarity >= c.SimilarToStarred.GetMinSimilarity())
 	case *rulesv1.Rule_RedFlag:
 		return is(slices.ContainsFunc(job.RedFlags, func(f RedFlag) bool {
 			if f.Dismissed {

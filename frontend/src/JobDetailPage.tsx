@@ -6,14 +6,19 @@ import { JobFields } from "./JobFields";
 import { JobFlags } from "./JobFlags";
 import { PostingLink } from "./PostingLink";
 import { QueryState } from "./QueryState";
+import { SimilarJobs } from "./SimilarJobs";
 import { SnapshotTimeline } from "./SnapshotTimeline";
+import { StarButton } from "./StarButton";
+import { useEmbeddings } from "./useEmbeddings";
 
 function Detail({ job, detail }: { job: Job; detail: GetJobResponse }) {
   const title = job.title || "Untitled posting";
+  const embeddings = useEmbeddings();
   return (
     <article>
       <h2>{title}</h2>
       <PostingLink url={job.url} title={title} />
+      <StarButton job={job} />
       <JobFields job={job} />
       <JobCategories job={job} categories={detail.categories} />
       <JobFlags jobId={job.id} flags={detail.redFlags} />
@@ -22,6 +27,7 @@ function Detail({ job, detail }: { job: Job; detail: GetJobResponse }) {
         <h3>Description</h3>
         <div className="description">{detail.description || "No description"}</div>
       </section>
+      {embeddings && <SimilarJobs id={job.id} />}
     </article>
   );
 }

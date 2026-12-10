@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file rexxar/job/v1/job.proto.
  */
 export const file_rexxar_job_v1_job: GenFile = /*@__PURE__*/
-  fileDesc("ChdyZXh4YXIvam9iL3YxL2pvYi5wcm90bxINcmV4eGFyLmpvYi52MSKsBAoDSm9iEgoKAmlkGAEgASgDEhIKCmNvbXBhbnlfaWQYAiABKAMSFAoMY29tcGFueV9uYW1lGAMgASgJEg0KBXRpdGxlGAQgASgJEgsKA3VybBgFIAEoCRISCgpkZXBhcnRtZW50GAYgASgJEhEKCWxvY2F0aW9ucxgHIAMoCRIXCgpzYWxhcnlfbWluGAggASgDSACIAQESFwoKc2FsYXJ5X21heBgJIAEoA0gBiAEBEhcKD3NhbGFyeV9jdXJyZW5jeRgKIAEoCRIXCg9lbXBsb3ltZW50X3R5cGUYCyABKAkSMwoPZmlyc3Rfc2Vlbl90aW1lGAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIyCg5hZ2VfYmFzaXNfdGltZRgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEQoJd29ya19tb2RlGA4gASgJEikKCXJlZF9mbGFncxgPIAMoCzIWLnJleHhhci5qb2IudjEuUmVkRmxhZxINCgVzY29yZRgQIAEoAxIpCgdtYXRjaGVzGBEgAygLMhgucmV4eGFyLmpvYi52MS5SdWxlTWF0Y2gSDgoGaXNfbmV3GBIgASgIEg4KBmNsb3NlZBgTIAEoCBIPCgdpZ25vcmVkGBQgASgIEhgKEGNvbXBhbnlfZGlzYWJsZWQYFSABKAhCDQoLX3NhbGFyeV9taW5CDQoLX3NhbGFyeV9tYXgiWQoJUnVsZU1hdGNoEisKB291dGNvbWUYASABKA4yGi5yZXh4YXIuam9iLnYxLlJ1bGVPdXRjb21lEg8KB2FwcGxpZWQYAiABKAgSDgoGcG9pbnRzGAMgASgFIkkKB1JlZEZsYWcSCgoCaWQYASABKAkSEAoIc2V2ZXJpdHkYAiABKAkSDgoGcmVhc29uGAMgASgJEhAKCGV2aWRlbmNlGAQgASgJIv0BCg9MaXN0Sm9ic1JlcXVlc3QSEQoJcGFnZV9zaXplGAEgASgFEhIKCnBhZ2VfdG9rZW4YAiABKAkSFQoLcnVsZV9zZXRfaWQYAyABKANIABIuCgpkZWZpbml0aW9uGAQgASgLMhgucmV4eGFyLnJ1bGVzLnYxLlJ1bGVTZXRIABITCgtzaG93X2Nsb3NlZBgFIAEoCBIUCgxzaG93X2lnbm9yZWQYBiABKAgSHwoXc2hvd19kaXNhYmxlZF9jb21wYW5pZXMYByABKAgSJAoEc29ydBgIIAEoDjIWLnJleHhhci5qb2IudjEuSm9iU29ydEIKCghydWxlX3NldCJ3ChBMaXN0Sm9ic1Jlc3BvbnNlEiAKBGpvYnMYASADKAsyEi5yZXh4YXIuam9iLnYxLkpvYhIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkSEwoLdG90YWxfY291bnQYAyABKAUSEwoLcnVsZV9zZXRfaWQYBCABKAMiGwoNR2V0Sm9iUmVxdWVzdBIKCgJpZBgBIAEoAyLSAQoOR2V0Sm9iUmVzcG9uc2USHwoDam9iGAEgASgLMhIucmV4eGFyLmpvYi52MS5Kb2ISEwoLZGVzY3JpcHRpb24YAiABKAkSKwoKY2F0ZWdvcmllcxgDIAMoCzIXLnJleHhhci5qb2IudjEuQ2F0ZWdvcnkSLAoJcmVkX2ZsYWdzGAQgAygLMhkucmV4eGFyLmpvYi52MS5Kb2JSZWRGbGFnEi8KCXNuYXBzaG90cxgFIAMoCzIcLnJleHhhci5qb2IudjEuU25hcHNob3RFbnRyeSJgCghDYXRlZ29yeRI1CglkaW1lbnNpb24YASABKA4yIi5yZXh4YXIucnVsZXMudjEuQ2F0ZWdvcnlEaW1lbnNpb24SDQoFdmFsdWUYAiABKAkSDgoGc291cmNlGAMgASgJIlUKCkpvYlJlZEZsYWcSJAoEZmxhZxgBIAEoCzIWLnJleHhhci5qb2IudjEuUmVkRmxhZxIOCgZzb3VyY2UYAiABKAkSEQoJZGlzbWlzc2VkGAMgASgIIlkKDVNuYXBzaG90RW50cnkSMAoMZmV0Y2hlZF90aW1lGAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIWCg5jaGFuZ2VkX2ZpZWxkcxgCIAMoCSIzChRTZXRKb2JJZ25vcmVkUmVxdWVzdBIKCgJpZBgBIAEoAxIPCgdpZ25vcmVkGAIgASgIIhcKFVNldEpvYklnbm9yZWRSZXNwb25zZSI2ChVTZXRKb2JXb3JrTW9kZVJlcXVlc3QSCgoCaWQYASABKAMSEQoJd29ya19tb2RlGAIgASgJIhgKFlNldEpvYldvcmtNb2RlUmVzcG9uc2UiOAoVRGlzbWlzc1JlZEZsYWdSZXF1ZXN0Eg4KBmpvYl9pZBgBIAEoAxIPCgdmbGFnX2lkGAIgASgJIhgKFkRpc21pc3NSZWRGbGFnUmVzcG9uc2UiOgoXVW5kaXNtaXNzUmVkRmxhZ1JlcXVlc3QSDgoGam9iX2lkGAEgASgDEg8KB2ZsYWdfaWQYAiABKAkiGgoYVW5kaXNtaXNzUmVkRmxhZ1Jlc3BvbnNlKn0KC1J1bGVPdXRjb21lEhwKGFJVTEVfT1VUQ09NRV9VTlNQRUNJRklFRBAAEhwKGFJVTEVfT1VUQ09NRV9OT1RfTUFUQ0hFRBABEhgKFFJVTEVfT1VUQ09NRV9NQVRDSEVEEAISGAoUUlVMRV9PVVRDT01FX1VOS05PV04QAypdCgdKb2JTb3J0EhgKFEpPQl9TT1JUX1VOU1BFQ0lGSUVEEAASEgoOSk9CX1NPUlRfU0NPUkUQARIQCgxKT0JfU09SVF9BR0UQAhISCg5KT0JfU09SVF9USVRMRRADMr0ECgpKb2JTZXJ2aWNlElAKCExpc3RKb2JzEh4ucmV4eGFyLmpvYi52MS5MaXN0Sm9ic1JlcXVlc3QaHy5yZXh4YXIuam9iLnYxLkxpc3RKb2JzUmVzcG9uc2UiA5ACARJKCgZHZXRKb2ISHC5yZXh4YXIuam9iLnYxLkdldEpvYlJlcXVlc3QaHS5yZXh4YXIuam9iLnYxLkdldEpvYlJlc3BvbnNlIgOQAgESXwoNU2V0Sm9iSWdub3JlZBIjLnJleHhhci5qb2IudjEuU2V0Sm9iSWdub3JlZFJlcXVlc3QaJC5yZXh4YXIuam9iLnYxLlNldEpvYklnbm9yZWRSZXNwb25zZSIDkAICEmIKDlNldEpvYldvcmtNb2RlEiQucmV4eGFyLmpvYi52MS5TZXRKb2JXb3JrTW9kZVJlcXVlc3QaJS5yZXh4YXIuam9iLnYxLlNldEpvYldvcmtNb2RlUmVzcG9uc2UiA5ACAhJiCg5EaXNtaXNzUmVkRmxhZxIkLnJleHhhci5qb2IudjEuRGlzbWlzc1JlZEZsYWdSZXF1ZXN0GiUucmV4eGFyLmpvYi52MS5EaXNtaXNzUmVkRmxhZ1Jlc3BvbnNlIgOQAgISaAoQVW5kaXNtaXNzUmVkRmxhZxImLnJleHhhci5qb2IudjEuVW5kaXNtaXNzUmVkRmxhZ1JlcXVlc3QaJy5yZXh4YXIuam9iLnYxLlVuZGlzbWlzc1JlZEZsYWdSZXNwb25zZSIDkAICQsUBChFjb20ucmV4eGFyLmpvYi52MUIISm9iUHJvdG9QAVpQZ2l0aHViLmNvbS9UaGVKb2tlcnNUaGllZi9yZXh4YXItam9iaHVudGVyL2JhY2tlbmQvZ2VuL3Byb3RvL3JleHhhci9qb2IvdjE7am9idjGiAgNSSliqAg1SZXh4YXIuSm9iLlYxygINUmV4eGFyXEpvYlxWMeICGVJleHhhclxKb2JcVjFcR1BCTWV0YWRhdGHqAg9SZXh4YXI6OkpvYjo6VjFiBnByb3RvMw", [file_google_protobuf_timestamp, file_rexxar_rules_v1_rules]);
+  fileDesc("ChdyZXh4YXIvam9iL3YxL2pvYi5wcm90bxINcmV4eGFyLmpvYi52MSK9BAoDSm9iEgoKAmlkGAEgASgDEhIKCmNvbXBhbnlfaWQYAiABKAMSFAoMY29tcGFueV9uYW1lGAMgASgJEg0KBXRpdGxlGAQgASgJEgsKA3VybBgFIAEoCRISCgpkZXBhcnRtZW50GAYgASgJEhEKCWxvY2F0aW9ucxgHIAMoCRIXCgpzYWxhcnlfbWluGAggASgDSACIAQESFwoKc2FsYXJ5X21heBgJIAEoA0gBiAEBEhcKD3NhbGFyeV9jdXJyZW5jeRgKIAEoCRIXCg9lbXBsb3ltZW50X3R5cGUYCyABKAkSMwoPZmlyc3Rfc2Vlbl90aW1lGAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIyCg5hZ2VfYmFzaXNfdGltZRgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEQoJd29ya19tb2RlGA4gASgJEikKCXJlZF9mbGFncxgPIAMoCzIWLnJleHhhci5qb2IudjEuUmVkRmxhZxINCgVzY29yZRgQIAEoAxIpCgdtYXRjaGVzGBEgAygLMhgucmV4eGFyLmpvYi52MS5SdWxlTWF0Y2gSDgoGaXNfbmV3GBIgASgIEg4KBmNsb3NlZBgTIAEoCBIPCgdpZ25vcmVkGBQgASgIEhgKEGNvbXBhbnlfZGlzYWJsZWQYFSABKAgSDwoHc3RhcnJlZBgWIAEoCEINCgtfc2FsYXJ5X21pbkINCgtfc2FsYXJ5X21heCJZCglSdWxlTWF0Y2gSKwoHb3V0Y29tZRgBIAEoDjIaLnJleHhhci5qb2IudjEuUnVsZU91dGNvbWUSDwoHYXBwbGllZBgCIAEoCBIOCgZwb2ludHMYAyABKAUiSQoHUmVkRmxhZxIKCgJpZBgBIAEoCRIQCghzZXZlcml0eRgCIAEoCRIOCgZyZWFzb24YAyABKAkSEAoIZXZpZGVuY2UYBCABKAki/QEKD0xpc3RKb2JzUmVxdWVzdBIRCglwYWdlX3NpemUYASABKAUSEgoKcGFnZV90b2tlbhgCIAEoCRIVCgtydWxlX3NldF9pZBgDIAEoA0gAEi4KCmRlZmluaXRpb24YBCABKAsyGC5yZXh4YXIucnVsZXMudjEuUnVsZVNldEgAEhMKC3Nob3dfY2xvc2VkGAUgASgIEhQKDHNob3dfaWdub3JlZBgGIAEoCBIfChdzaG93X2Rpc2FibGVkX2NvbXBhbmllcxgHIAEoCBIkCgRzb3J0GAggASgOMhYucmV4eGFyLmpvYi52MS5Kb2JTb3J0QgoKCHJ1bGVfc2V0IncKEExpc3RKb2JzUmVzcG9uc2USIAoEam9icxgBIAMoCzISLnJleHhhci5qb2IudjEuSm9iEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCRITCgt0b3RhbF9jb3VudBgDIAEoBRITCgtydWxlX3NldF9pZBgEIAEoAyIbCg1HZXRKb2JSZXF1ZXN0EgoKAmlkGAEgASgDItIBCg5HZXRKb2JSZXNwb25zZRIfCgNqb2IYASABKAsyEi5yZXh4YXIuam9iLnYxLkpvYhITCgtkZXNjcmlwdGlvbhgCIAEoCRIrCgpjYXRlZ29yaWVzGAMgAygLMhcucmV4eGFyLmpvYi52MS5DYXRlZ29yeRIsCglyZWRfZmxhZ3MYBCADKAsyGS5yZXh4YXIuam9iLnYxLkpvYlJlZEZsYWcSLwoJc25hcHNob3RzGAUgAygLMhwucmV4eGFyLmpvYi52MS5TbmFwc2hvdEVudHJ5ImAKCENhdGVnb3J5EjUKCWRpbWVuc2lvbhgBIAEoDjIiLnJleHhhci5ydWxlcy52MS5DYXRlZ29yeURpbWVuc2lvbhINCgV2YWx1ZRgCIAEoCRIOCgZzb3VyY2UYAyABKAkiVQoKSm9iUmVkRmxhZxIkCgRmbGFnGAEgASgLMhYucmV4eGFyLmpvYi52MS5SZWRGbGFnEg4KBnNvdXJjZRgCIAEoCRIRCglkaXNtaXNzZWQYAyABKAgiWQoNU25hcHNob3RFbnRyeRIwCgxmZXRjaGVkX3RpbWUYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhYKDmNoYW5nZWRfZmllbGRzGAIgAygJIjMKFFNldEpvYklnbm9yZWRSZXF1ZXN0EgoKAmlkGAEgASgDEg8KB2lnbm9yZWQYAiABKAgiFwoVU2V0Sm9iSWdub3JlZFJlc3BvbnNlIjYKFVNldEpvYldvcmtNb2RlUmVxdWVzdBIKCgJpZBgBIAEoAxIRCgl3b3JrX21vZGUYAiABKAkiGAoWU2V0Sm9iV29ya01vZGVSZXNwb25zZSI4ChVEaXNtaXNzUmVkRmxhZ1JlcXVlc3QSDgoGam9iX2lkGAEgASgDEg8KB2ZsYWdfaWQYAiABKAkiGAoWRGlzbWlzc1JlZEZsYWdSZXNwb25zZSI6ChdVbmRpc21pc3NSZWRGbGFnUmVxdWVzdBIOCgZqb2JfaWQYASABKAMSDwoHZmxhZ19pZBgCIAEoCSIaChhVbmRpc21pc3NSZWRGbGFnUmVzcG9uc2UiMwoUU2V0Sm9iU3RhcnJlZFJlcXVlc3QSCgoCaWQYASABKAMSDwoHc3RhcnJlZBgCIAEoCCIXChVTZXRKb2JTdGFycmVkUmVzcG9uc2UiJAoWTGlzdFNpbWlsYXJKb2JzUmVxdWVzdBIKCgJpZBgBIAEoAyJTChdMaXN0U2ltaWxhckpvYnNSZXNwb25zZRInCgRqb2JzGAEgAygLMhkucmV4eGFyLmpvYi52MS5TaW1pbGFySm9iEg8KB3BlbmRpbmcYAiABKAgiQQoKU2ltaWxhckpvYhIfCgNqb2IYASABKAsyEi5yZXh4YXIuam9iLnYxLkpvYhISCgpzaW1pbGFyaXR5GAIgASgBKn0KC1J1bGVPdXRjb21lEhwKGFJVTEVfT1VUQ09NRV9VTlNQRUNJRklFRBAAEhwKGFJVTEVfT1VUQ09NRV9OT1RfTUFUQ0hFRBABEhgKFFJVTEVfT1VUQ09NRV9NQVRDSEVEEAISGAoUUlVMRV9PVVRDT01FX1VOS05PV04QAypdCgdKb2JTb3J0EhgKFEpPQl9TT1JUX1VOU1BFQ0lGSUVEEAASEgoOSk9CX1NPUlRfU0NPUkUQARIQCgxKT0JfU09SVF9BR0UQAhISCg5KT0JfU09SVF9USVRMRRADMoUGCgpKb2JTZXJ2aWNlElAKCExpc3RKb2JzEh4ucmV4eGFyLmpvYi52MS5MaXN0Sm9ic1JlcXVlc3QaHy5yZXh4YXIuam9iLnYxLkxpc3RKb2JzUmVzcG9uc2UiA5ACARJKCgZHZXRKb2ISHC5yZXh4YXIuam9iLnYxLkdldEpvYlJlcXVlc3QaHS5yZXh4YXIuam9iLnYxLkdldEpvYlJlc3BvbnNlIgOQAgESXwoNU2V0Sm9iSWdub3JlZBIjLnJleHhhci5qb2IudjEuU2V0Sm9iSWdub3JlZFJlcXVlc3QaJC5yZXh4YXIuam9iLnYxLlNldEpvYklnbm9yZWRSZXNwb25zZSIDkAICEmIKDlNldEpvYldvcmtNb2RlEiQucmV4eGFyLmpvYi52MS5TZXRKb2JXb3JrTW9kZVJlcXVlc3QaJS5yZXh4YXIuam9iLnYxLlNldEpvYldvcmtNb2RlUmVzcG9uc2UiA5ACAhJfCg1TZXRKb2JTdGFycmVkEiMucmV4eGFyLmpvYi52MS5TZXRKb2JTdGFycmVkUmVxdWVzdBokLnJleHhhci5qb2IudjEuU2V0Sm9iU3RhcnJlZFJlc3BvbnNlIgOQAgISZQoPTGlzdFNpbWlsYXJKb2JzEiUucmV4eGFyLmpvYi52MS5MaXN0U2ltaWxhckpvYnNSZXF1ZXN0GiYucmV4eGFyLmpvYi52MS5MaXN0U2ltaWxhckpvYnNSZXNwb25zZSIDkAIBEmIKDkRpc21pc3NSZWRGbGFnEiQucmV4eGFyLmpvYi52MS5EaXNtaXNzUmVkRmxhZ1JlcXVlc3QaJS5yZXh4YXIuam9iLnYxLkRpc21pc3NSZWRGbGFnUmVzcG9uc2UiA5ACAhJoChBVbmRpc21pc3NSZWRGbGFnEiYucmV4eGFyLmpvYi52MS5VbmRpc21pc3NSZWRGbGFnUmVxdWVzdBonLnJleHhhci5qb2IudjEuVW5kaXNtaXNzUmVkRmxhZ1Jlc3BvbnNlIgOQAgJCxQEKEWNvbS5yZXh4YXIuam9iLnYxQghKb2JQcm90b1ABWlBnaXRodWIuY29tL1RoZUpva2Vyc1RoaWVmL3JleHhhci1qb2JodW50ZXIvYmFja2VuZC9nZW4vcHJvdG8vcmV4eGFyL2pvYi92MTtqb2J2MaICA1JKWKoCDVJleHhhci5Kb2IuVjHKAg1SZXh4YXJcSm9iXFYx4gIZUmV4eGFyXEpvYlxWMVxHUEJNZXRhZGF0YeoCD1JleHhhcjo6Sm9iOjpWMWIGcHJvdG8z", [file_google_protobuf_timestamp, file_rexxar_rules_v1_rules]);
 
 /**
  * @generated from message rexxar.job.v1.Job
@@ -141,6 +141,11 @@ export type Job = Message<"rexxar.job.v1.Job"> & {
    * @generated from field: bool company_disabled = 21;
    */
   companyDisabled: boolean;
+
+  /**
+   * @generated from field: bool starred = 22;
+   */
+  starred: boolean;
 };
 
 /**
@@ -618,6 +623,108 @@ export const UndismissRedFlagResponseSchema: GenMessage<UndismissRedFlagResponse
   messageDesc(file_rexxar_job_v1_job, 17);
 
 /**
+ * @generated from message rexxar.job.v1.SetJobStarredRequest
+ */
+export type SetJobStarredRequest = Message<"rexxar.job.v1.SetJobStarredRequest"> & {
+  /**
+   * @generated from field: int64 id = 1;
+   */
+  id: bigint;
+
+  /**
+   * @generated from field: bool starred = 2;
+   */
+  starred: boolean;
+};
+
+/**
+ * Describes the message rexxar.job.v1.SetJobStarredRequest.
+ * Use `create(SetJobStarredRequestSchema)` to create a new message.
+ */
+export const SetJobStarredRequestSchema: GenMessage<SetJobStarredRequest> = /*@__PURE__*/
+  messageDesc(file_rexxar_job_v1_job, 18);
+
+/**
+ * @generated from message rexxar.job.v1.SetJobStarredResponse
+ */
+export type SetJobStarredResponse = Message<"rexxar.job.v1.SetJobStarredResponse"> & {
+};
+
+/**
+ * Describes the message rexxar.job.v1.SetJobStarredResponse.
+ * Use `create(SetJobStarredResponseSchema)` to create a new message.
+ */
+export const SetJobStarredResponseSchema: GenMessage<SetJobStarredResponse> = /*@__PURE__*/
+  messageDesc(file_rexxar_job_v1_job, 19);
+
+/**
+ * @generated from message rexxar.job.v1.ListSimilarJobsRequest
+ */
+export type ListSimilarJobsRequest = Message<"rexxar.job.v1.ListSimilarJobsRequest"> & {
+  /**
+   * @generated from field: int64 id = 1;
+   */
+  id: bigint;
+};
+
+/**
+ * Describes the message rexxar.job.v1.ListSimilarJobsRequest.
+ * Use `create(ListSimilarJobsRequestSchema)` to create a new message.
+ */
+export const ListSimilarJobsRequestSchema: GenMessage<ListSimilarJobsRequest> = /*@__PURE__*/
+  messageDesc(file_rexxar_job_v1_job, 20);
+
+/**
+ * @generated from message rexxar.job.v1.ListSimilarJobsResponse
+ */
+export type ListSimilarJobsResponse = Message<"rexxar.job.v1.ListSimilarJobsResponse"> & {
+  /**
+   * The nearest first, at most 10.
+   *
+   * @generated from field: repeated rexxar.job.v1.SimilarJob jobs = 1;
+   */
+  jobs: SimilarJob[];
+
+  /**
+   * The Job has no vector yet, so there is nothing to compare.
+   *
+   * @generated from field: bool pending = 2;
+   */
+  pending: boolean;
+};
+
+/**
+ * Describes the message rexxar.job.v1.ListSimilarJobsResponse.
+ * Use `create(ListSimilarJobsResponseSchema)` to create a new message.
+ */
+export const ListSimilarJobsResponseSchema: GenMessage<ListSimilarJobsResponse> = /*@__PURE__*/
+  messageDesc(file_rexxar_job_v1_job, 21);
+
+/**
+ * @generated from message rexxar.job.v1.SimilarJob
+ */
+export type SimilarJob = Message<"rexxar.job.v1.SimilarJob"> & {
+  /**
+   * @generated from field: rexxar.job.v1.Job job = 1;
+   */
+  job?: Job | undefined;
+
+  /**
+   * Cosine similarity, at most 1.
+   *
+   * @generated from field: double similarity = 2;
+   */
+  similarity: number;
+};
+
+/**
+ * Describes the message rexxar.job.v1.SimilarJob.
+ * Use `create(SimilarJobSchema)` to create a new message.
+ */
+export const SimilarJobSchema: GenMessage<SimilarJob> = /*@__PURE__*/
+  messageDesc(file_rexxar_job_v1_job, 22);
+
+/**
  * @generated from enum rexxar.job.v1.RuleOutcome
  */
 export enum RuleOutcome {
@@ -728,6 +835,28 @@ export const JobService: GenService<{
     methodKind: "unary";
     input: typeof SetJobWorkModeRequestSchema;
     output: typeof SetJobWorkModeResponseSchema;
+  },
+  /**
+   * SetJobStarred marks a Job as interesting, or removes the mark. It needs
+   * embeddings.
+   *
+   * @generated from rpc rexxar.job.v1.JobService.SetJobStarred
+   */
+  setJobStarred: {
+    methodKind: "unary";
+    input: typeof SetJobStarredRequestSchema;
+    output: typeof SetJobStarredResponseSchema;
+  },
+  /**
+   * ListSimilarJobs returns the Open Jobs nearest to one Job. It needs
+   * embeddings.
+   *
+   * @generated from rpc rexxar.job.v1.JobService.ListSimilarJobs
+   */
+  listSimilarJobs: {
+    methodKind: "unary";
+    input: typeof ListSimilarJobsRequestSchema;
+    output: typeof ListSimilarJobsResponseSchema;
   },
   /**
    * @generated from rpc rexxar.job.v1.JobService.DismissRedFlag

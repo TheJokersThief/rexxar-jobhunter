@@ -1,0 +1,26 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "embed",
+    srcs = [
+        "embed.go",
+        "text.go",
+        "vector.go",
+    ],
+    importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/internal/embed",
+    visibility = ["//backend:__subpackages__"],
+    deps = [
+        "//backend/internal/queue",
+        "//backend/internal/store",
+    ],
+)
+
+go_test(
+    name = "embed_test",
+    srcs = [
+        "embed_test.go",
+        "text_test.go",
+    ],
+    embed = [":embed"],
+    deps = ["//backend/internal/store"],
+)

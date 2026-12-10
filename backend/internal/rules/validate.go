@@ -123,6 +123,11 @@ func validateRule(rule *rulesv1.Rule) error {
 				return fmt.Errorf("category: unknown value %q", v)
 			}
 		}
+	case *rulesv1.Rule_SimilarToStarred:
+		// Written so that a NaN fails.
+		if m := c.SimilarToStarred.GetMinSimilarity(); !(m > 0 && m <= 1) {
+			return errors.New("similarity: the minimum must be more than 0 and at most 1")
+		}
 	case *rulesv1.Rule_RedFlag:
 		switch m := c.RedFlag.GetMatch().(type) {
 		case *rulesv1.RedFlagCriterion_FlagId:

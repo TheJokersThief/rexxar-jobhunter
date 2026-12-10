@@ -21,8 +21,8 @@ func TestOpenMigratesAndReopens(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: Check: %v", attempt, err)
 		}
-		if version != 7 {
-			t.Errorf("%s: schema version = %d, want 7", attempt, version)
+		if version != 8 {
+			t.Errorf("%s: schema version = %d, want 8", attempt, version)
 		}
 		if err := s.Close(); err != nil {
 			t.Fatalf("%s: Close: %v", attempt, err)

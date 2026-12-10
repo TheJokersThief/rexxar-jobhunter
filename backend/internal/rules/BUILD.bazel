@@ -2,7 +2,10 @@ load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
 
 go_test(
     name = "rules_test",
-    srcs = ["rules_test.go"],
+    srcs = [
+        "rules_test.go",
+        "similarity_test.go",
+    ],
     deps = [
         ":rules",
         "//backend/gen/proto/rexxar/rules/v1:rules",

@@ -25,4 +25,6 @@ message GetStatusResponse {
   int64 dead_item_count = 5;
   // Absent before the first Poll.
   google.protobuf.Timestamp last_poll_time = 6;
+  // The server was started with embeddings on.
+  bool embeddings_enabled = 7;
 }

@@ -24,6 +24,11 @@ func WithClock(now func() time.Time) Option {
 	return func(s *service) { s.now = now }
 }
 
+// WithEmbeddings turns on stars and similarity, with the vectors of model.
+func WithEmbeddings(model string) Option {
+	return func(s *service) { s.model = model }
+}
+
 // Handler returns the route prefix and HTTP handler for JobService.
 func Handler(db *store.Store, options ...Option) (string, http.Handler) {
 	s := &service{db: db, now: time.Now}
@@ -37,6 +42,8 @@ type service struct {
 	db    *store.Store
 	now   func() time.Time
 	cache cache
+	// model is empty when embeddings are off.
+	model string
 }
 
 // checkJob rejects an id that is not the id of a Job.
@@ -78,6 +85,7 @@ func toProto(j store.ListedJob) *jobv1.Job {
 		Closed:          j.Closed,
 		Ignored:         j.Ignored,
 		CompanyDisabled: j.CompanyDisabled,
+		Starred:         j.Starred,
 	}
 }
 

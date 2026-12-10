@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"sync"
 	"syscall"
 	"time"
@@ -19,8 +20,10 @@ import (
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/access"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/ats"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/backup"
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/bge"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/companyapi"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/config"
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/embed"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/jobapi"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/localonly"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/normalize"
@@ -71,6 +74,12 @@ func run(cfg config.Config) error {
 		return err
 	}
 	slog.Info("queued stale Jobs", "count", queued)
+	// Items of an earlier run with embeddings on would wait forever.
+	if !cfg.Embeddings {
+		if err := db.DropEmbeds(ctx); err != nil {
+			return err
+		}
+	}
 
 	// The workers and the scheduler use the store, so they stop before it closes.
 	workCtx, stopWork := context.WithCancel(ctx)
@@ -87,6 +96,10 @@ func run(cfg config.Config) error {
 	}
 	startWorkers(workCtx, &workers, cfg, db, atsClient)
 	workers.Go(func() { backups.Run(workCtx, db.Snapshot) })
+	if cfg.Embeddings {
+		embeddings := embedService(cfg, db)
+		workers.Go(func() { embeddings.Run(workCtx) })
+	}
 
 	// The log gives the address in use, which differs from the setting when the port is 0.
 	listener, err := net.Listen("tcp", cfg.Addr)
@@ -94,7 +107,7 @@ func run(cfg config.Config) error {
 		return fmt.Errorf("listen: %w", err)
 	}
 	// The Host check needs the address in use: a name can resolve to loopback.
-	handler := localonly.Handler(listener.Addr().String(), routes(cfg.AccessToken, db, atsClient))
+	handler := localonly.Handler(listener.Addr().String(), routes(cfg, db, atsClient))
 	server := &http.Server{Handler: handler, ReadHeaderTimeout: 10 * time.Second}
 	failed := make(chan error, 1)
 	go func() { failed <- server.Serve(listener) }()
@@ -119,14 +132,40 @@ func run(cfg config.Config) error {
 
 // routes serves the Connect services, which need the token when one is set, and
 // the web UI.
-func routes(token string, db *store.Store, atsClient *ats.Client) http.Handler {
+func routes(cfg config.Config, db *store.Store, atsClient *ats.Client) http.Handler {
+	var systemOptions []system.Option
+	var jobOptions []jobapi.Option
+	if cfg.Embeddings {
+		systemOptions = append(systemOptions, system.WithEmbeddings())
+		jobOptions = append(jobOptions, jobapi.WithEmbeddings(bge.ID))
+	}
 	api := http.NewServeMux()
-	api.Handle(system.Handler(version, db))
+	api.Handle(system.Handler(version, db, systemOptions...))
 	api.Handle(companyapi.Handler(db, atsClient))
-	api.Handle(jobapi.Handler(db))
+	api.Handle(jobapi.Handler(db, jobOptions...))
 	api.Handle(rulesetapi.Handler(db))
 	api.Handle(pipelineapi.Handler(db))
-	return access.Handler(token, api, webui.Handler(webui.Files()))
+	return access.Handler(cfg.AccessToken, api, webui.Handler(webui.Files()))
+}
+
+// embedService embeds the Jobs with the local model, which it downloads first
+// if it is not there.
+func embedService(cfg config.Config, db *store.Store) *embed.Service {
+	dir := cfg.ModelPath
+	if dir == "" {
+		dir = filepath.Join(filepath.Dir(cfg.DBPath), "models", "bge-small-en-v1.5")
+	}
+	return &embed.Service{
+		Store: db,
+		Model: bge.ID,
+		Load: func(ctx context.Context) (embed.Embedder, error) {
+			model, err := bge.Load(ctx, dir)
+			if err != nil {
+				return nil, err
+			}
+			return model, nil
+		},
+	}
 }
 
 // startWorkers runs the queue workers and the poll scheduler until ctx ends.
