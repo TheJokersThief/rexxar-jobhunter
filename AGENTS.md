@@ -38,6 +38,9 @@ This file gives coding agents project-specific context. Keep it short and update
 - For a breaking change, put `!` before the colon.
 - A pull request title must be a Conventional Commit. The `PR title` check in CI fails if it is not.
 - Squash a pull request when you merge it. release-please makes the release notes from the titles on `main`.
+- A pull request that changes the frontend must show before and after screenshots in its body. Take "before" from `main` and "after" from the branch, with the same data and window size. Include a phone width if the phone view changes.
+- Keep screenshots out of the code branches. Push them to the `pr-screenshots` branch, in `pr-<number>/`, and link the `raw.githubusercontent.com` URLs.
+- The repository is public. Use test data only: no real Goals, access token or personal data in a screenshot.
 
 ## Agent Rules
 
