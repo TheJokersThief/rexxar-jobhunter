@@ -28,6 +28,10 @@ func ReadLimit() connect.HandlerOption { return connect.WithReadMaxBytes(maxRequ
 
 // Internal logs the cause and keeps it from the caller.
 func Internal(ctx context.Context, doing string, err error) error {
+	// A caller that leaves, such as a closed page, is not a fault of the server.
+	if errors.Is(err, context.Canceled) && errors.Is(ctx.Err(), context.Canceled) {
+		return connect.NewError(connect.CodeCanceled, context.Canceled)
+	}
 	slog.ErrorContext(ctx, doing, "error", err)
 	return connect.NewError(connect.CodeInternal, errors.New("internal error"))
 }

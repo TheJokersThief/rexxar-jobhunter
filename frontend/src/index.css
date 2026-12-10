@@ -178,6 +178,7 @@ footer {
 .drawer input,
 .drawer select,
 .drawer textarea {
+  box-sizing: border-box;
   font: inherit;
   max-width: 100%;
 }

@@ -87,6 +87,21 @@ func TestApplyPollDetailItemPayload(t *testing.T) {
 	}
 }
 
+func TestApplyPollQueuesNormalizeBeforeDetail(t *testing.T) {
+	s := openJobsStore(t)
+	cid := addCompany(t, s, "a")
+	jobs := []FetchedJob{{"a1", "u", []byte("a")}, {"a2", "u", []byte("b")}}
+	if _, err := s.ApplyPoll(t.Context(), cid, jobs, t0, true, true); err != nil {
+		t.Fatal(err)
+	}
+	for i, want := range []string{"normalize", "normalize", "detail", "detail"} {
+		item, err := s.ClaimWorkItem(t.Context(), []string{"normalize", "detail"}, t0, time.Minute)
+		if err != nil || item.Kind != want {
+			t.Fatalf("claim %d = %q, %v, want %s", i, item.Kind, err, want)
+		}
+	}
+}
+
 func TestApplyPollRevertedPayload(t *testing.T) {
 	s := openJobsStore(t)
 	cid := addCompany(t, s, "a")

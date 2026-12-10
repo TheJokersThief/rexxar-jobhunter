@@ -1,4 +1,5 @@
 // The calls that change Jobs and Rule Sets. Only one runs at a time.
+import { ConnectError } from "@connectrpc/connect";
 import { callUnaryMethod, createConnectQueryKey, useTransport } from "@connectrpc/connect-query";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { JobService } from "./gen/rexxar/job/v1/job_pb";
@@ -31,7 +32,7 @@ export function useJobActions(url: JobsUrl, editor: RuleDraft, selected: SavedRu
 
   return {
     busy: action.isPending,
-    failure: action.error?.message,
+    failure: action.error ? ConnectError.from(action.error).rawMessage : undefined,
     select: (value: string) => {
       action.reset();
       setList("rules", value);

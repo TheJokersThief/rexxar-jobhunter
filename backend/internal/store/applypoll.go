@@ -37,6 +37,12 @@ func (s *Store) ApplyPoll(ctx context.Context, companyID int64, jobs []FetchedJo
 		}
 		out.Results = append(out.Results, res)
 		seen = append(seen, j.ExternalID)
+	}
+
+	// The queue runs items in the order they were added. A detail item waits for
+	// the board, so all of them go after the normalize items, which give each Job
+	// its title at once.
+	for _, res := range out.Results {
 		if queueDetail && res.NewSnapshot {
 			// Raw SQL on the tx, like Enqueue, so the item commits with the poll.
 			if _, err := tx.ExecContext(ctx,
