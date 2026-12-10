@@ -415,9 +415,10 @@
     min-height: 44px;
     min-width: 44px;
   }
+  /* A list item keeps the mark that says that it opens. */
   #root .detail summary {
-    display: flex;
-    justify-content: flex-start;
+    display: list-item;
+    padding-block: 12px;
   }
   .filters label {
     padding-block: 12px;
