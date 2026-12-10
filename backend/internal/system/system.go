@@ -14,21 +14,34 @@ import (
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/store"
 )
 
+// Option changes what the service reports.
+type Option func(*service)
+
+// WithEmbeddings reports that embeddings are on.
+func WithEmbeddings() Option {
+	return func(s *service) { s.embeddings = true }
+}
+
 // Handler returns the route prefix and HTTP handler for SystemService.
-func Handler(version string, db *store.Store) (string, http.Handler) {
-	return systemv1connect.NewSystemServiceHandler(&service{version: version, db: db})
+func Handler(version string, db *store.Store, options ...Option) (string, http.Handler) {
+	s := &service{version: version, db: db}
+	for _, option := range options {
+		option(s)
+	}
+	return systemv1connect.NewSystemServiceHandler(s)
 }
 
 type service struct {
-	version string
-	db      *store.Store
+	version    string
+	db         *store.Store
+	embeddings bool
 }
 
 func (s *service) GetStatus(
 	ctx context.Context,
 	_ *connect.Request[systemv1.GetStatusRequest],
 ) (*connect.Response[systemv1.GetStatusResponse], error) {
-	res := &systemv1.GetStatusResponse{Version: s.version}
+	res := &systemv1.GetStatusResponse{Version: s.version, EmbeddingsEnabled: s.embeddings}
 
 	schema, err := s.db.Check(ctx)
 	if err != nil {

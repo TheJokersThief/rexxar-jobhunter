@@ -8,6 +8,7 @@ go_library(
         "jobapi.go",
         "list.go",
         "overrides.go",
+        "similar.go",
     ],
     importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/internal/jobapi",
     visibility = ["//backend:__subpackages__"],
@@ -16,6 +17,7 @@ go_library(
         "//backend/gen/proto/rexxar/job/v1/jobv1connect",
         "//backend/gen/proto/rexxar/rules/v1:rules",
         "//backend/internal/api",
+        "//backend/internal/embed",
         "//backend/internal/normalize",
         "//backend/internal/rules",
         "//backend/internal/store",
@@ -33,6 +35,7 @@ go_test(
         "e2e_test.go",
         "jobapi_test.go",
         "scoring_test.go",
+        "similar_test.go",
     ],
     deps = [
         ":jobapi",

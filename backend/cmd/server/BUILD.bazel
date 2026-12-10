@@ -9,8 +9,10 @@ go_library(
         "//backend/internal/access",
         "//backend/internal/ats",
         "//backend/internal/backup",
+        "//backend/internal/bge",
         "//backend/internal/companyapi",
         "//backend/internal/config",
+        "//backend/internal/embed",
         "//backend/internal/jobapi",
         "//backend/internal/localonly",
         "//backend/internal/normalize",
@@ -32,7 +34,10 @@ go_binary(
 
 go_test(
     name = "server_test",
-    srcs = ["main_test.go"],
+    srcs = [
+        "embeddings_test.go",
+        "main_test.go",
+    ],
     data = [
         ":server",
         "//frontend:build",
@@ -43,7 +48,10 @@ go_test(
         "SERVER_BINARY": "$(rootpath :server)",
     },
     deps = [
+        "//backend/gen/proto/rexxar/rules/v1:rules",
         "//backend/internal/ats",
+        "//backend/internal/config",
+        "//backend/internal/normalize",
         "//backend/internal/store",
         "@org_golang_google_protobuf//reflect/protoreflect",
         "@org_golang_google_protobuf//reflect/protoregistry",

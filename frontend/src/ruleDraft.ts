@@ -9,7 +9,14 @@ import {
   RuleSchema,
 } from "./gen/rexxar/rules/v1/rules_pb";
 
-export type RuleType = "age" | "location" | "title" | "salary" | "category" | "redFlag";
+export type RuleType =
+  | "age"
+  | "location"
+  | "title"
+  | "salary"
+  | "category"
+  | "redFlag"
+  | "similarToStarred";
 
 // Inputs hold text, so a value can be empty or wrong while the user types it.
 export interface DraftRule {
@@ -34,6 +41,7 @@ export interface DraftRule {
   flagBy: "severity" | "id";
   severity: RedFlagSeverity;
   flagId: string;
+  minSimilarity: string;
 }
 
 export const dimensions = [
@@ -84,6 +92,7 @@ export function newRule(): DraftRule {
     flagBy: "severity",
     severity: RedFlagSeverity.HIGH,
     flagId: "",
+    minSimilarity: "0.85",
   };
 }
 
@@ -127,6 +136,12 @@ export function toDraft(rule: Rule): DraftRule {
         type: "category",
         dimension: criterion.value.dimension,
         values: [...criterion.value.values],
+      };
+    case "similarToStarred":
+      return {
+        ...draft,
+        type: "similarToStarred",
+        minSimilarity: String(criterion.value.minSimilarity),
       };
     case "redFlag": {
       const { match } = criterion.value;
@@ -198,6 +213,14 @@ const criteria: Record<RuleType, (draft: DraftRule) => Criterion | string> = {
     if (values.length === 0) return "Select a value.";
     return { case: "category", value: { dimension, values } };
   },
+  similarToStarred: ({ minSimilarity }) => {
+    const least = Number(minSimilarity);
+    // Written so that a text which is no number fails.
+    if (!(least > 0 && least <= 1)) {
+      return "Enter the minimum similarity: more than 0 and at most 1.";
+    }
+    return { case: "similarToStarred", value: { minSimilarity: least } };
+  },
   redFlag: ({ flagBy, severity, flagId }) => {
     if (flagBy === "severity") {
       return { case: "redFlag", value: { match: { case: "minSeverity", value: severity } } };
@@ -244,6 +267,8 @@ export function describe({ criterion }: Rule): string {
       const dimension = dimensions.find((d) => d.id === criterion.value.dimension);
       return `${dimension?.label}: ${criterion.value.values.join(", ")}`;
     }
+    case "similarToStarred":
+      return `similar to starred ≥ ${criterion.value.minSimilarity}`;
     case "redFlag": {
       const { match } = criterion.value;
       if (match.case === "flagId") return `red flag ${match.value}`;

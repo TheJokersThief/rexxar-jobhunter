@@ -5,6 +5,7 @@ import { type Job, RuleOutcome } from "./gen/rexxar/job/v1/job_pb";
 import { type Rule, RuleKind } from "./gen/rexxar/rules/v1/rules_pb";
 import { PostingLink } from "./PostingLink";
 import { describe } from "./ruleDraft";
+import { StarButton } from "./StarButton";
 
 const DAY = 24 * 60 * 60 * 1000;
 const NEW_FOR = 3 * DAY;
@@ -89,6 +90,7 @@ export function JobCard({ job, rules, busy, onIgnore }: Props) {
       >
         {job.ignored ? "Un-ignore" : "Ignore"}
       </button>
+      <StarButton job={job} />
     </article>
   );
 }

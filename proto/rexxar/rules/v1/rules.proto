@@ -25,6 +25,7 @@ message Rule {
     SalaryCriterion salary = 7;
     CategoryCriterion category = 8;
     RedFlagCriterion red_flag = 9;
+    SimilarityCriterion similar_to_starred = 10;
   }
 }
 
@@ -36,6 +37,14 @@ enum RuleKind {
   RULE_KIND_EXCLUDE = 2;
   // A Job that matches gets the weight added to its Score.
   RULE_KIND_WEIGHT = 3;
+}
+
+// SimilarityCriterion matches a Job whose highest cosine similarity to a
+// starred Job is at least min_similarity. Without embeddings every Job is
+// unknown.
+message SimilarityCriterion {
+  // More than 0 and at most 1.
+  double min_similarity = 1;
 }
 
 // AgeCriterion matches a Job whose age basis is at most max_days old.

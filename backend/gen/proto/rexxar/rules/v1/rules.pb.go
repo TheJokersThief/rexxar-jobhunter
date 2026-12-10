@@ -259,6 +259,7 @@ type Rule struct {
 	//	*Rule_Salary
 	//	*Rule_Category
 	//	*Rule_RedFlag
+	//	*Rule_SimilarToStarred
 	Criterion     isRule_Criterion `protobuf_oneof:"criterion"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -376,6 +377,15 @@ func (x *Rule) GetRedFlag() *RedFlagCriterion {
 	return nil
 }
 
+func (x *Rule) GetSimilarToStarred() *SimilarityCriterion {
+	if x != nil {
+		if x, ok := x.Criterion.(*Rule_SimilarToStarred); ok {
+			return x.SimilarToStarred
+		}
+	}
+	return nil
+}
+
 type isRule_Criterion interface {
 	isRule_Criterion()
 }
@@ -404,6 +414,10 @@ type Rule_RedFlag struct {
 	RedFlag *RedFlagCriterion `protobuf:"bytes,9,opt,name=red_flag,json=redFlag,proto3,oneof"`
 }
 
+type Rule_SimilarToStarred struct {
+	SimilarToStarred *SimilarityCriterion `protobuf:"bytes,10,opt,name=similar_to_starred,json=similarToStarred,proto3,oneof"`
+}
+
 func (*Rule_Age) isRule_Criterion() {}
 
 func (*Rule_Location) isRule_Criterion() {}
@@ -416,6 +430,56 @@ func (*Rule_Category) isRule_Criterion() {}
 
 func (*Rule_RedFlag) isRule_Criterion() {}
 
+func (*Rule_SimilarToStarred) isRule_Criterion() {}
+
+// SimilarityCriterion matches a Job whose highest cosine similarity to a
+// starred Job is at least min_similarity. Without embeddings every Job is
+// unknown.
+type SimilarityCriterion struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// More than 0 and at most 1.
+	MinSimilarity float64 `protobuf:"fixed64,1,opt,name=min_similarity,json=minSimilarity,proto3" json:"min_similarity,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SimilarityCriterion) Reset() {
+	*x = SimilarityCriterion{}
+	mi := &file_rexxar_rules_v1_rules_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SimilarityCriterion) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SimilarityCriterion) ProtoMessage() {}
+
+func (x *SimilarityCriterion) ProtoReflect() protoreflect.Message {
+	mi := &file_rexxar_rules_v1_rules_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SimilarityCriterion.ProtoReflect.Descriptor instead.
+func (*SimilarityCriterion) Descriptor() ([]byte, []int) {
+	return file_rexxar_rules_v1_rules_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *SimilarityCriterion) GetMinSimilarity() float64 {
+	if x != nil {
+		return x.MinSimilarity
+	}
+	return 0
+}
+
 // AgeCriterion matches a Job whose age basis is at most max_days old.
 type AgeCriterion struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -426,7 +490,7 @@ type AgeCriterion struct {
 
 func (x *AgeCriterion) Reset() {
 	*x = AgeCriterion{}
-	mi := &file_rexxar_rules_v1_rules_proto_msgTypes[2]
+	mi := &file_rexxar_rules_v1_rules_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -438,7 +502,7 @@ func (x *AgeCriterion) String() string {
 func (*AgeCriterion) ProtoMessage() {}
 
 func (x *AgeCriterion) ProtoReflect() protoreflect.Message {
-	mi := &file_rexxar_rules_v1_rules_proto_msgTypes[2]
+	mi := &file_rexxar_rules_v1_rules_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -451,7 +515,7 @@ func (x *AgeCriterion) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgeCriterion.ProtoReflect.Descriptor instead.
 func (*AgeCriterion) Descriptor() ([]byte, []int) {
-	return file_rexxar_rules_v1_rules_proto_rawDescGZIP(), []int{2}
+	return file_rexxar_rules_v1_rules_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *AgeCriterion) GetMaxDays() int32 {
@@ -479,7 +543,7 @@ type LocationCriterion struct {
 
 func (x *LocationCriterion) Reset() {
 	*x = LocationCriterion{}
-	mi := &file_rexxar_rules_v1_rules_proto_msgTypes[3]
+	mi := &file_rexxar_rules_v1_rules_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -491,7 +555,7 @@ func (x *LocationCriterion) String() string {
 func (*LocationCriterion) ProtoMessage() {}
 
 func (x *LocationCriterion) ProtoReflect() protoreflect.Message {
-	mi := &file_rexxar_rules_v1_rules_proto_msgTypes[3]
+	mi := &file_rexxar_rules_v1_rules_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -504,7 +568,7 @@ func (x *LocationCriterion) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LocationCriterion.ProtoReflect.Descriptor instead.
 func (*LocationCriterion) Descriptor() ([]byte, []int) {
-	return file_rexxar_rules_v1_rules_proto_rawDescGZIP(), []int{3}
+	return file_rexxar_rules_v1_rules_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *LocationCriterion) GetCountries() []string {
@@ -547,7 +611,7 @@ type TitleCriterion struct {
 
 func (x *TitleCriterion) Reset() {
 	*x = TitleCriterion{}
-	mi := &file_rexxar_rules_v1_rules_proto_msgTypes[4]
+	mi := &file_rexxar_rules_v1_rules_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -559,7 +623,7 @@ func (x *TitleCriterion) String() string {
 func (*TitleCriterion) ProtoMessage() {}
 
 func (x *TitleCriterion) ProtoReflect() protoreflect.Message {
-	mi := &file_rexxar_rules_v1_rules_proto_msgTypes[4]
+	mi := &file_rexxar_rules_v1_rules_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -572,7 +636,7 @@ func (x *TitleCriterion) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TitleCriterion.ProtoReflect.Descriptor instead.
 func (*TitleCriterion) Descriptor() ([]byte, []int) {
-	return file_rexxar_rules_v1_rules_proto_rawDescGZIP(), []int{4}
+	return file_rexxar_rules_v1_rules_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *TitleCriterion) GetValues() []string {
@@ -602,7 +666,7 @@ type SalaryCriterion struct {
 
 func (x *SalaryCriterion) Reset() {
 	*x = SalaryCriterion{}
-	mi := &file_rexxar_rules_v1_rules_proto_msgTypes[5]
+	mi := &file_rexxar_rules_v1_rules_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -614,7 +678,7 @@ func (x *SalaryCriterion) String() string {
 func (*SalaryCriterion) ProtoMessage() {}
 
 func (x *SalaryCriterion) ProtoReflect() protoreflect.Message {
-	mi := &file_rexxar_rules_v1_rules_proto_msgTypes[5]
+	mi := &file_rexxar_rules_v1_rules_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -627,7 +691,7 @@ func (x *SalaryCriterion) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SalaryCriterion.ProtoReflect.Descriptor instead.
 func (*SalaryCriterion) Descriptor() ([]byte, []int) {
-	return file_rexxar_rules_v1_rules_proto_rawDescGZIP(), []int{5}
+	return file_rexxar_rules_v1_rules_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *SalaryCriterion) GetMinAmount() int64 {
@@ -658,7 +722,7 @@ type CategoryCriterion struct {
 
 func (x *CategoryCriterion) Reset() {
 	*x = CategoryCriterion{}
-	mi := &file_rexxar_rules_v1_rules_proto_msgTypes[6]
+	mi := &file_rexxar_rules_v1_rules_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -670,7 +734,7 @@ func (x *CategoryCriterion) String() string {
 func (*CategoryCriterion) ProtoMessage() {}
 
 func (x *CategoryCriterion) ProtoReflect() protoreflect.Message {
-	mi := &file_rexxar_rules_v1_rules_proto_msgTypes[6]
+	mi := &file_rexxar_rules_v1_rules_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -683,7 +747,7 @@ func (x *CategoryCriterion) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CategoryCriterion.ProtoReflect.Descriptor instead.
 func (*CategoryCriterion) Descriptor() ([]byte, []int) {
-	return file_rexxar_rules_v1_rules_proto_rawDescGZIP(), []int{6}
+	return file_rexxar_rules_v1_rules_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *CategoryCriterion) GetDimension() CategoryDimension {
@@ -714,7 +778,7 @@ type RedFlagCriterion struct {
 
 func (x *RedFlagCriterion) Reset() {
 	*x = RedFlagCriterion{}
-	mi := &file_rexxar_rules_v1_rules_proto_msgTypes[7]
+	mi := &file_rexxar_rules_v1_rules_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -726,7 +790,7 @@ func (x *RedFlagCriterion) String() string {
 func (*RedFlagCriterion) ProtoMessage() {}
 
 func (x *RedFlagCriterion) ProtoReflect() protoreflect.Message {
-	mi := &file_rexxar_rules_v1_rules_proto_msgTypes[7]
+	mi := &file_rexxar_rules_v1_rules_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -739,7 +803,7 @@ func (x *RedFlagCriterion) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RedFlagCriterion.ProtoReflect.Descriptor instead.
 func (*RedFlagCriterion) Descriptor() ([]byte, []int) {
-	return file_rexxar_rules_v1_rules_proto_rawDescGZIP(), []int{7}
+	return file_rexxar_rules_v1_rules_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *RedFlagCriterion) GetMatch() isRedFlagCriterion_Match {
@@ -793,7 +857,7 @@ const file_rexxar_rules_v1_rules_proto_rawDesc = "" +
 	"\aRuleSet\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12%\n" +
 	"\x0eschema_version\x18\x02 \x01(\x05R\rschemaVersion\x12+\n" +
-	"\x05rules\x18\x03 \x03(\v2\x15.rexxar.rules.v1.RuleR\x05rules\"\xef\x03\n" +
+	"\x05rules\x18\x03 \x03(\v2\x15.rexxar.rules.v1.RuleR\x05rules\"\xc5\x04\n" +
 	"\x04Rule\x12-\n" +
 	"\x04kind\x18\x01 \x01(\x0e2\x19.rexxar.rules.v1.RuleKindR\x04kind\x12'\n" +
 	"\x0finclude_unknown\x18\x02 \x01(\bR\x0eincludeUnknown\x12\x16\n" +
@@ -803,8 +867,12 @@ const file_rexxar_rules_v1_rules_proto_rawDesc = "" +
 	"\x05title\x18\x06 \x01(\v2\x1f.rexxar.rules.v1.TitleCriterionH\x00R\x05title\x12:\n" +
 	"\x06salary\x18\a \x01(\v2 .rexxar.rules.v1.SalaryCriterionH\x00R\x06salary\x12@\n" +
 	"\bcategory\x18\b \x01(\v2\".rexxar.rules.v1.CategoryCriterionH\x00R\bcategory\x12>\n" +
-	"\bred_flag\x18\t \x01(\v2!.rexxar.rules.v1.RedFlagCriterionH\x00R\aredFlagB\v\n" +
-	"\tcriterion\")\n" +
+	"\bred_flag\x18\t \x01(\v2!.rexxar.rules.v1.RedFlagCriterionH\x00R\aredFlag\x12T\n" +
+	"\x12similar_to_starred\x18\n" +
+	" \x01(\v2$.rexxar.rules.v1.SimilarityCriterionH\x00R\x10similarToStarredB\v\n" +
+	"\tcriterion\"<\n" +
+	"\x13SimilarityCriterion\x12%\n" +
+	"\x0emin_similarity\x18\x01 \x01(\x01R\rminSimilarity\")\n" +
 	"\fAgeCriterion\x12\x19\n" +
 	"\bmax_days\x18\x01 \x01(\x05R\amaxDays\"\x82\x01\n" +
 	"\x11LocationCriterion\x12\x1c\n" +
@@ -858,36 +926,38 @@ func file_rexxar_rules_v1_rules_proto_rawDescGZIP() []byte {
 }
 
 var file_rexxar_rules_v1_rules_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_rexxar_rules_v1_rules_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_rexxar_rules_v1_rules_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_rexxar_rules_v1_rules_proto_goTypes = []any{
-	(RuleKind)(0),             // 0: rexxar.rules.v1.RuleKind
-	(CategoryDimension)(0),    // 1: rexxar.rules.v1.CategoryDimension
-	(RedFlagSeverity)(0),      // 2: rexxar.rules.v1.RedFlagSeverity
-	(*RuleSet)(nil),           // 3: rexxar.rules.v1.RuleSet
-	(*Rule)(nil),              // 4: rexxar.rules.v1.Rule
-	(*AgeCriterion)(nil),      // 5: rexxar.rules.v1.AgeCriterion
-	(*LocationCriterion)(nil), // 6: rexxar.rules.v1.LocationCriterion
-	(*TitleCriterion)(nil),    // 7: rexxar.rules.v1.TitleCriterion
-	(*SalaryCriterion)(nil),   // 8: rexxar.rules.v1.SalaryCriterion
-	(*CategoryCriterion)(nil), // 9: rexxar.rules.v1.CategoryCriterion
-	(*RedFlagCriterion)(nil),  // 10: rexxar.rules.v1.RedFlagCriterion
+	(RuleKind)(0),               // 0: rexxar.rules.v1.RuleKind
+	(CategoryDimension)(0),      // 1: rexxar.rules.v1.CategoryDimension
+	(RedFlagSeverity)(0),        // 2: rexxar.rules.v1.RedFlagSeverity
+	(*RuleSet)(nil),             // 3: rexxar.rules.v1.RuleSet
+	(*Rule)(nil),                // 4: rexxar.rules.v1.Rule
+	(*SimilarityCriterion)(nil), // 5: rexxar.rules.v1.SimilarityCriterion
+	(*AgeCriterion)(nil),        // 6: rexxar.rules.v1.AgeCriterion
+	(*LocationCriterion)(nil),   // 7: rexxar.rules.v1.LocationCriterion
+	(*TitleCriterion)(nil),      // 8: rexxar.rules.v1.TitleCriterion
+	(*SalaryCriterion)(nil),     // 9: rexxar.rules.v1.SalaryCriterion
+	(*CategoryCriterion)(nil),   // 10: rexxar.rules.v1.CategoryCriterion
+	(*RedFlagCriterion)(nil),    // 11: rexxar.rules.v1.RedFlagCriterion
 }
 var file_rexxar_rules_v1_rules_proto_depIdxs = []int32{
 	4,  // 0: rexxar.rules.v1.RuleSet.rules:type_name -> rexxar.rules.v1.Rule
 	0,  // 1: rexxar.rules.v1.Rule.kind:type_name -> rexxar.rules.v1.RuleKind
-	5,  // 2: rexxar.rules.v1.Rule.age:type_name -> rexxar.rules.v1.AgeCriterion
-	6,  // 3: rexxar.rules.v1.Rule.location:type_name -> rexxar.rules.v1.LocationCriterion
-	7,  // 4: rexxar.rules.v1.Rule.title:type_name -> rexxar.rules.v1.TitleCriterion
-	8,  // 5: rexxar.rules.v1.Rule.salary:type_name -> rexxar.rules.v1.SalaryCriterion
-	9,  // 6: rexxar.rules.v1.Rule.category:type_name -> rexxar.rules.v1.CategoryCriterion
-	10, // 7: rexxar.rules.v1.Rule.red_flag:type_name -> rexxar.rules.v1.RedFlagCriterion
-	1,  // 8: rexxar.rules.v1.CategoryCriterion.dimension:type_name -> rexxar.rules.v1.CategoryDimension
-	2,  // 9: rexxar.rules.v1.RedFlagCriterion.min_severity:type_name -> rexxar.rules.v1.RedFlagSeverity
-	10, // [10:10] is the sub-list for method output_type
-	10, // [10:10] is the sub-list for method input_type
-	10, // [10:10] is the sub-list for extension type_name
-	10, // [10:10] is the sub-list for extension extendee
-	0,  // [0:10] is the sub-list for field type_name
+	6,  // 2: rexxar.rules.v1.Rule.age:type_name -> rexxar.rules.v1.AgeCriterion
+	7,  // 3: rexxar.rules.v1.Rule.location:type_name -> rexxar.rules.v1.LocationCriterion
+	8,  // 4: rexxar.rules.v1.Rule.title:type_name -> rexxar.rules.v1.TitleCriterion
+	9,  // 5: rexxar.rules.v1.Rule.salary:type_name -> rexxar.rules.v1.SalaryCriterion
+	10, // 6: rexxar.rules.v1.Rule.category:type_name -> rexxar.rules.v1.CategoryCriterion
+	11, // 7: rexxar.rules.v1.Rule.red_flag:type_name -> rexxar.rules.v1.RedFlagCriterion
+	5,  // 8: rexxar.rules.v1.Rule.similar_to_starred:type_name -> rexxar.rules.v1.SimilarityCriterion
+	1,  // 9: rexxar.rules.v1.CategoryCriterion.dimension:type_name -> rexxar.rules.v1.CategoryDimension
+	2,  // 10: rexxar.rules.v1.RedFlagCriterion.min_severity:type_name -> rexxar.rules.v1.RedFlagSeverity
+	11, // [11:11] is the sub-list for method output_type
+	11, // [11:11] is the sub-list for method input_type
+	11, // [11:11] is the sub-list for extension type_name
+	11, // [11:11] is the sub-list for extension extendee
+	0,  // [0:11] is the sub-list for field type_name
 }
 
 func init() { file_rexxar_rules_v1_rules_proto_init() }
@@ -902,9 +972,10 @@ func file_rexxar_rules_v1_rules_proto_init() {
 		(*Rule_Salary)(nil),
 		(*Rule_Category)(nil),
 		(*Rule_RedFlag)(nil),
+		(*Rule_SimilarToStarred)(nil),
 	}
-	file_rexxar_rules_v1_rules_proto_msgTypes[5].OneofWrappers = []any{}
-	file_rexxar_rules_v1_rules_proto_msgTypes[7].OneofWrappers = []any{
+	file_rexxar_rules_v1_rules_proto_msgTypes[6].OneofWrappers = []any{}
+	file_rexxar_rules_v1_rules_proto_msgTypes[8].OneofWrappers = []any{
 		(*RedFlagCriterion_MinSeverity)(nil),
 		(*RedFlagCriterion_FlagId)(nil),
 	}
@@ -914,7 +985,7 @@ func file_rexxar_rules_v1_rules_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_rexxar_rules_v1_rules_proto_rawDesc), len(file_rexxar_rules_v1_rules_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   8,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

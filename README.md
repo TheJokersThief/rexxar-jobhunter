@@ -36,8 +36,8 @@ Set these with a flag or an environment variable. A variable overrides its flag.
 | `-backup-keep`    | `REXXAR_BACKUP_KEEP`    | `7`              | The number of backups of each kind to keep. The minimum is 1.      |
 | `-per-host-limit` | `REXXAR_PER_HOST_LIMIT` | `1`              | The number of requests to one host at the same time, from 1 to 32. |
 | `-poll-interval`  | `REXXAR_POLL_INTERVAL`  | `6h`             | The poll interval of a Company that has none. The minimum is `1m`. |
-| `-embeddings`     | `REXXAR_EMBEDDINGS`     | `false`          | Enables embeddings. Not used yet.                                  |
-| `-model-path`     | `REXXAR_MODEL_PATH`     |                  | The path of the embedding model file. Not used yet.                |
+| `-embeddings`     | `REXXAR_EMBEDDINGS`     | `false`          | Enables embeddings. See [Embeddings](#embeddings).                 |
+| `-model-path`     | `REXXAR_MODEL_PATH`     |                  | The directory of the embedding model.                              |
 | `-llm-provider`   | `REXXAR_LLM_PROVIDER`   |                  | The LLM provider. Not used yet.                                    |
 | `-llm-model`      | `REXXAR_LLM_MODEL`      |                  | The LLM model. Needs a provider. Not used yet.                     |
 | `-llm-base-url`   | `REXXAR_LLM_BASE_URL`   |                  | The base URL of the LLM API. Needs a provider. Not used yet.       |
@@ -52,6 +52,27 @@ Secrets have no flag. Set the variable, or set the variable with `_FILE` added t
 | --------------------- | ------------------------------------- |
 | `REXXAR_ACCESS_TOKEN` | The shared access token.              |
 | `REXXAR_LLM_API_KEY`  | The key of the LLM API. Not used yet. |
+
+## Embeddings
+
+Embeddings compare Jobs by their text. They add "More like this" on a Job, star marks, and the "similar to starred" Rule. They are off by default.
+
+Only this setting turns them on. Start the server with the flag or the variable:
+
+```sh
+rexxar-server -embeddings
+REXXAR_EMBEDDINGS=true rexxar-server
+```
+
+With Docker Compose, add `REXXAR_EMBEDDINGS: "true"` under `environment`.
+
+The first start downloads the model `bge-small-en-v1.5` (about 135 MB) from Hugging Face and checks each file against a fixed checksum. After that, the model runs on your computer, and no Job text leaves it. If the download fails, the server continues to run and tries again later.
+
+The model directory is `models/bge-small-en-v1.5` next to the database. Set `-model-path` to use a different directory. A model directory alone does not turn embeddings on.
+
+If you turn embeddings off again, the vectors and star marks stay in the database. A saved "similar to starred" Rule stays, and every Job is unknown to it.
+
+The server embeds the Jobs in the background. It needs approximately 1.5 GB of memory. On 10 threads of an Apple M4 it embeds approximately 2 Jobs each second. With 2 threads it embeds fewer than 1 each second.
 
 ## Access
 

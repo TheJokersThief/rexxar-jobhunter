@@ -153,6 +153,9 @@ func (s *service) ranked(ctx context.Context, set *rulesv1.RuleSet, msg *jobv1.L
 	if err != nil {
 		return nil, api.Internal(ctx, "list jobs", err)
 	}
+	if err := s.addSimilarity(ctx, set, filter, loaded); err != nil {
+		return nil, api.Internal(ctx, "list jobs", err)
+	}
 	results, err := rules.Evaluate(set, loaded, now)
 	if err != nil {
 		return nil, api.Internal(ctx, "score jobs", err)

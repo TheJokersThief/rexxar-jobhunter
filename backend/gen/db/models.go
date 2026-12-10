@@ -83,6 +83,15 @@ type JobDismissedRedFlag struct {
 	FlagID string
 }
 
+type JobEmbedding struct {
+	JobID      int64
+	Model      string
+	Dimension  int64
+	Vector     []byte
+	SourceHash string
+	Stale      int64
+}
+
 type JobLocation struct {
 	JobID    int64
 	Position int64
@@ -105,6 +114,10 @@ type JobRedFlag struct {
 	Severity string
 	Reason   string
 	Evidence string
+}
+
+type JobStar struct {
+	JobID int64
 }
 
 type RuleSet struct {

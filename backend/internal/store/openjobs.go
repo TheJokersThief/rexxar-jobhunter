@@ -35,6 +35,7 @@ type ListedJob struct {
 	Closed          bool
 	Ignored         bool
 	CompanyDisabled bool
+	Starred         bool
 }
 
 // JobFilter says which of the Jobs that are hidden by default to include.
@@ -148,13 +149,14 @@ func (s *Store) JobsByID(ctx context.Context, ids []int64) ([]ListedJob, error) 
 	err := s.each(ctx, `SELECT j.id, j.company_id, c.name, j.title, j.url, j.department,
 		j.salary_min, j.salary_max, j.salary_currency, j.employment_type, j.first_seen_at,
 		COALESCE(j.board_created_at, j.first_seen_at), `+effectiveWorkMode+`,
-		j.state = 'closed', COALESCE(o.ignored, 0), c.enabled = 0`+jobTables+`WHERE j.id IN`+in,
+		j.state = 'closed', COALESCE(o.ignored, 0), c.enabled = 0,
+		EXISTS (SELECT 1 FROM job_stars s WHERE s.job_id = j.id)`+jobTables+`WHERE j.id IN`+in,
 		args, func(rows *sql.Rows) error {
 			var j ListedJob
 			var firstSeen, ageBasis string
 			if err := rows.Scan(&j.ID, &j.CompanyID, &j.CompanyName, &j.Title, &j.URL, &j.Department,
 				&j.SalaryMin, &j.SalaryMax, &j.SalaryCurrency, &j.EmploymentType, &firstSeen, &ageBasis,
-				&j.WorkMode, &j.Closed, &j.Ignored, &j.CompanyDisabled); err != nil {
+				&j.WorkMode, &j.Closed, &j.Ignored, &j.CompanyDisabled, &j.Starred); err != nil {
 				return err
 			}
 			var err error
