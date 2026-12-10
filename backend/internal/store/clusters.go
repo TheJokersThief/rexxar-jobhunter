@@ -46,22 +46,22 @@ func (s *Store) EmbeddedJobs(ctx context.Context, model string) (map[int64]bool,
 	return out, nil
 }
 
-// EachJobText calls visit with the title and description of each of these Jobs.
-// It holds one of them at a time.
-func (s *Store) EachJobText(ctx context.Context, ids []int64, visit func(id int64, title, description string)) error {
+// EachJobText calls visit with the Company, title and description of each of
+// these Jobs. It holds one of them at a time.
+func (s *Store) EachJobText(ctx context.Context, ids []int64, visit func(id, company int64, title, description string)) error {
 	for chunk := range slices.Chunk(ids, idsPerQuery) {
 		args := make([]any, len(chunk))
 		for i, id := range chunk {
 			args[i] = id
 		}
-		err := s.each(ctx, `SELECT id, title, description FROM jobs WHERE id IN (?`+
+		err := s.each(ctx, `SELECT id, company_id, title, description FROM jobs WHERE id IN (?`+
 			strings.Repeat(", ?", len(chunk)-1)+`) ORDER BY id`, args, func(rows *sql.Rows) error {
-			var id int64
+			var id, company int64
 			var title, description string
-			if err := rows.Scan(&id, &title, &description); err != nil {
+			if err := rows.Scan(&id, &company, &title, &description); err != nil {
 				return err
 			}
-			visit(id, title, description)
+			visit(id, company, title, description)
 			return nil
 		})
 		if err != nil {

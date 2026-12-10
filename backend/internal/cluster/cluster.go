@@ -239,13 +239,21 @@ func (s *Service) compute(ctx context.Context) (*Snapshot, error) {
 		return out, nil
 	}
 
+	// The first read finds what each Company repeats, and the second leaves it out.
+	repeated := newBoilerplate()
+	err = s.Store.EachJobText(ctx, ids, func(_, company int64, _, description string) {
+		repeated.count(company, description)
+	})
+	if err != nil {
+		return nil, err
+	}
 	words := newLabeler(len(grouped))
-	err = s.Store.EachJobText(ctx, ids, func(id int64, title, description string) {
+	err = s.Store.EachJobText(ctx, ids, func(id, company int64, title, description string) {
 		c, ok := clusterOf[id]
 		if !ok {
 			c = -1
 		}
-		words.add(c, title, description)
+		words.add(c, title, repeated.strip(company, description))
 	})
 	if err != nil {
 		return nil, err
