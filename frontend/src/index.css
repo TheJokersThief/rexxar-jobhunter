@@ -263,14 +263,14 @@
   font-weight: 600;
   cursor: pointer;
 }
-.why li {
+ul.why > li {
   display: grid;
   grid-template-columns: 20px minmax(0, 1fr) auto;
   gap: 8px;
   font-size: var(--mantine-font-size-sm);
   color: var(--mantine-color-dimmed);
 }
-.why li.matched {
+ul.why > li.matched {
   color: var(--mantine-color-text);
 }
 .points {
