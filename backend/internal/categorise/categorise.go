@@ -10,6 +10,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode"
 	"unicode/utf8"
 
 	"go.yaml.in/yaml/v3"
@@ -146,8 +147,10 @@ func first(text string, matchers []*regexp.Regexp) []int {
 	return best
 }
 
-// evidence is the match with a little text on each side, on one line.
+// evidence is the match with a little text on each side, on one line. It is cut
+// between words.
 func evidence(text string, from, to int) string {
+	start, end := from, to
 	for range contextRunes {
 		if from > 0 {
 			_, n := utf8.DecodeLastRuneInString(text[:from])
@@ -156,6 +159,17 @@ func evidence(text string, from, to int) string {
 		if to < len(text) {
 			_, n := utf8.DecodeRuneInString(text[to:])
 			to += n
+		}
+	}
+	// A side that stops inside a word loses that part of the word.
+	if before, _ := utf8.DecodeLastRuneInString(text[:from]); from > 0 && !unicode.IsSpace(before) {
+		if i := strings.IndexFunc(text[from:start], unicode.IsSpace); i >= 0 {
+			from += i
+		}
+	}
+	if after, _ := utf8.DecodeRuneInString(text[to:]); to < len(text) && !unicode.IsSpace(after) {
+		if i := strings.LastIndexFunc(text[end:to], unicode.IsSpace); i >= 0 {
+			to = end + i
 		}
 	}
 	return strings.Join(strings.Fields(text[from:to]), " ")

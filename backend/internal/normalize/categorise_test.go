@@ -14,7 +14,7 @@ import (
 // A list change must raise Version, so that stored Jobs are normalized again.
 // When this fails, raise Version and record the new hash.
 func TestListChangeRaisesVersion(t *testing.T) {
-	const wantVersion, wantHash = 3, "d01f83e43c942b312f3f3f6d49f2085645209e016d0cb9c1fc3522f208880c53"
+	const wantVersion, wantHash = 4, "c1ecff032f3d14c721266c765cdc083972eea2d87ec802914878dde4a220355f"
 	workMode, redFlags := categorise.Lists()
 	sum := sha256.Sum256(slices.Concat(workMode, redFlags))
 	if got := hex.EncodeToString(sum[:]); normalize.Version != wantVersion || got != wantHash {
@@ -187,5 +187,21 @@ func TestQueueStaleRevivesDeadItem(t *testing.T) {
 	}
 	if _, err := e.s.ClaimWorkItem(t.Context(), []string{"normalize"}, e.now, 0); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// Stored Jobs got "no salary range" as a warning. The next run makes it a note.
+func TestStoredSalaryWarningBecomesANote(t *testing.T) {
+	e := newEnv(t)
+	res := e.upsert(`{"title":"E","content":"We offer a competitive salary."}`)
+	e.handle(res.SnapshotID)
+	old := store.NormalizedJob{RedFlags: []store.RedFlag{{ID: "competitive-salary", Severity: "warn", Reason: "r"}}}
+	if err := e.s.SaveNormalized(t.Context(), res.JobID, 3, "old", old); err != nil {
+		t.Fatal(err)
+	}
+	e.handle(res.SnapshotID)
+	flags, err := e.s.JobRedFlags(t.Context(), res.JobID)
+	if err != nil || len(flags) != 1 || flags[0].Severity != "info" || normalize.Version <= 3 {
+		t.Errorf("flags = %+v, version %d, %v", flags, normalize.Version, err)
 	}
 }

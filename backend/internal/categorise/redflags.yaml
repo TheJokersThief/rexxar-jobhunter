@@ -7,7 +7,8 @@
 flags:
   - id: competitive-salary
     reason: Calls the salary competitive but gives no range
-    severity: warn
+    # Most Jobs that say this give no range, so it is a note and not a warning.
+    severity: info
     patterns:
       - '\bcompetitive\s+(?:base\s+)?(?:salary|pay|compensation)\b'
     unless_salary: true
