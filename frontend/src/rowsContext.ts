@@ -4,7 +4,8 @@ import type { Job } from "./gen/rexxar/job/v1/job_pb";
 
 // The Jobs that a Job page steps through: the page of the list that it opened
 // from, the number of Jobs before that page, and the number in all.
-export type Queue = { ids: string[]; start: number; total: number };
+// unsaved says that Rules that are not saved scored the list.
+export type Queue = { ids: string[]; start: number; total: number; unsaved?: boolean };
 
 type Rows = {
   // A reading pane is beside the list.

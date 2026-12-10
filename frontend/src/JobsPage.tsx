@@ -36,7 +36,13 @@ export function JobsPage({ drafts }: { drafts: Drafts }) {
           onToggle={drawer.toggle}
         />
         <RuleSetError sets={choice.sets} jobs={list.jobs} />
-        <TriageList url={url} actions={actions} response={list.response} editing={showEditor}>
+        <TriageList
+          url={url}
+          actions={actions}
+          response={list.response}
+          editing={showEditor}
+          unsaved={list.jobs.data?.isDefinition}
+        >
           {(onIgnore) => (
             <JobResults
               url={url}

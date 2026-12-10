@@ -6,12 +6,13 @@ import { useJobDetail } from "./useJobDetail";
 
 type Props = {
   id: bigint;
+  unsaved: boolean;
   busy: boolean;
   onIgnore: (job: Job, ignored: boolean) => void;
   onStar: (job: Job, starred: boolean) => void;
 };
 
-export function ReadingPane({ id, busy, onIgnore, onStar }: Props) {
+export function ReadingPane({ id, unsaved, busy, onIgnore, onStar }: Props) {
   const query = useJobDetail(id);
   const job = query.data?.job;
   return (
@@ -21,6 +22,7 @@ export function ReadingPane({ id, busy, onIgnore, onStar }: Props) {
         <JobView
           job={job}
           detail={query.data}
+          unsaved={unsaved}
           actions={
             <JobDecide
               job={job}

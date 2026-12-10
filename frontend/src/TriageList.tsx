@@ -2,7 +2,7 @@
 // to the other pages and, in a wide window, the reading pane and its keys.
 import { useMutation } from "@connectrpc/connect-query";
 import { Text } from "@mantine/core";
-import { type ReactNode, type RefObject, useRef, useState } from "react";
+import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { webUrl } from "./format";
 import { type Job, JobService } from "./gen/rexxar/job/v1/job_pb";
@@ -16,6 +16,7 @@ import { ReadingPane } from "./ReadingPane";
 import { RowsContext } from "./rowsContext";
 import type { JobActions } from "./useJobActions";
 import { useKeys } from "./useKeys";
+import { useMounted } from "./useMounted";
 import { useRefresh } from "./useRefresh";
 import { useTriage } from "./useTriage";
 import { useWide } from "./useWide";
@@ -28,18 +29,36 @@ type Named = { id: bigint; title: string };
 const named = (job: Job): Named => ({ id: job.id, title: job.title || "Untitled posting" });
 
 // The Job of the reading pane lives in the URL.
-function useSelection(jobs: Job[] | undefined) {
+function useSelection(jobs: Job[] | undefined, split: boolean) {
   const [params, setParams] = useSearchParams();
   const text = params.get("job") ?? "";
   const chosen = /^\d{1,18}$/.test(text) ? BigInt(text) : undefined;
   // An empty list has nothing to read.
   const selected = jobs?.length === 0 ? undefined : (chosen ?? jobs?.[0]?.id);
+  // A decision selects when it is done, and the URL can be another one by then.
+  const latest = useRef({ params, setParams, selected });
+  latest.current = { params, setParams, selected };
+  const mounted = useMounted();
   const select = (id: bigint) => {
-    const next = new URLSearchParams(params);
+    if (!mounted.current) return;
+    const next = new URLSearchParams(latest.current.params);
     next.set("job", String(id));
-    setParams(next, { replace: true });
+    latest.current.setParams(next, { replace: true });
   };
-  return { selected, select };
+
+  // When the selected Job leaves the list, the one in its place is selected.
+  const place = useRef<{ id: bigint; at: number }>(undefined);
+  useEffect(() => {
+    if (!split || !jobs || selected === undefined) return;
+    const at = jobs.findIndex((job) => job.id === selected);
+    if (at >= 0) place.current = { id: selected, at };
+    else if (place.current?.id === selected) {
+      const next = jobs[Math.min(place.current.at, jobs.length - 1)];
+      if (next) select(next.id);
+    }
+  });
+
+  return { selected, select, isSelected: (id: bigint) => latest.current.selected === id };
 }
 
 type Offer = Named & { added: boolean };
@@ -49,7 +68,7 @@ const offerMessage = (added: boolean) => (title: string) =>
 
 // Changes of the Shortlist, and the offer to undo the last one. Only one offer
 // to undo shows.
-function useShortlist(onChanged: (id: bigint) => void) {
+function useShortlist(onChanged: (id: bigint) => void, onRestored: (id: bigint) => void) {
   const [offer, setOffer] = useState<Offer>();
   const refresh = useRefresh();
   const change = useMutation(JobService.method.setJobStarred, {
@@ -62,7 +81,9 @@ function useShortlist(onChanged: (id: bigint) => void) {
     onSuccess: async (_, request) => {
       await refresh();
       setOffer(undefined);
-      onChanged(request.id ?? 0n);
+      // Only a removal that is undone has a Job to go back to.
+      if (request.starred) onRestored(request.id ?? 0n);
+      else onChanged(request.id ?? 0n);
     },
   });
   const show = (job: Named, added: boolean) => {
@@ -93,6 +114,8 @@ type Props = {
   response: { jobs: Job[]; nextPageToken: string; totalCount: number } | undefined;
   // The open Rule editor takes the room of the reading pane.
   editing?: boolean;
+  // The list is scored with Rules that are not saved.
+  unsaved?: boolean;
   children: (
     onIgnore: (job: Named, ignored: boolean) => void,
     onUnshortlist: (job: Named) => void,
@@ -106,10 +129,13 @@ function useDecisions(
   triage: ReturnType<typeof useTriage>,
   actions: JobActions,
   jobs: Job[] | undefined,
-  { selected, select }: Selection,
+  { select, isSelected }: Selection,
   split: boolean,
 ) {
-  const shortlist = useShortlist(triage.refocus);
+  const shortlist = useShortlist(triage.refocus, (id) => {
+    if (split) select(id);
+    triage.refocus(id, split);
+  });
 
   function onIgnore(job: Named, ignored: boolean) {
     shortlist.clear();
@@ -119,7 +145,7 @@ function useDecisions(
       if (!done || !split) return;
       // An Undo goes back to its Job, and a decision on to the next one.
       if (!ignored) select(job.id);
-      else if (job.id === selected && next) select(next.id);
+      else if (isSelected(job.id) && next) select(next.id);
     });
   }
 
@@ -199,14 +225,15 @@ function useReadingKeys({ enabled, list, jobs, selection, decide, busy }: Keys) 
   return { open: help, toggle: () => setHelp((open) => !open) };
 }
 
-export function TriageList({ url, actions, response, editing = false, children }: Props) {
+export function TriageList(props: Props) {
+  const { url, actions, response, editing = false, unsaved = false, children } = props;
   const listRef = useRef<HTMLElement>(null);
   const jobs = response?.jobs;
   const triage = useTriage(listRef, actions, jobs, editing);
   useListPlace(listRef, response !== undefined);
   const wide = useWide();
   const split = wide && !editing;
-  const selection = useSelection(jobs);
+  const selection = useSelection(jobs, split);
   const { selected } = selection;
   const decide = useDecisions(triage, actions, jobs, selection, split);
   const help = useReadingKeys({
@@ -226,6 +253,7 @@ export function TriageList({ url, actions, response, editing = false, children }
       ids: response.jobs.map((job) => String(job.id)),
       start: url.trail.length * PAGE,
       total: response.totalCount,
+      unsaved,
     },
   };
 
@@ -252,6 +280,7 @@ export function TriageList({ url, actions, response, editing = false, children }
           <ReadingPane
             key={String(selected)}
             id={selected}
+            unsaved={unsaved}
             busy={actions.busy}
             onIgnore={(job, ignored) => decide.onIgnore(named(job), ignored)}
             onStar={decide.onStar}

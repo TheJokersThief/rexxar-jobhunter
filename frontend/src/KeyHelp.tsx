@@ -1,4 +1,5 @@
 import { Button, Group, Text } from "@mantine/core";
+import { useRef } from "react";
 
 const keys = [
   ["j / k", "Next or previous Job"],
@@ -13,13 +14,14 @@ type Props = { open: boolean; onToggle: () => void };
 
 // Not a modal: the list stays in use, and Escape or the button closes it.
 export function KeyHelp({ open, onToggle }: Props) {
+  const opener = useRef<HTMLButtonElement>(null);
   return (
     <>
       <Group gap="sm" mt="sm">
         <Text size="xs" c="dimmed">
           j/k move · s shortlist · x not for me · u undo
         </Text>
-        <Button size="compact-xs" aria-expanded={open} onClick={onToggle}>
+        <Button ref={opener} size="compact-xs" aria-expanded={open} onClick={onToggle}>
           Keys (?)
         </Button>
       </Group>
@@ -35,7 +37,14 @@ export function KeyHelp({ open, onToggle }: Props) {
               </div>
             ))}
           </dl>
-          <Button size="compact-sm" onClick={onToggle}>
+          <Button
+            size="compact-sm"
+            onClick={() => {
+              // This button goes away, and the focus must not go with it.
+              opener.current?.focus();
+              onToggle();
+            }}
+          >
             Close
           </Button>
         </div>

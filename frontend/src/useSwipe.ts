@@ -24,7 +24,8 @@ export function useSwipe(enabled: boolean, onLeft: () => void, onRight: () => vo
   return {
     onPointerDown: (event: PointerEvent) => {
       swiped.current = false;
-      if (event.pointerType === "mouse") return;
+      // A zoomed page is moved sideways with the finger, which is no decision.
+      if (event.pointerType === "mouse" || (window.visualViewport?.scale ?? 1) > 1) return;
       start.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
     },
     onPointerMove: (event: PointerEvent<HTMLElement>) => {

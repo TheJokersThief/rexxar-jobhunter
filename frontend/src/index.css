@@ -374,8 +374,9 @@ ul.why > li.matched {
     padding: 10px;
     border: 1px solid var(--mantine-color-default-border);
     border-radius: var(--mantine-radius-md);
-    /* The page still scrolls up and down. A sideways move is the swipe. */
-    touch-action: pan-y;
+    /* The page still scrolls up and down, and zooms. A sideways move is the
+       swipe. */
+    touch-action: pan-y pinch-zoom;
   }
   /* A tap anywhere on the card opens the Job. */
   .job-title a::after {

@@ -11,6 +11,7 @@ import { MutationError } from "./MutationError";
 import { QueryState } from "./QueryState";
 import type { Queue } from "./rowsContext";
 import { useJobDetail } from "./useJobDetail";
+import { useMounted } from "./useMounted";
 import { useRefresh } from "./useRefresh";
 import { useTitle } from "./useTitle";
 import { useWide } from "./useWide";
@@ -33,10 +34,12 @@ function useDecisions(id: string) {
   const navigate = useNavigate();
   const refresh = useRefresh();
   const [offer, setOffer] = useState<Offer>();
+  const mounted = useMounted();
   const queue: Queue | undefined = state?.queue;
   const at = queue?.ids.indexOf(id) ?? -1;
 
   const go = (next: string) => {
+    if (!mounted.current) return;
     movePlace(BigInt(next));
     navigate(`/jobs/${next}${search}`, { replace: true, state });
   };
@@ -82,9 +85,10 @@ type LoadedProps = {
   actions: (job: Job) => ReactNode;
   // Focus the title, for a Job that took the place of another one.
   focus: boolean;
+  unsaved: boolean | undefined;
 };
 
-function LoadedJob({ id, actions, focus }: LoadedProps) {
+function LoadedJob({ id, actions, focus, unsaved }: LoadedProps) {
   const query = useJobDetail(id);
   const job = query.data?.job;
   useTitle(job ? job.title || "Untitled posting" : "Job");
@@ -103,7 +107,13 @@ function LoadedJob({ id, actions, focus }: LoadedProps) {
     <>
       <QueryState what="the Job" query={query} missing="This job no longer exists." />
       {job && query.data && (
-        <JobView job={job} detail={query.data} actions={actions(job)} headingRef={heading} />
+        <JobView
+          job={job}
+          detail={query.data}
+          unsaved={unsaved}
+          actions={actions(job)}
+          headingRef={heading}
+        />
       )}
     </>
   );
@@ -116,7 +126,10 @@ export function JobDetailPage() {
   const from: string = state?.from ?? "/jobs";
   const decide = useDecisions(id);
   const bar = !useWide();
+  // The first Job leaves the focus alone, until the user comes back to it.
   const first = useRef(id);
+  const moved = useRef(false);
+  if (id !== first.current) moved.current = true;
   return (
     <div className="job-page">
       <Group justify="space-between" mb="sm">
@@ -140,7 +153,8 @@ export function JobDetailPage() {
         <LoadedJob
           key={id}
           id={BigInt(id)}
-          focus={id !== first.current}
+          focus={moved.current}
+          unsaved={state?.queue?.unsaved}
           actions={(job) => (
             <JobDecide
               job={job}

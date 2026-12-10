@@ -60,10 +60,12 @@ type Props = {
   job: Job;
   detail: GetJobResponse;
   actions: ReactNode;
+  // The list is scored with unsaved Rules, which cannot explain a Score here.
+  unsaved?: boolean;
   headingRef?: Ref<HTMLHeadingElement>;
 };
 
-export function JobView({ job, detail, actions, headingRef }: Props) {
+export function JobView({ job, detail, actions, unsaved, headingRef }: Props) {
   const embeddings = useEmbeddings();
   const assessment = useAssessmentEnabled();
   return (
@@ -76,7 +78,13 @@ export function JobView({ job, detail, actions, headingRef }: Props) {
         {actions}
       </Stack>
       {assessment && <JobAssessment jobId={job.id} />}
-      <WhyScore job={job} rules={detail.rules} />
+      {unsaved ? (
+        <Text size="sm" c="dimmed">
+          Save the Rules to see why this Job has its Score.
+        </Text>
+      ) : (
+        <WhyScore job={job} rules={detail.rules} />
+      )}
       <JobFlags jobId={job.id} flags={detail.redFlags} />
       <section aria-label="Description">
         <Title order={3} mb="xs">

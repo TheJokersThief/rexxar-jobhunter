@@ -34,15 +34,18 @@ const match = (outcome: RuleOutcome, points = 0) =>
   create(RuleMatchSchema, { outcome, applied: points !== 0, points });
 
 // Three Jobs that obey Ignore and the Shortlist.
-function backend() {
+// shortlist starts with every Job on it, and lists only those.
+function backend({ shortlist = false } = {}) {
   const ignored = new Set<bigint>();
-  const starred = new Set<bigint>();
+  const starred = new Set<bigint>(shortlist ? [1n, 2n, 3n] : []);
   const calls: string[] = [];
   const asked: bigint[] = [];
+  const gate = { star: Promise.resolve() };
   const all = () =>
     [job(1n, "One"), job(2n, "Two"), job(3n, "Three")]
       .filter((j) => !ignored.has(j.id))
-      .map((j) => ({ ...j, starred: starred.has(j.id) }));
+      .map((j) => ({ ...j, starred: starred.has(j.id) }))
+      .filter((j) => !shortlist || j.starred);
   const routes = ({ service }: ConnectRouter) => {
     service(RuleSetService, { listRuleSets: () => ({}) });
     service(JobService, {
@@ -72,7 +75,8 @@ function backend() {
         else ignored.delete(r.id);
         return {};
       },
-      setJobStarred: (r) => {
+      setJobStarred: async (r) => {
+        await gate.star;
         calls.push(`star ${r.id} ${r.starred}`);
         if (r.starred) starred.add(r.id);
         else starred.delete(r.id);
@@ -80,7 +84,7 @@ function backend() {
       },
     });
   };
-  return { routes, calls, asked };
+  return { routes, calls, asked, gate };
 }
 
 const pane = () => screen.getByRole("complementary", { name: "Reading pane" });
@@ -208,6 +212,79 @@ describe("wide", () => {
     await waitFor(() => expect(calls).toEqual(["star 1 true", "star 1 false"]));
   });
 
+  test("moves the focus with the selection after u", async () => {
+    renderRoute("/jobs", backend().routes);
+    await shows("One");
+    press("x");
+    await shows("Two");
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole("link", { name: "Two" })),
+    );
+
+    press("u");
+
+    await shows("One");
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole("link", { name: "One" })),
+    );
+  });
+
+  test("selects the Job in the place of one that leaves the Shortlist", async () => {
+    const { routes, calls } = backend({ shortlist: true });
+    renderRoute("/shortlist?job=2", routes);
+    await shows("Two");
+    await screen.findByRole("link", { name: "Two" });
+
+    press("s");
+
+    await shows("Three");
+    press("u");
+    await shows("Two");
+    expect(calls).toEqual(["star 2 false", "star 2 true"]);
+  });
+
+  test("keeps a change of the URL that is made while a decision runs", async () => {
+    const { routes, gate } = backend();
+    let done = () => {};
+    renderRoute("/jobs", routes);
+    await shows("One");
+    press("s");
+    await screen.findByText('Added "One" to your Shortlist.');
+    press("s");
+    await screen.findByText('Removed "One" from your Shortlist.');
+    gate.star = new Promise((resolve) => {
+      done = resolve;
+    });
+
+    press("u");
+    press("j");
+    await shows("Two");
+    fireEvent.click(screen.getByRole("link", { name: "Shortlist" }));
+    done();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(browser.location).toBe("/shortlist");
+  });
+
+  test("does not explain the Score of unsaved Rules", async () => {
+    renderRoute("/jobs?rules=new", backend().routes);
+    await shows("One");
+
+    expect(within(pane()).queryByRole("region", { name: "Why this Score" })).toBeNull();
+    expect(within(pane()).getByText(/Save the Rules to see why/)).toBeDefined();
+  });
+
+  test("keeps the focus when the help closes", async () => {
+    renderRoute("/jobs", backend().routes);
+    await shows("One");
+    const opener = screen.getByRole("button", { name: "Keys (?)" });
+    fireEvent.click(opener);
+
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Close" }));
+
+    expect(document.activeElement).toBe(opener);
+  });
+
   test("opens the posting with o", async () => {
     const open = vi.spyOn(window, "open").mockReturnValue(null);
     renderRoute("/jobs", backend().routes);
@@ -281,6 +358,47 @@ describe("narrow", () => {
     await heading("Two");
     expect(calls).toEqual(["ignore 1 true", "star 2 true", "star 2 false"]);
     expect(screen.getByRole("link", { name: "Back to Jobs" })).toBeDefined();
+  });
+
+  test("focuses the title of the first Job when Undo goes back to it", async () => {
+    await open();
+    fireEvent.click(within(bar()).getByRole("button", { name: "Not for me: One" }));
+    await heading("Two");
+
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+
+    await waitFor(async () => expect(document.activeElement).toBe(await heading("One")));
+  });
+
+  test("stays on the list when a decision ends after the user went back", async () => {
+    const { gate } = await open();
+    let done = () => {};
+    gate.star = new Promise((resolve) => {
+      done = resolve;
+    });
+    fireEvent.click(within(bar()).getByRole("button", { name: "Shortlist One" }));
+
+    fireEvent.click(screen.getByRole("link", { name: "Back to Jobs" }));
+    await screen.findByRole("link", { name: "Two" });
+    done();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(browser.location).toBe("/jobs");
+  });
+
+  test("does not decide on a swipe that moves a zoomed page", async () => {
+    vi.stubGlobal("visualViewport", { scale: 2 });
+    const { routes, calls } = backend();
+    renderRoute("/jobs", routes);
+    const card = (await screen.findByRole("link", { name: "Two" })).closest("article");
+    if (!card) throw new Error("no card");
+
+    fireEvent.pointerDown(card, { pointerId: 1, pointerType: "touch", clientX: 200, clientY: 1 });
+    fireEvent.pointerUp(card, { pointerId: 1, pointerType: "touch", clientX: 50, clientY: 1 });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(calls).toEqual([]);
+    vi.unstubAllGlobals();
   });
 
   test("hides the filters behind one button", async () => {
