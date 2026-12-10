@@ -69,12 +69,11 @@
 }
 /* A row that the user dismisses moves away. */
 @media (prefers-reduced-motion: no-preference) {
-  .job {
+  /* Only on the way out: a swiped row must stay under the finger. */
+  .job.leaving {
     transition:
       opacity 0.2s,
       transform 0.2s;
-  }
-  .job.leaving {
     opacity: 0.3;
     transform: translateX(24px);
   }

@@ -37,6 +37,11 @@ test("does not fade the text of an ignored or closed Job with opacity", () => {
   expect(styles).not.toMatch(/\.faded[^{]*\{[^}]*opacity/);
 });
 
+test("does not delay a row that follows the finger", () => {
+  expect(styles).not.toMatch(/\.job \{[^}]*transition/);
+  expect(styles).toMatch(/\.job\.leaving \{[^}]*transition:/);
+});
+
 test("lets a long Rule chip wrap", () => {
   expect(styles).toMatch(/\.chip-label \{[^}]*white-space: normal;/);
 });
