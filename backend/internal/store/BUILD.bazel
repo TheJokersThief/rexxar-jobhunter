@@ -44,6 +44,7 @@ go_test(
     name = "store_test",
     srcs = [
         "applypoll_test.go",
+        "backup_test.go",
         "categories_test.go",
         "companies_test.go",
         "concurrency_test.go",

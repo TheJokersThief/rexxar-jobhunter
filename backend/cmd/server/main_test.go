@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"encoding/json"
 	"fmt"
 	"io"
 	"io/fs"
@@ -173,7 +174,7 @@ func TestBinaryNeedsTheToken(t *testing.T) {
 func start(t *testing.T, binary string, args ...string) string {
 	t.Helper()
 	cmd := exec.CommandContext(t.Context(), binary, args...) //nolint:gosec // The test names the binary.
-	output, err := cmd.StderrPipe()
+	output, err := cmd.StdoutPipe()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -182,12 +183,16 @@ func start(t *testing.T, binary string, args ...string) string {
 	}
 	t.Cleanup(func() { _ = cmd.Wait() })
 
-	listening := regexp.MustCompile(`listening addr=(\S+)`)
+	// Each line of the log is one JSON object.
 	lines := bufio.NewScanner(output)
 	for lines.Scan() {
-		if match := listening.FindStringSubmatch(lines.Text()); match != nil {
+		var entry struct{ Msg, Addr string }
+		if err := json.Unmarshal(lines.Bytes(), &entry); err != nil {
+			t.Fatalf("log line %q: %v", lines.Text(), err)
+		}
+		if entry.Msg == "listening" {
 			go func() { _, _ = io.Copy(io.Discard, output) }()
-			return "http://" + match[1]
+			return "http://" + entry.Addr
 		}
 	}
 	t.Fatal("the server stopped before it listened")

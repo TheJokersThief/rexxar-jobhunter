@@ -8,6 +8,7 @@ go_library(
     deps = [
         "//backend/internal/access",
         "//backend/internal/ats",
+        "//backend/internal/backup",
         "//backend/internal/companyapi",
         "//backend/internal/config",
         "//backend/internal/jobapi",

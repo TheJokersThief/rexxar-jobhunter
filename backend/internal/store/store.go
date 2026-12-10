@@ -27,9 +27,19 @@ type Store struct {
 	provider *goose.Provider
 }
 
+// BeforeMigrate runs before migrations change a database that already has a
+// schema, of the given version. An error stops them.
+type BeforeMigrate func(ctx context.Context, version int64, snapshot func(ctx context.Context, path string) error) error
+
 // Open creates the database file and its directory if needed, then applies all
 // pending migrations. The caller must call Close.
 func Open(ctx context.Context, path string) (*Store, error) {
+	return OpenWithBackup(ctx, path, nil)
+}
+
+// OpenWithBackup is Open with a function that can back up the database first.
+// A nil before does nothing.
+func OpenWithBackup(ctx context.Context, path string, before BeforeMigrate) (*Store, error) {
 	abs, err := filepath.Abs(path)
 	if err != nil {
 		return nil, fmt.Errorf("resolve database path: %w", err)
@@ -52,7 +62,7 @@ func Open(ctx context.Context, path string) (*Store, error) {
 		return nil, fmt.Errorf("open database: %w", err)
 	}
 
-	s, err := migrate(ctx, conn)
+	s, err := migrate(ctx, conn, before)
 	if err != nil {
 		_ = conn.Close()
 		return nil, err
@@ -60,7 +70,7 @@ func Open(ctx context.Context, path string) (*Store, error) {
 	return s, nil
 }
 
-func migrate(ctx context.Context, conn *sql.DB) (*Store, error) {
+func migrate(ctx context.Context, conn *sql.DB, before BeforeMigrate) (*Store, error) {
 	dir, err := fs.Sub(migrations, "migrations")
 	if err != nil {
 		return nil, fmt.Errorf("read migrations: %w", err)
@@ -69,10 +79,38 @@ func migrate(ctx context.Context, conn *sql.DB) (*Store, error) {
 	if err != nil {
 		return nil, fmt.Errorf("load migrations: %w", err)
 	}
+	s := &Store{conn: conn, queries: db.New(conn), provider: provider}
+	if before != nil {
+		if err := s.beforeMigrate(ctx, before); err != nil {
+			return nil, fmt.Errorf("back up before migrations: %w", err)
+		}
+	}
 	if _, err := provider.Up(ctx); err != nil {
 		return nil, fmt.Errorf("apply migrations: %w", err)
 	}
-	return &Store{conn: conn, queries: db.New(conn), provider: provider}, nil
+	return s, nil
+}
+
+func (s *Store) beforeMigrate(ctx context.Context, before BeforeMigrate) error {
+	pending, err := s.provider.HasPending(ctx)
+	if err != nil || !pending {
+		return err
+	}
+	version, err := s.provider.GetDBVersion(ctx)
+	// Version 0 is a new database, which holds nothing.
+	if err != nil || version == 0 {
+		return err
+	}
+	return before(ctx, version, s.Snapshot)
+}
+
+// Snapshot writes a consistent copy of the database to path, which must not
+// exist. Readers and writers continue while it runs.
+func (s *Store) Snapshot(ctx context.Context, path string) error {
+	if _, err := s.conn.ExecContext(ctx, "VACUUM INTO ?", path); err != nil {
+		return fmt.Errorf("copy database: %w", err)
+	}
+	return nil
 }
 
 // Check reads from the database and returns the newest applied migration number.

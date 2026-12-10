@@ -1,0 +1,17 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "backup",
+    srcs = ["backup.go"],
+    importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/internal/backup",
+    visibility = ["//backend:__subpackages__"],
+)
+
+go_test(
+    name = "backup_test",
+    srcs = ["backup_test.go"],
+    deps = [
+        ":backup",
+        "//backend/internal/store",
+    ],
+)

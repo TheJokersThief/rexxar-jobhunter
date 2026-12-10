@@ -1,0 +1,13 @@
+# Local state and build output. None of it goes in the image.
+.git
+.worktrees
+.superlite
+.data
+**/node_modules
+**/dist
+!backend/internal/webui/dist
+bazel-*
+.bazelrc.user
+**/*.db
+**/*.db-*
+**/.env*
