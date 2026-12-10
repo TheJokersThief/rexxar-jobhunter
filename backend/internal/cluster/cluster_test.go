@@ -169,6 +169,28 @@ func TestClustersAndLabels(t *testing.T) {
 	}
 }
 
+func TestLabelsLeaveOutWhatACompanyRepeats(t *testing.T) {
+	f := newFixture(t)
+	about := "\nWe are cheerful pioneers."
+	// No line of work is in more than half of the Jobs, so each one stays.
+	f.embedded("Golang Engineer", "You build services with Postgres."+about, 1, 0, 0)
+	f.embedded("Golang Engineer", "Our services use Postgres."+about, 0.99, 0.141, 0)
+	f.embedded("Golang Engineer", "Postgres and queues."+about, 0.98, 0, 0.199)
+	f.embedded("Accountant", "You close the books."+about, 0, 0, 1)
+	f.embedded("Lawyer", "You read contracts.", 0, 1, 0)
+
+	got := refresh(t, f.service())
+
+	if len(got.Clusters) != 1 {
+		t.Fatalf("clusters = %v", members(got))
+	}
+	terms := got.Clusters[0].Terms
+	if !slices.Contains(terms, "golang") || !slices.Contains(terms, "postgres") ||
+		slices.Contains(terms, "cheerful") || slices.Contains(terms, "pioneers") {
+		t.Errorf("terms = %q", terms)
+	}
+}
+
 // Average link joins by the mean of all pairs. Single link would chain all
 // three Jobs of the first case into one cluster, and complete link would keep
 // the third Job of the second case out.
