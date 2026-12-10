@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { create } from "@bufbuild/protobuf";
+import { Code, ConnectError } from "@connectrpc/connect";
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 import { AssessService } from "./gen/rexxar/assess/v1/assess_pb";
@@ -128,4 +129,23 @@ test("the Assess screen edits the Goals, starts a run and retries a failure", as
 
   fireEvent.click(screen.getByRole("button", { name: "Retry Engineer" }));
   await waitFor(() => expect(calls).toContain("assess 7"));
+});
+
+test("a refused run shows the reason without its code", async () => {
+  renderRoute("/jobs/7", ({ service }) => {
+    service(SystemService, { getStatus: () => ({ assessmentEnabled: true }) });
+    service(JobService, {
+      getJob: () => create(GetJobResponseSchema, { job: { id: 7n, title: "Engineer" } }),
+    });
+    service(AssessService, {
+      getAssessment: () => ({}),
+      assessJob: () => {
+        throw new ConnectError("write your Goals first", Code.FailedPrecondition);
+      },
+    });
+  });
+
+  fireEvent.click(await screen.findByRole("button", { name: "Assess" }));
+
+  expect((await screen.findByRole("alert")).textContent).toBe("write your Goals first");
 });

@@ -1,8 +1,11 @@
 package api_test
 
 import (
+	"context"
 	"strings"
 	"testing"
+
+	"connectrpc.com/connect"
 
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/api"
 )
@@ -24,5 +27,16 @@ func TestErrorText(t *testing.T) {
 	}
 	if got := api.ErrorText(strings.Repeat("é", 600)); len([]rune(got)) != 500 {
 		t.Errorf("length = %d", len([]rune(got)))
+	}
+}
+
+func TestInternalTellsACallerWhoLeftFromAFault(t *testing.T) {
+	left, cancel := context.WithCancel(t.Context())
+	cancel()
+	if got := connect.CodeOf(api.Internal(left, "list jobs", context.Canceled)); got != connect.CodeCanceled {
+		t.Errorf("code = %v, want canceled", got)
+	}
+	if got := connect.CodeOf(api.Internal(t.Context(), "list jobs", context.Canceled)); got != connect.CodeInternal {
+		t.Errorf("code = %v, want internal", got)
 	}
 }

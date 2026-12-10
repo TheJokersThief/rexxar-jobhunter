@@ -14,5 +14,8 @@ go_library(
 go_test(
     name = "api_test",
     srcs = ["api_test.go"],
-    deps = [":api"],
+    deps = [
+        ":api",
+        "@com_connectrpc_connect//:connect",
+    ],
 )
