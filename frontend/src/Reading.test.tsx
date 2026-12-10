@@ -40,7 +40,7 @@ function backend({ shortlist = false } = {}) {
   const starred = new Set<bigint>(shortlist ? [1n, 2n, 3n] : []);
   const calls: string[] = [];
   const asked: bigint[] = [];
-  const gate = { star: Promise.resolve() };
+  const gate = { star: Promise.resolve(), ignore: Promise.resolve() };
   const all = () =>
     [job(1n, "One"), job(2n, "Two"), job(3n, "Three")]
       .filter((j) => !ignored.has(j.id))
@@ -69,7 +69,8 @@ function backend({ shortlist = false } = {}) {
           description: `About job ${id}`,
         });
       },
-      setJobIgnored: (r) => {
+      setJobIgnored: async (r) => {
+        await gate.ignore;
         calls.push(`ignore ${r.id} ${r.ignored}`);
         if (r.ignored) ignored.add(r.id);
         else ignored.delete(r.id);
@@ -246,24 +247,19 @@ describe("wide", () => {
   test("keeps a change of the URL that is made while a decision runs", async () => {
     const { routes, gate } = backend();
     let done = () => {};
-    renderRoute("/jobs", routes);
-    await shows("One");
-    press("s");
-    await screen.findByText('Added "One" to your Shortlist.');
-    press("s");
-    await screen.findByText('Removed "One" from your Shortlist.');
-    gate.star = new Promise((resolve) => {
+    gate.ignore = new Promise((resolve) => {
       done = resolve;
     });
+    renderRoute("/jobs", routes);
+    await shows("One");
 
-    press("u");
-    press("j");
-    await shows("Two");
-    fireEvent.click(screen.getByRole("link", { name: "Shortlist" }));
+    press("x");
+    fireEvent.change(screen.getByRole("combobox", { name: "Sort" }), { target: { value: "age" } });
     done();
-    await new Promise((resolve) => setTimeout(resolve, 20));
 
-    expect(browser.location).toBe("/shortlist");
+    await screen.findByText('Marked "One" not for me.');
+    await shows("Two");
+    expect(browser.location).toBe("/jobs?sort=age&job=2");
   });
 
   test("does not explain the Score of unsaved Rules", async () => {
