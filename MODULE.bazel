@@ -22,7 +22,7 @@ go_deps.gazelle_override(
     directives = ["gazelle:proto disable"],
     path = "github.com/eliben/go-sentencepiece",
 )
-use_repo(go_deps, "com_connectrpc_connect", "com_github_anthropics_anthropic_sdk_go_v2", "com_github_gomlx_go_huggingface", "com_github_knights_analytics_hugot", "com_github_pressly_goose_v3", "in_yaml_go_yaml_v3", "org_golang_google_protobuf", "org_modernc_sqlite")
+use_repo(go_deps, "com_connectrpc_connect", "com_github_anthropics_anthropic_sdk_go_v2", "com_github_gomlx_go_huggingface", "com_github_knights_analytics_hugot", "com_github_modelcontextprotocol_go_sdk", "com_github_pressly_goose_v3", "in_yaml_go_yaml_v3", "org_golang_google_protobuf", "org_modernc_sqlite")
 
 node = use_extension("@rules_nodejs//nodejs:extensions.bzl", "node")
 node.toolchain(node_version = "24.22.1")

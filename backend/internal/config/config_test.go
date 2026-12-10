@@ -59,6 +59,26 @@ func TestOnlyTheSwitchTurnsEmbeddingsOn(t *testing.T) {
 	}
 }
 
+func TestOnlyTheSwitchTurnsMCPOn(t *testing.T) {
+	for name, got := range map[string]struct {
+		env  map[string]string
+		args []string
+		want bool
+	}{
+		"nothing":  {},
+		"switch":   {args: []string{"-mcp"}, want: true},
+		"variable": {env: map[string]string{"REXXAR_MCP": "true"}, want: true},
+	} {
+		c, err := load(got.env, got.args...)
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if c.MCP != got.want {
+			t.Errorf("%s: MCP = %v, want %v", name, c.MCP, got.want)
+		}
+	}
+}
+
 var flags = []string{
 	"-addr", "127.0.0.1:1", "-db", "flag.db", "-backup-dir", "flag-backups", "-backup-keep", "3", "-per-host-limit", "2", "-poll-interval", "1h",
 	"-embeddings", "-model-path", "flag.onnx",

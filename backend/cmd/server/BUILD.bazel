@@ -18,6 +18,7 @@ go_library(
         "//backend/internal/embed",
         "//backend/internal/jobapi",
         "//backend/internal/localonly",
+        "//backend/internal/mcpapi",
         "//backend/internal/normalize",
         "//backend/internal/pipelineapi",
         "//backend/internal/poll",
@@ -41,6 +42,7 @@ go_test(
         "assess_test.go",
         "embeddings_test.go",
         "main_test.go",
+        "mcp_test.go",
     ],
     data = [
         ":server",

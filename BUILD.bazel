@@ -10,6 +10,7 @@ gazelle(name = "gazelle")
 npm_link_all_packages(name = "node_modules")
 
 exports_files([
+    "GLOSSARY.md",
     "package.json",
     "pnpm-workspace.yaml",
 ])
