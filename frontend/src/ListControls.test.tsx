@@ -59,7 +59,7 @@ function renderApp(path = "/jobs", failure?: ConnectError) {
 
 test.each([
   ["closed", "closed", "showClosed"],
-  ["ignored", "ignored", "showIgnored"],
+  ["not for me", "ignored", "showIgnored"],
   ["disabled Companies", "disabled", "showDisabledCompanies"],
 ] as const)("shows %s Jobs, keeps that in the URL and resets paging", async (label, key, field) => {
   const requests = renderApp("/jobs?page=t2");
@@ -100,16 +100,16 @@ test("ignores a Job and shows it again", async () => {
   expect(card.textContent).toContain("Closed");
   expect(card.textContent).toContain("Company disabled");
 
-  fireEvent.click(screen.getByRole("button", { name: "Ignore Engineer" }));
-  fireEvent.click(await screen.findByRole("button", { name: "Un-ignore Engineer" }));
+  fireEvent.click(screen.getByRole("button", { name: "Not for me: Engineer" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Bring back: Engineer" }));
 
-  expect(await screen.findByRole("button", { name: "Ignore Engineer" })).toBeDefined();
+  expect(await screen.findByRole("button", { name: "Not for me: Engineer" })).toBeDefined();
 });
 
 test("says why a Job cannot be ignored", async () => {
   renderApp("/jobs", new ConnectError("no Job has this id", Code.NotFound));
 
-  fireEvent.click(await screen.findByRole("button", { name: "Ignore Engineer" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Not for me: Engineer" }));
 
   expect((await screen.findByRole("alert")).textContent).toContain("no Job has this id");
 });

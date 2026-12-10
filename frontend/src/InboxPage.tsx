@@ -6,6 +6,7 @@ import { Anchor, Button, Group, Text, Title } from "@mantine/core";
 import { useState } from "react";
 import { Link, Navigate, useLocation } from "react-router";
 import { loadFailure } from "./errors";
+import { Filters } from "./Filters";
 import { JobService, JobSort, type ListJobsResponse } from "./gen/rexxar/job/v1/job_pb";
 import { RuleSetService } from "./gen/rexxar/ruleset/v1/ruleset_pb";
 import { Empty, RuleSetError } from "./JobResults";
@@ -163,7 +164,9 @@ function InboxHeader({ choice, actions, response, finish }: HeaderProps) {
           {response.totalCount} new
         </Text>
       )}
-      <RuleSetSelect choice={choice} actions={actions} creatable={false} />
+      <Filters>
+        <RuleSetSelect choice={choice} actions={actions} creatable={false} />
+      </Filters>
       {!!id && response.jobs.length > 0 && (
         <Button
           ml="auto"

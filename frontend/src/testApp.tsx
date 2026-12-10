@@ -9,6 +9,7 @@ import { MemoryRouter, useLocation, useNavigate } from "react-router";
 import { App } from "./App";
 import { SystemService } from "./gen/rexxar/system/v1/system_pb";
 import { theme } from "./theme";
+import { WIDE } from "./useWide";
 
 // The Mantine provider for a render. "test" turns off transitions and portals.
 export function Theme({ children }: { children: ReactNode }) {
@@ -47,4 +48,13 @@ export function renderRoute(path: string, routes: (router: ConnectRouter) => voi
     </TransportProvider>,
     { wrapper: Theme },
   );
+}
+
+// Makes the window wide, as on a desktop. Returns a function that undoes it.
+export function wideScreen() {
+  const narrow = window.matchMedia;
+  window.matchMedia = (query) => ({ ...narrow(query), matches: query === WIDE });
+  return () => {
+    window.matchMedia = narrow;
+  };
 }

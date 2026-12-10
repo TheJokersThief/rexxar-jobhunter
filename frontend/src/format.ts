@@ -33,5 +33,18 @@ export function salary({ salaryMin, salaryMax, salaryCurrency }: Job) {
     : format.formatRange(salaryMin, salaryMax);
 }
 
+const DAY = 24 * 60 * 60 * 1000;
+
+// Clamped at zero because a board's clock can be ahead of this one.
+export function since(time: Timestamp) {
+  return Math.max(0, Date.now() - timestampDate(time).getTime());
+}
+
+export function age(time: Timestamp) {
+  const days = Math.floor(since(time) / DAY);
+  if (days === 0) return "today";
+  return days === 1 ? "1 day ago" : `${days} days ago`;
+}
+
 // The badge colour of each Red Flag severity.
 export const severityColors: Record<string, string> = { high: "red", warn: "orange" };

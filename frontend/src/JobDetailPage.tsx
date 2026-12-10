@@ -1,82 +1,166 @@
-import { useQuery } from "@connectrpc/connect-query";
-import { Anchor, Group, Stack, Text, Title } from "@mantine/core";
-import { useEffect } from "react";
-import { Link, useLocation, useParams } from "react-router";
-import { type GetJobResponse, type Job, JobService } from "./gen/rexxar/job/v1/job_pb";
-import { JobAssessment } from "./JobAssessment";
-import { JobCategories } from "./JobCategories";
-import { JobFields } from "./JobFields";
-import { JobFlags } from "./JobFlags";
-import { PostingLink } from "./PostingLink";
+import { useMutation } from "@connectrpc/connect-query";
+import { Anchor, Group, Text } from "@mantine/core";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
+import { type Job, JobService } from "./gen/rexxar/job/v1/job_pb";
+import { IgnoredToast } from "./IgnoredToast";
+import { JobDecide } from "./JobDecide";
+import { JobView } from "./JobView";
+import { movePlace } from "./listPlace";
+import { MutationError } from "./MutationError";
 import { QueryState } from "./QueryState";
-import { SimilarJobs } from "./SimilarJobs";
-import { SnapshotTimeline } from "./SnapshotTimeline";
-import { StarButton } from "./StarButton";
-import { useAssessmentEnabled } from "./useAssessmentEnabled";
-import { useEmbeddings } from "./useEmbeddings";
+import type { Queue } from "./rowsContext";
+import { useJobDetail } from "./useJobDetail";
+import { useRefresh } from "./useRefresh";
 import { useTitle } from "./useTitle";
+import { useWide } from "./useWide";
 
-function Detail({ job, detail }: { job: Job; detail: GetJobResponse }) {
-  const title = job.title || "Untitled posting";
-  const embeddings = useEmbeddings();
-  const assessment = useAssessmentEnabled();
-  return (
-    <Stack component="article" gap="lg" mt="sm" className="detail">
-      <Group gap="sm">
-        <Title order={2} size="h2" fz="xl">
-          {title}
-        </Title>
-        <PostingLink url={job.url} title={title} />
-        <StarButton job={job} />
-      </Group>
-      <JobFields job={job} />
-      <JobCategories job={job} categories={detail.categories} />
-      <JobFlags jobId={job.id} flags={detail.redFlags} />
-      {assessment && <JobAssessment jobId={job.id} />}
-      <SnapshotTimeline snapshots={detail.snapshots} />
-      <section aria-label="Description">
-        <Title order={3} mb="xs">
-          Description
-        </Title>
-        <Text size="sm" className="description">
-          {detail.description || "No description"}
-        </Text>
-      </section>
-      {embeddings && <SimilarJobs id={job.id} />}
-    </Stack>
-  );
+// The last decision, which Undo takes back.
+type Offer = { id: bigint; title: string; what: "ignored" | "shortlisted" };
+
+const messages = {
+  ignored: (title: string) => `Marked "${title}" not for me.`,
+  shortlisted: (title: string) => `Added "${title}" to your Shortlist.`,
+};
+
+// The lists other than All Jobs that a Job opens from.
+const backTo: Record<string, string> = { "/": "Back to Inbox", "/shortlist": "Back to Shortlist" };
+
+// The decisions on the Job page, and the way through the Jobs of its list.
+function useDecisions(id: string) {
+  const location = useLocation();
+  const { search, state } = location;
+  const navigate = useNavigate();
+  const refresh = useRefresh();
+  const [offer, setOffer] = useState<Offer>();
+  const queue: Queue | undefined = state?.queue;
+  const at = queue?.ids.indexOf(id) ?? -1;
+
+  const go = (next: string) => {
+    movePlace(BigInt(next));
+    navigate(`/jobs/${next}${search}`, { replace: true, state });
+  };
+  const decided = (job: Job, what: Offer["what"]) => {
+    setOffer({ id: job.id, title: job.title || "Untitled posting", what });
+    const next = at < 0 ? undefined : queue?.ids[at + 1];
+    if (next) go(next);
+  };
+
+  const ignore = useMutation(JobService.method.setJobIgnored, { onSuccess: refresh });
+  const unstar = useMutation(JobService.method.setJobStarred, { onSuccess: refresh });
+  const reverted = (jobId: bigint) => {
+    setOffer(undefined);
+    if (String(jobId) !== id) go(String(jobId));
+  };
+
+  return {
+    offer,
+    position: queue && at >= 0 ? `${queue.start + at + 1} of ${queue.total}` : undefined,
+    busy: ignore.isPending || unstar.isPending,
+    error: ignore.error ?? unstar.error,
+    close: () => setOffer(undefined),
+    setIgnored: (job: Job, ignored: boolean) => {
+      unstar.reset();
+      ignore.mutate(
+        { id: job.id, ignored },
+        { onSuccess: () => (ignored ? decided(job, "ignored") : setOffer(undefined)) },
+      );
+    },
+    // The Shortlist button made the change already.
+    starred: (job: Job, starred: boolean) =>
+      starred ? decided(job, "shortlisted") : setOffer(undefined),
+    undo: ({ id: jobId, what }: Offer) => {
+      const done = { onSuccess: () => reverted(jobId) };
+      if (what === "ignored") ignore.mutate({ id: jobId, ignored: false }, done);
+      else unstar.mutate({ id: jobId, starred: false }, done);
+    },
+  };
 }
 
-function LoadedJob({ id }: { id: bigint }) {
-  const query = useQuery(JobService.method.getJob, { id });
+type LoadedProps = {
+  id: bigint;
+  actions: (job: Job) => ReactNode;
+  // Focus the title, for a Job that took the place of another one.
+  focus: boolean;
+};
+
+function LoadedJob({ id, actions, focus }: LoadedProps) {
+  const query = useJobDetail(id);
   const job = query.data?.job;
   useTitle(job ? job.title || "Untitled posting" : "Job");
+  const heading = useRef<HTMLHeadingElement>(null);
+  const loaded = job !== undefined;
   // The list can be scrolled far down, and a Job starts at its top.
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
+  // The button that had the focus is gone, and a screen reader says the title.
+  const moved = useRef(focus);
+  useEffect(() => {
+    if (loaded && moved.current) heading.current?.focus({ preventScroll: true });
+  }, [loaded]);
   return (
     <>
       <QueryState what="the Job" query={query} missing="This job no longer exists." />
-      {job && query.data && <Detail job={job} detail={query.data} />}
+      {job && query.data && (
+        <JobView job={job} detail={query.data} actions={actions(job)} headingRef={heading} />
+      )}
     </>
   );
 }
-
-// The lists other than All Jobs that a Job opens from.
-const backTo: Record<string, string> = { "/": "Back to Inbox", "/shortlist": "Back to Shortlist" };
 
 export function JobDetailPage() {
   const { id = "" } = useParams();
   // The query string is the state of the list that the Job was opened from.
   const { search, state } = useLocation();
   const from: string = state?.from ?? "/jobs";
+  const decide = useDecisions(id);
+  const bar = !useWide();
+  const first = useRef(id);
   return (
-    <>
-      <Anchor component={Link} to={{ pathname: from, search }} state={{ back: true }} size="sm">
-        {backTo[from] ?? "Back to Jobs"}
-      </Anchor>
-      {/^\d{1,18}$/.test(id) ? <LoadedJob key={id} id={BigInt(id)} /> : <Text>No such Job</Text>}
-    </>
+    <div className="job-page">
+      <Group justify="space-between" mb="sm">
+        <Anchor
+          component={Link}
+          to={{ pathname: from, search }}
+          state={{ back: true }}
+          size="sm"
+          className="back"
+        >
+          {backTo[from] ?? "Back to Jobs"}
+        </Anchor>
+        {decide.position && (
+          <Text size="sm" c="dimmed">
+            {decide.position}
+          </Text>
+        )}
+      </Group>
+      <MutationError error={decide.error} />
+      {/^\d{1,18}$/.test(id) ? (
+        <LoadedJob
+          key={id}
+          id={BigInt(id)}
+          focus={id !== first.current}
+          actions={(job) => (
+            <JobDecide
+              job={job}
+              bar={bar}
+              busy={decide.busy}
+              onIgnore={(ignored) => decide.setIgnored(job, ignored)}
+              onStar={(starred) => decide.starred(job, starred)}
+            />
+          )}
+        />
+      ) : (
+        <Text>No such Job</Text>
+      )}
+      <IgnoredToast
+        job={decide.offer}
+        message={decide.offer && messages[decide.offer.what]}
+        busy={decide.busy}
+        onUndo={() => decide.offer && decide.undo(decide.offer)}
+        onClose={decide.close}
+      />
+    </div>
   );
 }

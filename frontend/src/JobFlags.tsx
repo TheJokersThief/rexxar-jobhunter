@@ -38,20 +38,17 @@ function FlagRow({ jobId, flag }: { jobId: bigint; flag: JobRedFlag }) {
 }
 
 export function JobFlags({ jobId, flags }: { jobId: bigint; flags: JobRedFlag[] }) {
+  if (flags.length === 0) return null;
   return (
     <section aria-label="Red Flags">
       <Title order={3} mb="xs">
         Red Flags
       </Title>
-      {flags.length === 0 ? (
-        <Text size="sm">No Red Flags</Text>
-      ) : (
-        <ul className="list">
-          {flags.map((flag) => (
-            <FlagRow key={flag.flag?.id} jobId={jobId} flag={flag} />
-          ))}
-        </ul>
-      )}
+      <ul className="list">
+        {flags.map((flag) => (
+          <FlagRow key={flag.flag?.id} jobId={jobId} flag={flag} />
+        ))}
+      </ul>
     </section>
   );
 }

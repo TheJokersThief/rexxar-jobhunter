@@ -1,5 +1,6 @@
 import { Button, Checkbox, Group, NativeSelect, Text, Title } from "@mantine/core";
 import type { Ref } from "react";
+import { Filters } from "./Filters";
 import type { JobsUrl } from "./jobsUrl";
 import type { JobActions } from "./useJobActions";
 import type { RuleSetChoice } from "./useRuleSetChoice";
@@ -7,7 +8,7 @@ import type { RuleSetChoice } from "./useRuleSetChoice";
 // The URL names of the hide toggles. Each one is "1" when its Jobs show.
 const toggles = [
   ["closed", "closed"],
-  ["ignored", "ignored"],
+  ["ignored", "not for me"],
   ["disabled", "disabled Companies"],
 ] as const;
 
@@ -96,8 +97,10 @@ export function TopBar(props: Props) {
           {total} jobs
         </Text>
       )}
-      <RuleSetSelect choice={choice} actions={actions} />
-      <ListControls url={props.url} />
+      <Filters>
+        <RuleSetSelect choice={choice} actions={actions} />
+        <ListControls url={props.url} />
+      </Filters>
       {props.dirty && <Text size="sm">Unsaved changes</Text>}
       {props.updating && (
         <Text size="sm" c="dimmed">

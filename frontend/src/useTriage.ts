@@ -31,7 +31,10 @@ export function useTriage(
 
   function setIgnored(job: { id: bigint; title: string }, ignored: boolean) {
     const wanted = around(job.id);
-    void actions.setIgnored(job, ignored).then(() => focusAfter(wanted));
+    return actions.setIgnored(job, ignored).then((done) => {
+      focusAfter(wanted);
+      return done;
+    });
   }
 
   function close() {

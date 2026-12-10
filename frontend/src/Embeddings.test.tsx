@@ -62,7 +62,7 @@ test("without embeddings, a Job can be shortlisted but has no similar Jobs", asy
 
   fireEvent.click(screen.getByRole("button", { name: "Shortlist Engineer" }));
   await waitFor(() => expect(calls).toEqual(["star true"]));
-  expect(screen.queryByText("More like this")).toBeNull();
+  expect(screen.queryByText("Similar Jobs")).toBeNull();
 });
 
 test("without embeddings, the list has the Shortlist button and the editor no similarity", async () => {
@@ -96,7 +96,9 @@ test("with embeddings, a Job can be shortlisted and shows similar Jobs", async (
   fireEvent.click(button);
   await waitFor(() => expect(button.getAttribute("aria-pressed")).toBe("true"));
   expect(calls).toContain("star true");
-  await waitFor(() => expect(document.body.textContent).toContain("similarity 0.91"));
+  expect(calls).not.toContain("similar");
+  fireEvent.click(screen.getByText("Similar Jobs"));
+  await screen.findByRole("link", { name: "Developer" });
   expect(screen.getByRole("link", { name: "Developer" }).getAttribute("href")).toBe("/jobs/8");
 });
 

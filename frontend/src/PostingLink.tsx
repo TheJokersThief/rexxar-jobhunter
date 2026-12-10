@@ -1,7 +1,9 @@
 import { Anchor } from "@mantine/core";
 import { webUrl } from "./format";
 
-export function PostingLink({ url, title }: { url: string; title: string }) {
+type Props = { url: string; title: string; label?: string };
+
+export function PostingLink({ url, title, label = "Original posting" }: Props) {
   const href = webUrl(url);
   if (!href) return null;
   return (
@@ -12,7 +14,7 @@ export function PostingLink({ url, title }: { url: string; title: string }) {
       rel="noopener noreferrer"
       aria-label={`Posting for ${title}`}
     >
-      Original posting
+      {label}
     </Anchor>
   );
 }

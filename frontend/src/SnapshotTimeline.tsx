@@ -1,4 +1,4 @@
-import { Text, Title } from "@mantine/core";
+import { Text } from "@mantine/core";
 import { when } from "./format";
 import type { SnapshotEntry } from "./gen/rexxar/job/v1/job_pb";
 
@@ -12,9 +12,6 @@ export function SnapshotTimeline({ snapshots }: { snapshots: SnapshotEntry[] }) 
   const entries = snapshots.map((entry, i) => ({ entry, i })).reverse();
   return (
     <section aria-label="Snapshot history">
-      <Title order={3} mb="xs">
-        Snapshot history
-      </Title>
       {entries.length === 0 ? (
         <Text size="sm">No Snapshots</Text>
       ) : (
