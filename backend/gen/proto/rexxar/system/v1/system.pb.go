@@ -72,6 +72,8 @@ type GetStatusResponse struct {
 	LastPollTime *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=last_poll_time,json=lastPollTime,proto3" json:"last_poll_time,omitempty"`
 	// The server was started with embeddings on.
 	EmbeddingsEnabled bool `protobuf:"varint,7,opt,name=embeddings_enabled,json=embeddingsEnabled,proto3" json:"embeddings_enabled,omitempty"`
+	// The server was started with an LLM provider and model.
+	AssessmentEnabled bool `protobuf:"varint,8,opt,name=assessment_enabled,json=assessmentEnabled,proto3" json:"assessment_enabled,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -155,12 +157,19 @@ func (x *GetStatusResponse) GetEmbeddingsEnabled() bool {
 	return false
 }
 
+func (x *GetStatusResponse) GetAssessmentEnabled() bool {
+	if x != nil {
+		return x.AssessmentEnabled
+	}
+	return false
+}
+
 var File_rexxar_system_v1_system_proto protoreflect.FileDescriptor
 
 const file_rexxar_system_v1_system_proto_rawDesc = "" +
 	"\n" +
 	"\x1drexxar/system/v1/system.proto\x12\x10rexxar.system.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x12\n" +
-	"\x10GetStatusRequest\"\xbd\x02\n" +
+	"\x10GetStatusRequest\"\xec\x02\n" +
 	"\x11GetStatusResponse\x12\x18\n" +
 	"\aversion\x18\x01 \x01(\tR\aversion\x12-\n" +
 	"\x12database_reachable\x18\x02 \x01(\bR\x11databaseReachable\x12%\n" +
@@ -169,7 +178,8 @@ const file_rexxar_system_v1_system_proto_rawDesc = "" +
 	"queueDepth\x12&\n" +
 	"\x0fdead_item_count\x18\x05 \x01(\x03R\rdeadItemCount\x12@\n" +
 	"\x0elast_poll_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\flastPollTime\x12-\n" +
-	"\x12embeddings_enabled\x18\a \x01(\bR\x11embeddingsEnabled2j\n" +
+	"\x12embeddings_enabled\x18\a \x01(\bR\x11embeddingsEnabled\x12-\n" +
+	"\x12assessment_enabled\x18\b \x01(\bR\x11assessmentEnabled2j\n" +
 	"\rSystemService\x12Y\n" +
 	"\tGetStatus\x12\".rexxar.system.v1.GetStatusRequest\x1a#.rexxar.system.v1.GetStatusResponse\"\x03\x90\x02\x01B\xdd\x01\n" +
 	"\x14com.rexxar.system.v1B\vSystemProtoP\x01ZVgithub.com/TheJokersThief/rexxar-jobhunter/backend/gen/proto/rexxar/system/v1;systemv1\xa2\x02\x03RSX\xaa\x02\x10Rexxar.System.V1\xca\x02\x10Rexxar\\System\\V1\xe2\x02\x1cRexxar\\System\\V1\\GPBMetadata\xea\x02\x12Rexxar::System::V1b\x06proto3"

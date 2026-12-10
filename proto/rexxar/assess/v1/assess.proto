@@ -1,0 +1,105 @@
+syntax = "proto3";
+
+package rexxar.assess.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// AssessService asks an LLM about Jobs. When the server has no LLM, every call
+// fails with failed_precondition.
+service AssessService {
+  // GetOverview returns the Goals, the token total and the failed Assessments.
+  rpc GetOverview(GetOverviewRequest) returns (GetOverviewResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+
+  rpc SetGoals(SetGoalsRequest) returns (SetGoalsResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
+
+  rpc GetAssessment(GetAssessmentRequest) returns (GetAssessmentResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+
+  // AssessJob queues one Job. It spends money, so it has no idempotency level
+  // that would allow a GET.
+  rpc AssessJob(AssessJobRequest) returns (AssessJobResponse);
+
+  // AssessRuleSet queues the Jobs that pass a Rule Set and have no current
+  // Assessment, the best first, until the run cap of them waits.
+  rpc AssessRuleSet(AssessRuleSetRequest) returns (AssessRuleSetResponse);
+}
+
+message GetOverviewRequest {}
+
+message GetOverviewResponse {
+  string goals = 1;
+  // The largest number of Jobs that one run can have waiting.
+  int32 run_cap = 2;
+  // Assessments that wait or run.
+  int32 waiting = 3;
+  // The tokens of all calls.
+  int64 input_tokens = 4;
+  int64 output_tokens = 5;
+  // At most 100.
+  repeated FailedAssessment failed = 6;
+}
+
+message FailedAssessment {
+  int64 job_id = 1;
+  string title = 2;
+  string company_name = 3;
+  string error = 4;
+}
+
+message SetGoalsRequest {
+  // At most 8000 characters.
+  string goals = 1;
+}
+
+message SetGoalsResponse {}
+
+message GetAssessmentRequest {
+  int64 job_id = 1;
+}
+
+message GetAssessmentResponse {
+  // Absent when no run ended.
+  Assessment assessment = 1;
+  bool queued = 2;
+}
+
+message Assessment {
+  // The last run failed, for the reason in error. The result is then of the run
+  // before it, and empty when there was none.
+  bool failed = 1;
+  string error = 2;
+  // "strong", "ok", "weak" or "poor".
+  string fit = 3;
+  string fit_rationale = 4;
+  // "onsite", "hybrid", "remote" or "unknown".
+  string work_mode = 5;
+  // From 0 to 1.
+  double work_mode_confidence = 6;
+  // The model that gave the answer.
+  string model = 7;
+  // The model, the prompt, the Goals or the Job changed since the result.
+  bool stale = 8;
+  int64 input_tokens = 9;
+  int64 output_tokens = 10;
+  google.protobuf.Timestamp assessed_time = 11;
+}
+
+message AssessJobRequest {
+  int64 job_id = 1;
+}
+
+message AssessJobResponse {}
+
+message AssessRuleSetRequest {
+  // Zero means the default Rule Set, or all Jobs when none is saved.
+  int64 rule_set_id = 1;
+}
+
+message AssessRuleSetResponse {
+  int32 queued = 1;
+}

@@ -18,6 +18,8 @@ import (
 	"time"
 
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/access"
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/assess"
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/assessapi"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/ats"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/backup"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/bge"
@@ -82,6 +84,13 @@ func run(cfg config.Config) error {
 		}
 	}
 
+	// A later start with an LLM must not spend money on old requests.
+	if !cfg.Assessment() {
+		if err := db.DropAssesses(ctx); err != nil {
+			return err
+		}
+	}
+
 	// The workers and the scheduler use the store, so they stop before it closes.
 	workCtx, stopWork := context.WithCancel(ctx)
 	var workers sync.WaitGroup
@@ -101,6 +110,11 @@ func run(cfg config.Config) error {
 		workers.Go(func() { clusters.Run(workCtx) })
 	}
 	workers.Go(func() { backups.Run(workCtx, db.Snapshot) })
+	assessor := assessService(cfg, db)
+	if assessor != nil {
+		runner := assessRunner(db, assessor)
+		workers.Go(func() { _ = runner.Run(workCtx) })
+	}
 	if cfg.Embeddings {
 		embeddings := embedService(cfg, db)
 		workers.Go(func() { embeddings.Run(workCtx) })
@@ -112,7 +126,7 @@ func run(cfg config.Config) error {
 		return fmt.Errorf("listen: %w", err)
 	}
 	// The Host check needs the address in use: a name can resolve to loopback.
-	handler := localonly.Handler(listener.Addr().String(), routes(cfg, db, atsClient, clusters))
+	handler := localonly.Handler(listener.Addr().String(), routes(cfg, db, atsClient, clusters, assessor))
 	server := &http.Server{Handler: handler, ReadHeaderTimeout: 10 * time.Second}
 	failed := make(chan error, 1)
 	go func() { failed <- server.Serve(listener) }()
@@ -137,20 +151,57 @@ func run(cfg config.Config) error {
 
 // routes serves the Connect services, which need the token when one is set, and
 // the web UI.
-func routes(cfg config.Config, db *store.Store, atsClient *ats.Client, clusters *cluster.Service) http.Handler {
+func routes(cfg config.Config, db *store.Store, atsClient *ats.Client, clusters *cluster.Service, assessor *assess.Service) http.Handler {
 	var systemOptions []system.Option
 	var jobOptions []jobapi.Option
 	if cfg.Embeddings {
 		systemOptions = append(systemOptions, system.WithEmbeddings())
 		jobOptions = append(jobOptions, jobapi.WithEmbeddings(bge.ID), jobapi.WithClusters(clusters))
 	}
+	if assessor != nil {
+		systemOptions = append(systemOptions, system.WithAssessment())
+	}
+	// The similarity Rules of a Rule Set need the model of the vectors.
+	model := ""
+	if cfg.Embeddings {
+		model = bge.ID
+	}
 	api := http.NewServeMux()
+	api.Handle(assessapi.Handler(db, assessor, jobapi.RuleSetResult(db, model)))
 	api.Handle(system.Handler(version, db, systemOptions...))
 	api.Handle(companyapi.Handler(db, atsClient))
 	api.Handle(jobapi.Handler(db, jobOptions...))
 	api.Handle(rulesetapi.Handler(db))
 	api.Handle(pipelineapi.Handler(db))
 	return access.Handler(cfg.AccessToken, api, webui.Handler(webui.Files()))
+}
+
+// assessService asks the configured LLM about Jobs. It is nil without one, so
+// that there is no work and no call.
+func assessService(cfg config.Config, db *store.Store) *assess.Service {
+	if !cfg.Assessment() {
+		return nil
+	}
+	settings := assess.ProviderConfig{APIKey: cfg.LLMAPIKey, Model: cfg.LLMModel, BaseURL: cfg.LLMBaseURL}
+	provider := assess.NewAnthropic
+	if cfg.LLMProvider == "openai" {
+		provider = assess.NewOpenAI
+	}
+	return &assess.Service{
+		Store:    db,
+		Provider: provider(settings),
+		ModelKey: cfg.LLMProvider + "/" + cfg.LLMModel,
+		RunCap:   cfg.LLMRunCap,
+		Now:      time.Now,
+	}
+}
+
+// assessRunner has one worker of its own: a call to an LLM can take minutes,
+// and must not hold up the Polls.
+func assessRunner(db *store.Store, assessor *assess.Service) *queue.Runner {
+	runner := queue.New(db, queue.Config{Workers: 1})
+	runner.Handle(store.AssessKind, assessor.Handle, nil)
+	return runner
 }
 
 // clusterService groups similar Jobs. It is nil when embeddings are off, so

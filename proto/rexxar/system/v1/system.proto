@@ -27,4 +27,6 @@ message GetStatusResponse {
   google.protobuf.Timestamp last_poll_time = 6;
   // The server was started with embeddings on.
   bool embeddings_enabled = 7;
+  // The server was started with an LLM provider and model.
+  bool assessment_enabled = 8;
 }

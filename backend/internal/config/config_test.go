@@ -28,7 +28,7 @@ func TestDefaults(t *testing.T) {
 	want := config.Config{
 		Addr: "127.0.0.1:8080", DBPath: "rexxar.db", BackupDir: "backups", BackupKeep: 7,
 		PerHostLimit: 1, PollInterval: 6 * time.Hour,
-		ClusterSimilarity: 0.8, ClusterMinSize: 3,
+		ClusterSimilarity: 0.8, ClusterMinSize: 3, LLMRunCap: 20,
 	}
 	if got != want {
 		t.Errorf("Load = %+v, want %+v", got, want)
@@ -62,7 +62,7 @@ func TestOnlyTheSwitchTurnsEmbeddingsOn(t *testing.T) {
 var flags = []string{
 	"-addr", "127.0.0.1:1", "-db", "flag.db", "-backup-dir", "flag-backups", "-backup-keep", "3", "-per-host-limit", "2", "-poll-interval", "1h",
 	"-embeddings", "-model-path", "flag.onnx",
-	"-llm-provider", "flag-provider", "-llm-model", "flag-model", "-llm-base-url", "http://flag.example",
+	"-llm-provider", "openai", "-llm-model", "flag-model", "-llm-base-url", "http://flag.example",
 }
 
 func TestFlags(t *testing.T) {
@@ -73,8 +73,8 @@ func TestFlags(t *testing.T) {
 	want := config.Config{
 		Addr: "127.0.0.1:1", DBPath: "flag.db", BackupDir: "flag-backups", BackupKeep: 3, PerHostLimit: 2, PollInterval: time.Hour,
 		Embeddings: true, ModelPath: "flag.onnx",
-		ClusterSimilarity: 0.8, ClusterMinSize: 3,
-		LLMProvider: "flag-provider", LLMModel: "flag-model", LLMBaseURL: "http://flag.example",
+		ClusterSimilarity: 0.8, ClusterMinSize: 3, LLMRunCap: 20,
+		LLMProvider: "openai", LLMModel: "flag-model", LLMBaseURL: "http://flag.example",
 	}
 	if got != want {
 		t.Errorf("Load = %+v, want %+v", got, want)
@@ -91,9 +91,10 @@ func TestEnvironmentOverridesFlags(t *testing.T) {
 		"REXXAR_POLL_INTERVAL":  "2h",
 		"REXXAR_EMBEDDINGS":     "false",
 		"REXXAR_MODEL_PATH":     "env.onnx",
-		"REXXAR_LLM_PROVIDER":   "env-provider",
+		"REXXAR_LLM_PROVIDER":   "anthropic",
 		"REXXAR_LLM_MODEL":      "env-model",
 		"REXXAR_LLM_BASE_URL":   "https://env.example/v1",
+		"REXXAR_LLM_RUN_CAP":    "9",
 	}, flags...)
 	if err != nil {
 		t.Fatal(err)
@@ -101,8 +102,8 @@ func TestEnvironmentOverridesFlags(t *testing.T) {
 	want := config.Config{
 		Addr: "0.0.0.0:2", DBPath: "env.db", BackupDir: "env-backups", BackupKeep: 4, PerHostLimit: 3, PollInterval: 2 * time.Hour,
 		ModelPath:         "env.onnx",
-		ClusterSimilarity: 0.8, ClusterMinSize: 3,
-		LLMProvider: "env-provider", LLMModel: "env-model", LLMBaseURL: "https://env.example/v1",
+		ClusterSimilarity: 0.8, ClusterMinSize: 3, LLMRunCap: 9,
+		LLMProvider: "anthropic", LLMModel: "env-model", LLMBaseURL: "https://env.example/v1",
 	}
 	if got != want {
 		t.Errorf("Load = %+v, want %+v", got, want)
@@ -182,14 +183,22 @@ func TestInvalid(t *testing.T) {
 		"stray argument":       {args: []string{"-embeddings", "false"}, want: "argument"},
 		"model, no provider":   {args: []string{"-llm-model", "m"}, want: "llm-provider"},
 		"URL, no provider":     {args: []string{"-llm-base-url", "http://a.example"}, want: "llm-provider"},
-		"URL without scheme":   {args: []string{"-llm-provider", "p", "-llm-base-url", "a.example"}, want: "llm-base-url"},
+		"URL without scheme":   {args: []string{"-llm-provider", "openai", "-llm-model", "m", "-llm-base-url", "a.example"}, want: "llm-base-url"},
 		"URL with password": {
-			args: []string{"-llm-provider", "p", "-llm-base-url", "http://u:hunter2@a.example"}, want: "llm-base-url",
+			args: []string{"-llm-provider", "openai", "-llm-model", "m", "-llm-base-url", "http://u:hunter2@a.example"}, want: "llm-base-url",
 		},
 		"URL that does not parse": {
-			args: []string{"-llm-provider", "p", "-llm-base-url", "http://u:hunter2@a b"}, want: "llm-base-url",
+			args: []string{"-llm-provider", "openai", "-llm-model", "m", "-llm-base-url", "http://u:hunter2@a b"}, want: "llm-base-url",
 		},
-		"token empty": {env: map[string]string{"REXXAR_ACCESS_TOKEN": ""}, want: "REXXAR_ACCESS_TOKEN"},
+		"provider, no model": {args: []string{"-llm-provider", "anthropic"}, want: "llm-model"},
+		"unknown provider":   {args: []string{"-llm-provider", "p", "-llm-model", "m"}, want: "llm-provider"},
+		"openai without URL": {args: []string{"-llm-provider", "openai", "-llm-model", "m"}, want: "llm-base-url"},
+		"anthropic without key": {
+			args: []string{"-llm-provider", "anthropic", "-llm-model", "m"}, want: "REXXAR_LLM_API_KEY",
+		},
+		"run cap zero":      {args: []string{"-llm-run-cap", "0"}, want: "llm-run-cap"},
+		"run cap too large": {args: []string{"-llm-run-cap", "100000"}, want: "llm-run-cap"},
+		"token empty":       {env: map[string]string{"REXXAR_ACCESS_TOKEN": ""}, want: "REXXAR_ACCESS_TOKEN"},
 		"token with space": {
 			env: map[string]string{"REXXAR_ACCESS_TOKEN": "hunter2 x"}, want: "REXXAR_ACCESS_TOKEN",
 		},
@@ -244,5 +253,16 @@ func TestClusterSettings(t *testing.T) {
 		if _, err := load(nil, args...); err == nil {
 			t.Errorf("Load(%v) gave no error", args)
 		}
+	}
+}
+
+func TestAssessmentNeedsAProviderAndAModel(t *testing.T) {
+	c, err := load(map[string]string{"REXXAR_LLM_API_KEY": "k"})
+	if err != nil || c.Assessment() {
+		t.Errorf("a key alone: %v, %v", c.Assessment(), err)
+	}
+	c, err = load(map[string]string{"REXXAR_LLM_API_KEY": "k"}, "-llm-provider", "anthropic", "-llm-model", "m")
+	if err != nil || !c.Assessment() {
+		t.Errorf("provider and model: %v, %v", c.Assessment(), err)
 	}
 }

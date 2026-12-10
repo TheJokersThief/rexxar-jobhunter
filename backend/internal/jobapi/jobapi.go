@@ -39,10 +39,20 @@ func WithClusters(clusters *cluster.Service) Option {
 // DefaultResult returns a function that gives the ids of the Jobs that the
 // default Rule Set keeps, in the order that the list shows them.
 func DefaultResult(db *store.Store, model string) func(context.Context) ([]int64, error) {
-	return func(ctx context.Context) ([]int64, error) {
+	result := RuleSetResult(db, model)
+	return func(ctx context.Context) ([]int64, error) { return result(ctx, 0) }
+}
+
+// RuleSetResult is DefaultResult for the Rule Set with an id. Zero is the
+// default one.
+func RuleSetResult(db *store.Store, model string) func(context.Context, int64) ([]int64, error) {
+	return func(ctx context.Context, ruleSetID int64) ([]int64, error) {
 		// A service of its own, so that this result takes no place in the cache.
 		s := &service{db: db, now: time.Now, model: model}
 		request := &jobv1.ListJobsRequest{}
+		if ruleSetID != 0 {
+			request.RuleSet = &jobv1.ListJobsRequest_RuleSetId{RuleSetId: ruleSetID}
+		}
 		set, _, err := s.ruleSet(ctx, request)
 		if err != nil {
 			return nil, err

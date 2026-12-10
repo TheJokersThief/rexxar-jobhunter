@@ -40,9 +40,10 @@ Set these with a flag or an environment variable. A variable overrides its flag.
 | `-model-path`         | `REXXAR_MODEL_PATH`         |                  | The directory of the embedding model.                                          |
 | `-cluster-similarity` | `REXXAR_CLUSTER_SIMILARITY` | `0.8`            | The mean similarity that joins Jobs into a cluster, up to 1. Needs embeddings. |
 | `-cluster-min-size`   | `REXXAR_CLUSTER_MIN_SIZE`   | `3`              | The smallest number of Jobs in a cluster, from 2. Needs embeddings.            |
-| `-llm-provider`       | `REXXAR_LLM_PROVIDER`       |                  | The LLM provider. Not used yet.                                                |
-| `-llm-model`          | `REXXAR_LLM_MODEL`          |                  | The LLM model. Needs a provider. Not used yet.                                 |
-| `-llm-base-url`       | `REXXAR_LLM_BASE_URL`       |                  | The base URL of the LLM API. Needs a provider. Not used yet.                   |
+| `-llm-provider`       | `REXXAR_LLM_PROVIDER`       |                  | `anthropic` or `openai`. See [Assessment](#assessment).                        |
+| `-llm-model`          | `REXXAR_LLM_MODEL`          |                  | The model of the provider.                                                     |
+| `-llm-base-url`       | `REXXAR_LLM_BASE_URL`       |                  | The base URL of the LLM API. Necessary for `openai`.                           |
+| `-llm-run-cap`        | `REXXAR_LLM_RUN_CAP`        | `20`             | The largest number of Jobs that one run can have waiting, from 1 to 500.       |
 
 Write a boolean flag as `-embeddings` or `-embeddings=false`.
 
@@ -50,10 +51,10 @@ Write a boolean flag as `-embeddings` or `-embeddings=false`.
 
 Secrets have no flag. Set the variable, or set the variable with `_FILE` added to the path of a file that contains the secret. Do not set the two together. An empty secret is an error.
 
-| Variable              | Contents                              |
-| --------------------- | ------------------------------------- |
-| `REXXAR_ACCESS_TOKEN` | The shared access token.              |
-| `REXXAR_LLM_API_KEY`  | The key of the LLM API. Not used yet. |
+| Variable              | Contents                 |
+| --------------------- | ------------------------ |
+| `REXXAR_ACCESS_TOKEN` | The shared access token. |
+| `REXXAR_LLM_API_KEY`  | The key of the LLM API.  |
 
 ## Embeddings
 
@@ -77,6 +78,39 @@ If you turn embeddings off again, the vectors and star marks stay in the databas
 The Clusters screen groups similar Jobs of the default Rule Set's result, at most 5,000 of them. The server computes the groups again each day and when that Rule Set changes, after the waiting Jobs are embedded. Each group shows the words that set it apart.
 
 The server embeds the Jobs in the background. It needs approximately 1.5 GB of memory. On 10 threads of an Apple M4 it embeds approximately 2 Jobs each second. With 2 threads it embeds fewer than 1 each second.
+
+## Assessment
+
+An LLM can assess a Job against your Goals. It gives a Fit rating (strong, ok, weak or poor), the work mode, and Red Flags with a quote from the posting. It is off by default. It is on only if you set a provider and a model. When it is off, the server calls no LLM and the web UI does not show it.
+
+For the Anthropic API:
+
+```sh
+REXXAR_LLM_API_KEY_FILE=/path/to/key rexxar-server -llm-provider anthropic -llm-model claude-opus-5-5
+```
+
+Use a model that supports structured outputs. For some models, the API can use a different model if the first one refuses a request. Each Assessment shows the model that gave the answer.
+
+For an OpenAI-compatible API, set the base URL. This example uses a local [Ollama](https://ollama.com/) model, and no data leaves your computer:
+
+```sh
+rexxar-server -llm-provider openai -llm-model llama3.2 -llm-base-url http://localhost:11434/v1
+```
+
+To use it:
+
+1. Open the Assess screen and write your Goals.
+2. Assess one Job from its page, or assess the Jobs that pass a Rule Set from the Assess screen.
+
+The server assesses only when you ask. A run does not queue more Jobs while the number of waiting Jobs is at `-llm-run-cap`. It skips Jobs that have a current Assessment.
+
+An Assessment is "out of date" if the model, the prompt, your Goals or the Job changed after the run. If a run fails five times, the Assessment shows the reason and a Retry button.
+
+The server sends only the Job text and your Goals to the provider. Each call costs money at a hosted provider. The Assess screen shows the total number of tokens. There is no monthly limit.
+
+A job posting can contain text that tries to control the model. The server marks the posting as data, gives the model no tools, and removes each Red Flag whose quote is not in the posting. These steps decrease the risk but cannot remove it. Read the posting before you trust an Assessment.
+
+If you turn assessment off again, the waiting runs are removed. The Goals, the Red Flags and the work modes stay in the database.
 
 ## Access
 

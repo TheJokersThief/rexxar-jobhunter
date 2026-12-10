@@ -21,7 +21,9 @@ const (
 	minPollInterval = time.Minute
 	// More requests at once than this is abuse of an ATS.
 	maxPerHostLimit = 32
-	envPrefix       = "REXXAR_"
+	// More Jobs in one run than this is a bill that nobody wanted.
+	maxRunCap = 500
+	envPrefix = "REXXAR_"
 )
 
 // Config holds the startup settings. AccessToken and LLMAPIKey are secrets: do
@@ -41,6 +43,8 @@ type Config struct {
 	LLMProvider       string
 	LLMModel          string
 	LLMBaseURL        string
+	// LLMRunCap is the largest number of Jobs that one run can have waiting.
+	LLMRunCap int
 
 	// AccessToken is empty when calls need no token.
 	AccessToken string
@@ -65,9 +69,10 @@ func Load(args []string, lookup func(string) (string, bool), output io.Writer) (
 	flags.StringVar(&c.ModelPath, "model-path", "", `directory of the embedding model (default "models/bge-small-en-v1.5" next to the database)`)
 	flags.Float64Var(&c.ClusterSimilarity, "cluster-similarity", 0.8, "mean similarity that joins Jobs into a cluster, above 0 and up to 1 (needs embeddings)")
 	flags.IntVar(&c.ClusterMinSize, "cluster-min-size", 3, "smallest number of Jobs in a cluster (needs embeddings)")
-	flags.StringVar(&c.LLMProvider, "llm-provider", "", "LLM provider (not used yet)")
-	flags.StringVar(&c.LLMModel, "llm-model", "", "LLM model (not used yet)")
-	flags.StringVar(&c.LLMBaseURL, "llm-base-url", "", "base URL of the LLM API (not used yet)")
+	flags.StringVar(&c.LLMProvider, "llm-provider", "", `LLM that assesses Jobs: "anthropic" or "openai" (off by default; needs -llm-model)`)
+	flags.StringVar(&c.LLMModel, "llm-model", "", "model of the LLM provider")
+	flags.StringVar(&c.LLMBaseURL, "llm-base-url", "", `base URL of the LLM API (needed for "openai", for example http://localhost:11434/v1)`)
+	flags.IntVar(&c.LLMRunCap, "llm-run-cap", 20, "largest number of Jobs that one assessment run can have waiting")
 	flags.Usage = func() {
 		_, _ = fmt.Fprintf(output, "An environment variable overrides its flag: -per-host-limit is %sPER_HOST_LIMIT.\n", envPrefix)
 		flags.PrintDefaults()
@@ -164,8 +169,36 @@ func (c Config) validate() error {
 	if c.ClusterMinSize < 2 {
 		return errors.New("cluster-min-size: must be 2 or more")
 	}
-	if c.LLMProvider == "" && (c.LLMModel != "" || c.LLMBaseURL != "") {
-		return errors.New("llm-model and llm-base-url need llm-provider")
+	return c.validateLLM()
+}
+
+// Assessment reports whether an LLM assesses Jobs.
+func (c Config) Assessment() bool {
+	return c.LLMProvider != "" && c.LLMModel != ""
+}
+
+func (c Config) validateLLM() error {
+	if c.LLMRunCap < 1 || c.LLMRunCap > maxRunCap {
+		return fmt.Errorf("llm-run-cap: must be from 1 to %d", maxRunCap)
+	}
+	if c.LLMProvider == "" {
+		if c.LLMModel != "" || c.LLMBaseURL != "" {
+			return errors.New("llm-model and llm-base-url need llm-provider")
+		}
+		return nil
+	}
+	if c.LLMProvider != "anthropic" && c.LLMProvider != "openai" {
+		return errors.New(`llm-provider: must be "anthropic" or "openai"`)
+	}
+	if c.LLMModel == "" {
+		return errors.New("llm-provider needs llm-model")
+	}
+	if c.LLMProvider == "openai" && c.LLMBaseURL == "" {
+		return errors.New(`llm-provider "openai" needs llm-base-url`)
+	}
+	// Another endpoint can have its own way to sign in.
+	if c.LLMProvider == "anthropic" && c.LLMBaseURL == "" && c.LLMAPIKey == "" {
+		return errors.New(envPrefix + "LLM_API_KEY: set it for the Anthropic API")
 	}
 	if c.LLMBaseURL != "" {
 		// The URL and the parse error are not shown: they can hold a password.
