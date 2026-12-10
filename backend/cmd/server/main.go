@@ -40,7 +40,7 @@ import (
 )
 
 // release-please rewrites this line, which keeps it in step with version.txt.
-var version = "0.1.0" // x-release-please-version
+var version = "0.2.0" // x-release-please-version
 
 func main() {
 	// This also formats what the standard log package writes.

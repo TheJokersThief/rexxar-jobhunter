@@ -1,5 +1,38 @@
 # Changelog
 
+## [0.2.0](https://github.com/TheJokersThief/rexxar-jobhunter/compare/v0.1.0...v0.2.0) (2026-12-10)
+
+
+### Features
+
+* add backups, a container image and release builds ([#64](https://github.com/TheJokersThief/rexxar-jobhunter/issues/64)) ([253a2df](https://github.com/TheJokersThief/rexxar-jobhunter/commit/253a2df8fbc1a766f091171c0451a70b0dbb4d64a9d852b3c7b0f55dbfca5b1e))
+* add optional description embeddings, stars and More like this ([#66](https://github.com/TheJokersThief/rexxar-jobhunter/issues/66)) ([9d3d09b](https://github.com/TheJokersThief/rexxar-jobhunter/commit/9d3d09b16d094ede636df350cee2e1c55a9a8a267486610838b813d5ee453b2e))
+* add optional Goals and LLM Assessment ([#68](https://github.com/TheJokersThief/rexxar-jobhunter/issues/68)) ([a62b291](https://github.com/TheJokersThief/rexxar-jobhunter/commit/a62b29113ec2db0300fb03c1672f5194e3282ee23beaa9ab668b6d2ccb338627))
+* **api:** add Companies by board URL and list open Jobs over Connect ([#53](https://github.com/TheJokersThief/rexxar-jobhunter/issues/53)) ([342a201](https://github.com/TheJokersThief/rexxar-jobhunter/commit/342a201540218ae39ce0b897a406044ccb73899b254e7b20c48b1e4969e64b0d))
+* **api:** add Rule Set, Pipeline and ranked Job services ([#58](https://github.com/TheJokersThief/rexxar-jobhunter/issues/58)) ([ecc6b25](https://github.com/TheJokersThief/rexxar-jobhunter/commit/ecc6b25ec3c24c6704eb35fbe40846e39dbee687a7f04b1530ef0ed04ec071dc))
+* **ats:** fetch Lever and Ashby boards ([#55](https://github.com/TheJokersThief/rexxar-jobhunter/issues/55)) ([b7f236d](https://github.com/TheJokersThief/rexxar-jobhunter/commit/b7f236d11472a31235d2297a36b1a35e45fd5a4a5240e21eea10230135e5275d))
+* **categorise:** add work mode and Red Flags to Jobs ([#56](https://github.com/TheJokersThief/rexxar-jobhunter/issues/56)) ([4e68a86](https://github.com/TheJokersThief/rexxar-jobhunter/commit/4e68a860149ee9e7699ac439c8763cfea1812bc5901ebc495c09c99a9285c84e))
+* group similar Jobs into clusters when embeddings are on ([#67](https://github.com/TheJokersThief/rexxar-jobhunter/issues/67)) ([8b50f6c](https://github.com/TheJokersThief/rexxar-jobhunter/commit/8b50f6c22039f56453de62a7adf7963f43bfe5ca3888d12fadeb877a15fc1728))
+* **normalize:** turn Greenhouse Snapshots into Job fields ([#52](https://github.com/TheJokersThief/rexxar-jobhunter/issues/52)) ([de1dd6a](https://github.com/TheJokersThief/rexxar-jobhunter/commit/de1dd6a71ad89d25435b6f5070428166d986662e20d725aafa3ec006200286c1))
+* **poll:** fetch Greenhouse boards and store Jobs, Snapshots and salary details ([#50](https://github.com/TheJokersThief/rexxar-jobhunter/issues/50)) ([9cb97d7](https://github.com/TheJokersThief/rexxar-jobhunter/commit/9cb97d704bc2d5aaa47e97981a733647c836e8c5f29ea22a726c255a8900b83d))
+* **queue:** add work-item queue runtime with leases, backoff, host limits and scheduler ([#49](https://github.com/TheJokersThief/rexxar-jobhunter/issues/49)) ([ed57f94](https://github.com/TheJokersThief/rexxar-jobhunter/commit/ed57f9420cfcb7d5b95b76f2cb6ec706d95879c3b2163967977993bed3df3255))
+* **rules:** score Jobs against stored Rule Sets ([#57](https://github.com/TheJokersThief/rexxar-jobhunter/issues/57)) ([777dcc4](https://github.com/TheJokersThief/rexxar-jobhunter/commit/777dcc491e4517ec031f0302836849576f2ed0f04a313404b3d04d5dff51a445))
+* **server:** add settings from flags and env, and an access token ([#63](https://github.com/TheJokersThief/rexxar-jobhunter/issues/63)) ([a03b03b](https://github.com/TheJokersThief/rexxar-jobhunter/commit/a03b03bc532c08a71906294acc37ee81fee3740e139d51e157377d5a3f538eb8))
+* **server:** serve the web app from the server binary ([#62](https://github.com/TheJokersThief/rexxar-jobhunter/issues/62)) ([d38b5aa](https://github.com/TheJokersThief/rexxar-jobhunter/commit/d38b5aa55fa50e5f0809dac2a9453789452e1632a834b33f8ccb86a4e413d294))
+* **store:** add core schema and store API for companies, jobs, snapshots and overrides ([#47](https://github.com/TheJokersThief/rexxar-jobhunter/issues/47)) ([6797b36](https://github.com/TheJokersThief/rexxar-jobhunter/commit/6797b365711b014879d60a5fd1717f4dec58b4e499baadbcc58d712f9159fc60))
+* **web:** add Job detail, Companies and Pipeline screens ([#61](https://github.com/TheJokersThief/rexxar-jobhunter/issues/61)) ([0bc0d6b](https://github.com/TheJokersThief/rexxar-jobhunter/commit/0bc0d6bca755d333f800c2bae7426e6bb4373c4a2276ee1331ea6b774a4a3f2a))
+* **web:** edit Rule Sets with a live preview and Scores ([#59](https://github.com/TheJokersThief/rexxar-jobhunter/issues/59)) ([2d904e4](https://github.com/TheJokersThief/rexxar-jobhunter/commit/2d904e4c9cbd3d8ef23258e11f34fe1d02be84ca0d397e59ec6e2fe242d281c9))
+* **web:** show Jobs as cards with paging ([#54](https://github.com/TheJokersThief/rexxar-jobhunter/issues/54)) ([27adb81](https://github.com/TheJokersThief/rexxar-jobhunter/commit/27adb81ada64daff803b5c81911ceceab13427b2eb72be07136807945761cd44))
+
+
+### Bug Fixes
+
+* **categorise:** count hybrid in descriptions only when it is about the work ([#60](https://github.com/TheJokersThief/rexxar-jobhunter/issues/60)) ([b7e8b20](https://github.com/TheJokersThief/rexxar-jobhunter/commit/b7e8b206f5be4b4a859d6c570c8eae7adaabf55ac019d919f29120f4b3e77bc6))
+* leave company boilerplate out of cluster labels ([#71](https://github.com/TheJokersThief/rexxar-jobhunter/issues/71)) ([b3f3ac5](https://github.com/TheJokersThief/rexxar-jobhunter/commit/b3f3ac5f64b38b44a301afe827a620fe9a6b4be78a2f4810058aee568e6f8218))
+* let an unsure LLM answer not replace the keyword work mode ([#70](https://github.com/TheJokersThief/rexxar-jobhunter/issues/70)) ([d9cae09](https://github.com/TheJokersThief/rexxar-jobhunter/commit/d9cae09971e5957fa5925efd7e334563b5c7f629080aa47b5b939aebabb8659f))
+* show new job titles at once and clean up error handling ([#69](https://github.com/TheJokersThief/rexxar-jobhunter/issues/69)) ([3da4d6c](https://github.com/TheJokersThief/rexxar-jobhunter/commit/3da4d6c7aa8c357d4513cf8ba7ef3863b01e8b9a1b2ad66aa9561e486407077e))
+* **store:** keep a new Snapshot when a posting reverts to earlier content ([#51](https://github.com/TheJokersThief/rexxar-jobhunter/issues/51)) ([4729689](https://github.com/TheJokersThief/rexxar-jobhunter/commit/4729689540922d502e78a92b21f13fdb0b21e98e47fde2c7014edb92ce497429))
+
 ## 0.1.0 (2026-12-08)
 
 
