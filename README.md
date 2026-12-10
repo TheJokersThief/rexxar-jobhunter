@@ -32,6 +32,8 @@ Set these with a flag or an environment variable. A variable overrides its flag.
 | ----------------- | ----------------------- | ---------------- | ------------------------------------------------------------------ |
 | `-addr`           | `REXXAR_ADDR`           | `127.0.0.1:8080` | The address to listen on.                                          |
 | `-db`             | `REXXAR_DB`             | `rexxar.db`      | The path of the SQLite database.                                   |
+| `-backup-dir`     | `REXXAR_BACKUP_DIR`     |                  | The directory of the backups. Default: `backups` next to `-db`.    |
+| `-backup-keep`    | `REXXAR_BACKUP_KEEP`    | `7`              | The number of backups of each kind to keep. The minimum is 1.      |
 | `-per-host-limit` | `REXXAR_PER_HOST_LIMIT` | `1`              | The number of requests to one host at the same time, from 1 to 32. |
 | `-poll-interval`  | `REXXAR_POLL_INTERVAL`  | `6h`             | The poll interval of a Company that has none. The minimum is `1m`. |
 | `-embeddings`     | `REXXAR_EMBEDDINGS`     | `false`          | Enables embeddings. Not used yet.                                  |
@@ -61,6 +63,81 @@ If you do not set a token, the server trusts the network. Everyone who can reach
 
 The server does not use TLS. On a network that you do not trust, put a TLS proxy in front of it.
 
+## Run a release
+
+Each GitHub release has the server program for Linux and macOS (`amd64` and `arm64`), and a container image: `ghcr.io/thejokersthief/rexxar-jobhunter`.
+
+### Docker Compose
+
+Save this as `compose.yaml`:
+
+```yaml
+services:
+  rexxar:
+    image: ghcr.io/thejokersthief/rexxar-jobhunter:latest
+    restart: unless-stopped
+    ports:
+      # Only this computer can connect.
+      - "127.0.0.1:8080:8080"
+    environment:
+      REXXAR_ACCESS_TOKEN: ${REXXAR_ACCESS_TOKEN:?set an access token}
+    volumes:
+      - data:/data
+
+volumes:
+  data:
+```
+
+Make a token, then start the server:
+
+```sh
+echo "REXXAR_ACCESS_TOKEN=$(openssl rand -hex 32)" > .env
+docker compose up -d
+```
+
+Open <http://127.0.0.1:8080> and enter the token from `.env`.
+
+Inside the container, the server listens on `0.0.0.0`, because Docker cannot forward a port to the loopback of a container. As a result, the server does not do its loopback protections there. For this reason:
+
+- Keep `127.0.0.1:` in `ports`. Without it, Docker opens the port to your network, and a host firewall does not always stop this.
+- Keep the access token. Other containers on the same network can connect. A web page can also try to reach the port with its own domain name (DNS rebinding).
+
+If you use a bind mount in place of the volume, give the directory to user `65532`.
+
+## Backups
+
+The server makes a backup of the database each day (UTC) while it runs. It also makes one before an upgrade changes the database. If that backup fails, the server does not start.
+
+The files are in the backup directory:
+
+- `rexxar-daily-<date>.db`
+- `rexxar-premigration-<date>-v<schema version>.db`
+
+The server keeps the newest 7 of each kind. It removes no other files. Do not use one backup directory for two servers.
+
+A backup on the same disk does not protect against the loss of that disk. Copy the files to another computer.
+
+### Restore
+
+1. Stop the server.
+2. Delete `rexxar.db-wal` and `rexxar.db-shm`, if they are there. If you keep them, they can damage the restored database.
+3. Copy the backup file over `rexxar.db`.
+4. Start the server. To go back from an upgrade, start the old version.
+
+With Docker Compose, use the name of your backup file:
+
+```sh
+docker compose stop
+docker compose run --rm --entrypoint ls rexxar /data/backups
+docker compose run --rm --entrypoint sh rexxar -c \
+  'cd /data && rm -f rexxar.db-wal rexxar.db-shm && cp backups/rexxar-daily-20260101.db rexxar.db'
+docker compose start
+```
+
+## Logs
+
+The server writes its log to standard output, one JSON object on each line.
+
 ## Layout
 
 | Path                  | Contents                                                               |
@@ -89,7 +166,7 @@ All parts of the repository have one version.
 
 1. Write each pull request title as a [Conventional Commit](https://www.conventionalcommits.org/). CI checks the title. Squash the pull request when you merge it.
 2. [release-please](https://github.com/googleapis/release-please) opens a release pull request. It contains the new version and the release notes.
-3. Merge the release pull request. This makes the Git tag and the GitHub release.
+3. Merge the release pull request. This makes the Git tag and the GitHub release. The same workflow then publishes the container image and the binaries.
 
 Do not edit `CHANGELOG.md`, `version.txt` or `.release-please-manifest.json` by hand.
 

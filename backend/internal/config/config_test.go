@@ -25,14 +25,17 @@ func TestDefaults(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := config.Config{Addr: "127.0.0.1:8080", DBPath: "rexxar.db", PerHostLimit: 1, PollInterval: 6 * time.Hour}
+	want := config.Config{
+		Addr: "127.0.0.1:8080", DBPath: "rexxar.db", BackupDir: "backups", BackupKeep: 7,
+		PerHostLimit: 1, PollInterval: 6 * time.Hour,
+	}
 	if got != want {
 		t.Errorf("Load = %+v, want %+v", got, want)
 	}
 }
 
 var flags = []string{
-	"-addr", "127.0.0.1:1", "-db", "flag.db", "-per-host-limit", "2", "-poll-interval", "1h",
+	"-addr", "127.0.0.1:1", "-db", "flag.db", "-backup-dir", "flag-backups", "-backup-keep", "3", "-per-host-limit", "2", "-poll-interval", "1h",
 	"-embeddings", "-model-path", "flag.onnx",
 	"-llm-provider", "flag-provider", "-llm-model", "flag-model", "-llm-base-url", "http://flag.example",
 }
@@ -43,7 +46,7 @@ func TestFlags(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := config.Config{
-		Addr: "127.0.0.1:1", DBPath: "flag.db", PerHostLimit: 2, PollInterval: time.Hour,
+		Addr: "127.0.0.1:1", DBPath: "flag.db", BackupDir: "flag-backups", BackupKeep: 3, PerHostLimit: 2, PollInterval: time.Hour,
 		Embeddings: true, ModelPath: "flag.onnx",
 		LLMProvider: "flag-provider", LLMModel: "flag-model", LLMBaseURL: "http://flag.example",
 	}
@@ -56,6 +59,8 @@ func TestEnvironmentOverridesFlags(t *testing.T) {
 	got, err := load(map[string]string{
 		"REXXAR_ADDR":           "0.0.0.0:2",
 		"REXXAR_DB":             "env.db",
+		"REXXAR_BACKUP_DIR":     "env-backups",
+		"REXXAR_BACKUP_KEEP":    "4",
 		"REXXAR_PER_HOST_LIMIT": "3",
 		"REXXAR_POLL_INTERVAL":  "2h",
 		"REXXAR_EMBEDDINGS":     "false",
@@ -68,7 +73,7 @@ func TestEnvironmentOverridesFlags(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := config.Config{
-		Addr: "0.0.0.0:2", DBPath: "env.db", PerHostLimit: 3, PollInterval: 2 * time.Hour,
+		Addr: "0.0.0.0:2", DBPath: "env.db", BackupDir: "env-backups", BackupKeep: 4, PerHostLimit: 3, PollInterval: 2 * time.Hour,
 		ModelPath:   "env.onnx",
 		LLMProvider: "env-provider", LLMModel: "env-model", LLMBaseURL: "https://env.example/v1",
 	}
@@ -184,5 +189,16 @@ func TestInvalid(t *testing.T) {
 				t.Errorf("the error shows a secret: %v", err)
 			}
 		})
+	}
+}
+
+func TestBackupSettings(t *testing.T) {
+	got, err := load(nil, "-db", "/data/rexxar.db")
+	if err != nil || got.BackupDir != "/data/backups" {
+		t.Errorf("BackupDir = %q, %v, want /data/backups", got.BackupDir, err)
+	}
+	// Retention of nothing would remove the backup that was just made.
+	if _, err := load(nil, "-backup-keep", "0"); err == nil {
+		t.Error("Load accepts -backup-keep 0")
 	}
 }

@@ -11,6 +11,7 @@ import (
 	"net"
 	"net/url"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 )
@@ -28,6 +29,8 @@ const (
 type Config struct {
 	Addr         string
 	DBPath       string
+	BackupDir    string
+	BackupKeep   int
 	PerHostLimit int
 	PollInterval time.Duration
 	Embeddings   bool
@@ -51,6 +54,8 @@ func Load(args []string, lookup func(string) (string, bool), output io.Writer) (
 	flags.SetOutput(output)
 	flags.StringVar(&c.Addr, "addr", "127.0.0.1:8080", "address to listen on")
 	flags.StringVar(&c.DBPath, "db", "rexxar.db", "path of the SQLite database")
+	flags.StringVar(&c.BackupDir, "backup-dir", "", `directory of the database backups (default "backups" next to the database)`)
+	flags.IntVar(&c.BackupKeep, "backup-keep", 7, "number of daily backups, and of pre-migration backups, to keep")
 	flags.IntVar(&c.PerHostLimit, "per-host-limit", 1, "requests to one host at the same time")
 	flags.DurationVar(&c.PollInterval, "poll-interval", 6*time.Hour, "poll interval of a Company that has none")
 	flags.BoolVar(&c.Embeddings, "embeddings", false, "enable embeddings (not used yet)")
@@ -81,6 +86,10 @@ func Load(args []string, lookup func(string) (string, bool), output io.Writer) (
 	})
 	if failed != nil {
 		return Config{}, failed
+	}
+
+	if c.BackupDir == "" {
+		c.BackupDir = filepath.Join(filepath.Dir(c.DBPath), "backups")
 	}
 
 	var err error
@@ -133,6 +142,9 @@ func (c Config) validate() error {
 	}
 	if c.DBPath == "" {
 		return errors.New("db: the path is empty")
+	}
+	if c.BackupKeep < 1 {
+		return errors.New("backup-keep: must be 1 or more")
 	}
 	if c.PerHostLimit < 1 || c.PerHostLimit > maxPerHostLimit {
 		return fmt.Errorf("per-host-limit: must be from 1 to %d", maxPerHostLimit)

@@ -1,10 +1,19 @@
 load("@bazel_lib//lib:copy_directory.bzl", "copy_directory")
+load("@bazel_lib//lib:transitions.bzl", "platform_transition_filegroup")
 load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
 
 # go:embed reads only below its own package, so the frontend build is copied here.
+# The frontend build runs on the build machine. Without this, a cross build
+# selects the native npm packages of the target platform, which cannot run here.
+platform_transition_filegroup(
+    name = "frontend",
+    srcs = ["//frontend:build"],
+    target_platform = "@bazel_tools//tools:host_platform",
+)
+
 copy_directory(
     name = "dist",
-    src = "//frontend:build",
+    src = ":frontend",
     out = "dist",
 )
 

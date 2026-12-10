@@ -18,6 +18,7 @@ import (
 
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/access"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/ats"
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/backup"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/companyapi"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/config"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/jobapi"
@@ -36,6 +37,8 @@ import (
 var version = "0.1.0" // x-release-please-version
 
 func main() {
+	// This also formats what the standard log package writes.
+	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
 	cfg, err := config.Load(os.Args[1:], os.LookupEnv, os.Stderr)
 	if errors.Is(err, flag.ErrHelp) {
 		return
@@ -55,7 +58,8 @@ func run(cfg config.Config) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	db, err := store.Open(ctx, cfg.DBPath)
+	backups := backup.Dir{Path: cfg.BackupDir, Keep: cfg.BackupKeep, Now: time.Now}
+	db, err := store.OpenWithBackup(ctx, cfg.DBPath, backups.PreMigration)
 	if err != nil {
 		return err
 	}
@@ -82,6 +86,7 @@ func run(cfg config.Config) error {
 		AshbyURL:   "https://api.ashbyhq.com",
 	}
 	startWorkers(workCtx, &workers, cfg, db, atsClient)
+	workers.Go(func() { backups.Run(workCtx, db.Snapshot) })
 
 	// The log gives the address in use, which differs from the setting when the port is 0.
 	listener, err := net.Listen("tcp", cfg.Addr)
