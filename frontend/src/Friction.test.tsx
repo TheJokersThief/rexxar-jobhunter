@@ -50,7 +50,7 @@ const link = (name: string) => screen.getByRole("link", { name });
 const focused = (name: string) => waitFor(() => expect(document.activeElement).toBe(link(name)));
 
 async function ignore(name: string) {
-  const button = await screen.findByRole("button", { name: `Ignore ${name}` });
+  const button = await screen.findByRole("button", { name: `Not for me: ${name}` });
   button.focus();
   fireEvent.click(button);
 }
@@ -64,7 +64,7 @@ test("offers to undo an Ignore, in a live region", async () => {
   expect(live.textContent).toBe("");
 
   await ignore("Two");
-  await waitFor(() => expect(live.textContent).toContain('Ignored "Two".'));
+  await waitFor(() => expect(live.textContent).toContain('Marked "Two" not for me.'));
   const undo = within(live).getByRole("button", { name: "Undo" });
   await waitFor(() => expect(undo.hasAttribute("disabled")).toBe(false));
   undo.focus();
@@ -109,7 +109,7 @@ test("keeps the focus on an ignored row that stays", async () => {
 
   await ignore("Two");
 
-  await screen.findByRole("button", { name: "Un-ignore Two" });
+  await screen.findByRole("button", { name: "Bring back: Two" });
   await focused("Two");
 });
 
@@ -127,17 +127,17 @@ test("shows the error of an Ignore beside its row only", async () => {
 test("keeps the Undo when another Job is un-ignored", async () => {
   renderRoute("/jobs?ignored=1", backend(undefined, true).routes);
   await ignore("One");
-  await screen.findByRole("button", { name: "Un-ignore One" });
-  const two = screen.getByRole("button", { name: "Ignore Two" });
+  await screen.findByRole("button", { name: "Bring back: One" });
+  const two = screen.getByRole("button", { name: "Not for me: Two" });
   await waitFor(() => expect(two.hasAttribute("disabled")).toBe(false));
   await ignore("Two");
-  const one = screen.getByRole("button", { name: "Un-ignore One" });
+  const one = screen.getByRole("button", { name: "Bring back: One" });
   await waitFor(() => expect(one.hasAttribute("disabled")).toBe(false));
 
   fireEvent.click(one);
 
-  await screen.findByRole("button", { name: "Ignore One" });
-  expect(document.querySelector(".toast")?.textContent).toContain('Ignored "Two".');
+  await screen.findByRole("button", { name: "Not for me: One" });
+  expect(document.querySelector(".toast")?.textContent).toContain('Marked "Two" not for me.');
 });
 
 test("leaves the focus on another row that the user moved to", async () => {

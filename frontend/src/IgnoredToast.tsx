@@ -2,7 +2,7 @@ import { Button, Group, Notification, Text } from "@mantine/core";
 import type { Ref } from "react";
 
 type Props = {
-  ref: Ref<HTMLDivElement>;
+  ref?: Ref<HTMLDivElement>;
   job: { id: bigint; title: string } | undefined;
   // What happened to the Job.
   message?: (title: string) => string;
@@ -11,7 +11,7 @@ type Props = {
   onClose: () => void;
 };
 
-const ignored = (title: string) => `Ignored "${title}".`;
+const ignored = (title: string) => `Marked "${title}" not for me.`;
 
 export function IgnoredToast({ ref, job, message = ignored, busy, onUndo, onClose }: Props) {
   return (

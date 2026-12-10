@@ -2,6 +2,7 @@
 import { Anchor, Group, NativeSelect, Text, Title } from "@mantine/core";
 import { Link } from "react-router";
 import { loadFailure } from "./errors";
+import { Filters } from "./Filters";
 import { JobSort } from "./gen/rexxar/job/v1/job_pb";
 import { JobRows } from "./JobRows";
 import { useJobsUrl } from "./jobsUrl";
@@ -75,16 +76,18 @@ export function ShortlistPage() {
             {response.totalCount} jobs
           </Text>
         )}
-        <NativeSelect
-          size="xs"
-          aria-label="Sort"
-          value={sort}
-          onChange={(e) => url.setList("sort", e.currentTarget.value)}
-          data={[
-            { value: "starred", label: "Sort: newest shortlisted" },
-            { value: "score", label: "Sort: score" },
-          ]}
-        />
+        <Filters>
+          <NativeSelect
+            size="xs"
+            aria-label="Sort"
+            value={sort}
+            onChange={(e) => url.setList("sort", e.currentTarget.value)}
+            data={[
+              { value: "starred", label: "Sort: newest shortlisted" },
+              { value: "score", label: "Sort: score" },
+            ]}
+          />
+        </Filters>
       </Group>
       <TriageList url={url} actions={actions} response={response}>
         {list}

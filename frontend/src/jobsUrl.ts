@@ -30,14 +30,17 @@ export function useJobsUrl() {
     setList: (key: string, value: string | undefined) => {
       const next = new URLSearchParams(latest.current);
       next.delete("page");
+      // The Job of the reading pane can be gone from the new list.
+      next.delete("job");
       if (value === undefined) next.delete(key);
       else next.set(key, value);
       setParams(next);
     },
     resetPage: () => {
-      if (trail.length === 0) return;
+      if (trail.length === 0 && !params.has("job")) return;
       const next = new URLSearchParams(params);
       next.delete("page");
+      next.delete("job");
       setParams(next, { replace: true });
     },
   };
@@ -48,6 +51,7 @@ export type JobsUrl = ReturnType<typeof useJobsUrl>;
 export function pageSearch(params: URLSearchParams, trail: string[]) {
   const search = new URLSearchParams(params);
   search.delete("page");
+  search.delete("job");
   for (const token of trail) search.append("page", token);
   return search.toString();
 }

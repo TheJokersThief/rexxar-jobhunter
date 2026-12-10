@@ -109,11 +109,11 @@ test("does not link an address that is not http", async () => {
   expect(screen.queryByRole("link", { name: "Posting for Engineer" })).toBeNull();
 });
 
-test("says when there are no flags, Snapshots or description", async () => {
+test("leaves out empty flags, and says when there are no Snapshots or description", async () => {
   renderApp({ detail: { redFlags: [], snapshots: [], description: "" } });
 
-  expect(await screen.findByText("No Red Flags")).toBeDefined();
-  expect(screen.getByText("No Snapshots")).toBeDefined();
+  expect(await screen.findByText("No Snapshots")).toBeDefined();
+  expect(screen.queryByRole("region", { name: "Red Flags" })).toBeNull();
   expect(screen.getByText("No description")).toBeDefined();
 });
 

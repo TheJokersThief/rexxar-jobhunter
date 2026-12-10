@@ -5,13 +5,15 @@ import { MutationError } from "./MutationError";
 import { useRefresh } from "./useRefresh";
 
 // Puts a Job on the Shortlist, which the similarity Rule also compares with.
-export function StarButton({ job, onRemoved }: { job: Job; onRemoved?: () => void }) {
+type Props = { job: Job; onChanged?: (starred: boolean) => void };
+
+export function StarButton({ job, onChanged }: Props) {
   const refresh = useRefresh();
   const change = useMutation(JobService.method.setJobStarred, {
     // This runs also when the row of the button is gone.
     onSuccess: async (_, request) => {
       await refresh();
-      if (!request.starred) onRemoved?.();
+      onChanged?.(request.starred ?? false);
     },
   });
 

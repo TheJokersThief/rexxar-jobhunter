@@ -31,7 +31,11 @@ export function useTriage(
 
   function setIgnored(job: { id: bigint; title: string }, ignored: boolean) {
     const wanted = around(job.id);
-    void actions.setIgnored(job, ignored).then(() => focusAfter(wanted));
+    return actions.setIgnored(job, ignored).then((done) => {
+      // A Job that is brought back takes the focus from the other rows.
+      focusAfter(wanted, !ignored);
+      return done;
+    });
   }
 
   function close() {
@@ -39,7 +43,7 @@ export function useTriage(
     focusAfter([]);
   }
 
-  const refocus = (id: bigint) => focusAfter(around(id));
+  const refocus = (id: bigint, follow?: boolean) => focusAfter(around(id), follow);
 
   return { toastRef, failure, setIgnored, close, refocus };
 }

@@ -91,7 +91,8 @@ export function useJobActions(
         await reload();
       });
     },
-    // The promise ends when the list is new, also after a failure.
+    // The promise ends when the list is new, also after a failure, and says if
+    // the change was made.
     setIgnored: (job: { id: bigint; title: string }, value: boolean) => {
       const { id, title } = job;
       setTarget(id);
@@ -100,9 +101,19 @@ export function useJobActions(
           await callUnaryMethod(transport, JobService.method.setJobIgnored, { id, ignored: value });
           // An Un-ignore of another Job keeps the offer to undo.
           setIgnoredJob((last) => (value ? { id, title } : last?.id === id ? undefined : last));
+          // The reading pane shows the Job too.
+          void queryClient.invalidateQueries({
+            queryKey: createConnectQueryKey({
+              schema: JobService.method.getJob,
+              cardinality: "finite",
+            }),
+          });
           await reloadJobs();
         })
-        .catch(() => {});
+        .then(
+          () => true,
+          () => false,
+        );
     },
   };
 }

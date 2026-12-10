@@ -12,6 +12,11 @@ export function keepPlace(next: Place) {
   place = next;
 }
 
+// The user stepped to another Job of the list, so the way back ends there.
+export function movePlace(job: bigint) {
+  if (place) place.job = job;
+}
+
 // ready says that the rows are on the screen.
 export function useListPlace(list: RefObject<HTMLElement | null>, ready: boolean) {
   const location = useLocation();

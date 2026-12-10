@@ -12,6 +12,7 @@ import (
 	rulesv1 "github.com/TheJokersThief/rexxar-jobhunter/backend/gen/proto/rexxar/rules/v1"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/api"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/normalize"
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/rules"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/store"
 )
 
@@ -25,9 +26,18 @@ func (s *service) GetJob(
 	if err := s.checkJob(ctx, id); err != nil {
 		return nil, err
 	}
+	ruleSetID := req.Msg.GetRuleSetId()
+	if ruleSetID != 0 {
+		if err := api.CheckID("rule_set_id", ruleSetID); err != nil {
+			return nil, err
+		}
+	}
 	res, err := s.detail(ctx, id)
 	if err != nil {
 		return nil, api.Internal(ctx, "get job", err)
+	}
+	if err := s.explain(ctx, res, ruleSetID); err != nil {
+		return nil, err
 	}
 	return respond(res)
 }
@@ -68,6 +78,43 @@ func (s *service) detail(ctx context.Context, id int64) (*jobv1.GetJobResponse, 
 		RedFlags:    flags,
 		Snapshots:   history,
 	}, nil
+}
+
+// explain adds the Score of the Job, with what each Rule of the Rule Set
+// found. Zero is the default Rule Set.
+func (s *service) explain(ctx context.Context, res *jobv1.GetJobResponse, ruleSetID int64) error {
+	msg := &jobv1.ListJobsRequest{}
+	if ruleSetID != 0 {
+		msg.RuleSet = &jobv1.ListJobsRequest_RuleSetId{RuleSetId: ruleSetID}
+	}
+	set, saved, err := s.ruleSet(ctx, msg)
+	// A Rule Set that is gone or broken must not hide the Job.
+	if code := connect.CodeOf(err); err != nil && (code == connect.CodeNotFound || code == connect.CodeFailedPrecondition) {
+		return nil
+	}
+	if err != nil || saved.ID == 0 {
+		return err
+	}
+	filter := store.JobFilter{Closed: true, Ignored: true, DisabledCompanies: true, ID: res.GetJob().GetId()}
+	jobs, err := s.db.ScoringJobs(ctx, filter)
+	if err != nil {
+		return api.Internal(ctx, "get job", err)
+	}
+	if err := s.addSimilarity(ctx, set, filter, jobs); err != nil {
+		return api.Internal(ctx, "get job", err)
+	}
+	results, err := rules.ScoreAll(set, jobs, s.now())
+	if err != nil {
+		return api.Internal(ctx, "get job", err)
+	}
+	res.RuleSetId, res.Rules = saved.ID, set.GetRules()
+	for _, r := range results {
+		res.Job.Score = int64(r.Score)
+		for i, m := range pack(r.Matches) {
+			res.Job.Matches = append(res.Job.Matches, matchProto(set.GetRules()[i], m))
+		}
+	}
+	return nil
 }
 
 // categories gives the effective value of each dimension and where it is from.
