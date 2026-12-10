@@ -4,7 +4,11 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [react()],
-  test: { setupFiles: ["./src/testSetup.ts"] },
+  test: {
+    setupFiles: ["./src/testSetup.ts"],
+    // Vitest empties stylesheets. A test reads this one.
+    css: { include: [/index\.css/] },
+  },
   server: {
     // Connect routes are "/<proto package>.<Service>/<Method>". Proxying them
     // keeps the browser on one origin, so the backend needs no CORS setup.

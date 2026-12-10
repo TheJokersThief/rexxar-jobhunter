@@ -505,6 +505,8 @@ test("shows the Score, the chips and the New badge of the server", async () => {
     "? salary listed",
     "+30 salary listed ?",
   ]);
+  // The class lets a long Rule wrap.
+  for (const chip of chips.getAllByRole("listitem")) expect(chip.className).toContain("chip");
   expect(first?.textContent).toContain("New");
   expect(second?.textContent).not.toContain("New");
 

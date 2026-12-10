@@ -112,6 +112,7 @@ function RuleMatches({ job, rules }: Pick<Props, "job" | "rules">) {
         <Badge
           key={i}
           component="li"
+          classNames={{ root: "chip", label: "chip-label" }}
           size="sm"
           variant={unknown ? "outline" : "light"}
           color="gray"

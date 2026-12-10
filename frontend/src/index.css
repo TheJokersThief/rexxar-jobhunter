@@ -66,9 +66,6 @@
 .job:hover {
   background: var(--mantine-color-default-hover);
 }
-.faded {
-  opacity: 0.7;
-}
 .score {
   grid-area: score;
   text-align: right;
@@ -82,11 +79,24 @@
   margin: 0;
   font-size: var(--mantine-font-size-md);
 }
+/* Opacity would take the contrast of the small grey text below 4.5:1. */
+.faded .job-title,
+.faded .score {
+  color: var(--mantine-color-dimmed);
+}
 .line {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 2px 8px;
+}
+/* A Badge cuts a long text off. A Rule can be long, so its chip wraps. */
+.chip {
+  height: auto;
+}
+.chip-label {
+  overflow: visible;
+  white-space: normal;
 }
 .plain-list {
   list-style: none;
