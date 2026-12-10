@@ -1,5 +1,4 @@
-// Package localonly protects a server that listens on loopback and has no
-// authentication.
+// Package localonly protects a server that listens on loopback.
 package localonly
 
 import (
@@ -16,11 +15,11 @@ import (
 // Any other addr means the user chose to expose the server, so next is
 // returned as it is.
 func Handler(addr string, next http.Handler) http.Handler {
-	if !isLoopback(addr) {
+	if !IsLoopback(addr) {
 		return next
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if !isLoopback(r.Host) {
+		if !IsLoopback(r.Host) {
 			http.Error(w, "this server answers only to a loopback host name", http.StatusForbidden)
 			return
 		}
@@ -28,9 +27,9 @@ func Handler(addr string, next http.Handler) http.Handler {
 	})
 }
 
-// isLoopback reports whether hostport, with or without a port, names this
+// IsLoopback reports whether hostport, with or without a port, names this
 // machine only.
-func isLoopback(hostport string) bool {
+func IsLoopback(hostport string) bool {
 	host, _, err := net.SplitHostPort(hostport)
 	if err != nil {
 		host = strings.TrimSuffix(strings.TrimPrefix(hostport, "["), "]")

@@ -1,0 +1,15 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "access",
+    srcs = ["access.go"],
+    importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/internal/access",
+    visibility = ["//backend:__subpackages__"],
+    deps = ["@com_connectrpc_connect//:connect"],
+)
+
+go_test(
+    name = "access_test",
+    srcs = ["access_test.go"],
+    deps = [":access"],
+)

@@ -16,8 +16,10 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/access"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/ats"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/companyapi"
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/config"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/jobapi"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/localonly"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/normalize"
@@ -34,21 +36,26 @@ import (
 var version = "0.1.0" // x-release-please-version
 
 func main() {
-	addr := flag.String("addr", "127.0.0.1:8080", "address to listen on")
-	dbPath := flag.String("db", "rexxar.db", "path of the SQLite database")
-	flag.Parse()
+	cfg, err := config.Load(os.Args[1:], os.LookupEnv, os.Stderr)
+	if errors.Is(err, flag.ErrHelp) {
+		return
+	}
+	if err != nil {
+		slog.Error("configuration", "error", err)
+		os.Exit(2)
+	}
 
-	if err := run(*addr, *dbPath); err != nil {
+	if err := run(cfg); err != nil {
 		slog.Error("server stopped", "error", err)
 		os.Exit(1)
 	}
 }
 
-func run(addr, dbPath string) error {
+func run(cfg config.Config) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	db, err := store.Open(ctx, dbPath)
+	db, err := store.Open(ctx, cfg.DBPath)
 	if err != nil {
 		return err
 	}
@@ -74,25 +81,22 @@ func run(addr, dbPath string) error {
 		LeverEUURL: "https://api.eu.lever.co",
 		AshbyURL:   "https://api.ashbyhq.com",
 	}
-	startWorkers(workCtx, &workers, db, atsClient)
+	startWorkers(workCtx, &workers, cfg, db, atsClient)
 
-	mux := http.NewServeMux()
-	mux.Handle(system.Handler(version, db))
-	mux.Handle(companyapi.Handler(db, atsClient))
-	mux.Handle(jobapi.Handler(db))
-	mux.Handle(rulesetapi.Handler(db))
-	mux.Handle(pipelineapi.Handler(db))
-	mux.Handle("/", webui.Handler(webui.Files()))
-
-	// The log gives the address in use, which differs from addr when the port is 0.
-	listener, err := net.Listen("tcp", addr)
+	// The log gives the address in use, which differs from the setting when the port is 0.
+	listener, err := net.Listen("tcp", cfg.Addr)
 	if err != nil {
 		return fmt.Errorf("listen: %w", err)
 	}
-	server := &http.Server{Handler: localonly.Handler(addr, mux), ReadHeaderTimeout: 10 * time.Second}
+	// The Host check needs the address in use: a name can resolve to loopback.
+	handler := localonly.Handler(listener.Addr().String(), routes(cfg.AccessToken, db, atsClient))
+	server := &http.Server{Handler: handler, ReadHeaderTimeout: 10 * time.Second}
 	failed := make(chan error, 1)
 	go func() { failed <- server.Serve(listener) }()
 	slog.Info("listening", "addr", listener.Addr().String())
+	if cfg.AccessToken == "" && !localonly.IsLoopback(listener.Addr().String()) {
+		slog.Warn("no access token is set: everyone who can reach this address can read and change all data")
+	}
 
 	select {
 	case err := <-failed:
@@ -108,16 +112,28 @@ func run(addr, dbPath string) error {
 	return nil
 }
 
+// routes serves the Connect services, which need the token when one is set, and
+// the web UI.
+func routes(token string, db *store.Store, atsClient *ats.Client) http.Handler {
+	api := http.NewServeMux()
+	api.Handle(system.Handler(version, db))
+	api.Handle(companyapi.Handler(db, atsClient))
+	api.Handle(jobapi.Handler(db))
+	api.Handle(rulesetapi.Handler(db))
+	api.Handle(pipelineapi.Handler(db))
+	return access.Handler(token, api, webui.Handler(webui.Files()))
+}
+
 // startWorkers runs the queue workers and the poll scheduler until ctx ends.
-func startWorkers(ctx context.Context, wg *sync.WaitGroup, db *store.Store, atsClient *ats.Client) {
+func startWorkers(ctx context.Context, wg *sync.WaitGroup, cfg config.Config, db *store.Store, atsClient *ats.Client) {
 	poller := poll.NewPoller(db, atsClient)
-	runner := queue.New(db, queue.Config{Workers: 2, PerHost: 1})
+	runner := queue.New(db, queue.Config{Workers: max(2, cfg.PerHostLimit), PerHost: cfg.PerHostLimit})
 	runner.Handle("poll", poller.HandlePoll, poller.HostOf)
 	runner.Handle("detail", poller.HandleDetail, poller.HostOf)
 	normalizer := &normalize.Normalizer{Store: db}
 	runner.Handle("normalize", normalizer.Handle, func(store.WorkItem) string { return "" })
 	scheduler := queue.NewScheduler(db, queue.ScheduleConfig{
-		DefaultInterval: 6 * time.Hour,
+		DefaultInterval: cfg.PollInterval,
 		Jitter:          10 * time.Minute,
 		Rand:            rand.Float64,
 		Now:             time.Now,

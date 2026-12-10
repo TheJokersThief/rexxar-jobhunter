@@ -24,6 +24,43 @@ A job hunting service. The backend is in Go. The frontend is in TypeScript with 
 
 The server program also serves the web UI. After `just build`, run `bazel-bin/backend/cmd/server/server_/server` and open <http://127.0.0.1:8080>. Only a Bazel build contains the web UI. A `go build` binary shows a placeholder page.
 
+## Settings
+
+Set these with a flag or an environment variable. A variable overrides its flag. An empty variable has no effect.
+
+| Flag              | Variable                | Default          | Contents                                                           |
+| ----------------- | ----------------------- | ---------------- | ------------------------------------------------------------------ |
+| `-addr`           | `REXXAR_ADDR`           | `127.0.0.1:8080` | The address to listen on.                                          |
+| `-db`             | `REXXAR_DB`             | `rexxar.db`      | The path of the SQLite database.                                   |
+| `-per-host-limit` | `REXXAR_PER_HOST_LIMIT` | `1`              | The number of requests to one host at the same time, from 1 to 32. |
+| `-poll-interval`  | `REXXAR_POLL_INTERVAL`  | `6h`             | The poll interval of a Company that has none. The minimum is `1m`. |
+| `-embeddings`     | `REXXAR_EMBEDDINGS`     | `false`          | Enables embeddings. Not used yet.                                  |
+| `-model-path`     | `REXXAR_MODEL_PATH`     |                  | The path of the embedding model file. Not used yet.                |
+| `-llm-provider`   | `REXXAR_LLM_PROVIDER`   |                  | The LLM provider. Not used yet.                                    |
+| `-llm-model`      | `REXXAR_LLM_MODEL`      |                  | The LLM model. Needs a provider. Not used yet.                     |
+| `-llm-base-url`   | `REXXAR_LLM_BASE_URL`   |                  | The base URL of the LLM API. Needs a provider. Not used yet.       |
+
+Write a boolean flag as `-embeddings` or `-embeddings=false`.
+
+### Secrets
+
+Secrets have no flag. Set the variable, or set the variable with `_FILE` added to the path of a file that contains the secret. Do not set the two together. An empty secret is an error.
+
+| Variable              | Contents                              |
+| --------------------- | ------------------------------------- |
+| `REXXAR_ACCESS_TOKEN` | The shared access token.              |
+| `REXXAR_LLM_API_KEY`  | The key of the LLM API. Not used yet. |
+
+## Access
+
+By default, the server listens on loopback only. To listen on a different address, set `-addr`, for example `-addr 0.0.0.0:8080`.
+
+If you set an access token, every call to the API must send it. The web UI asks for the token and keeps it in the browser. Use printable ASCII characters without spaces, for example the output of `openssl rand -hex 32`.
+
+If you do not set a token, the server trusts the network. Everyone who can reach the address can read and change all data. The server writes a warning at startup.
+
+The server does not use TLS. On a network that you do not trust, put a TLS proxy in front of it.
+
 ## Layout
 
 | Path                  | Contents                                                               |

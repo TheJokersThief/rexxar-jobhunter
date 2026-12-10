@@ -6,8 +6,10 @@ go_library(
     importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/cmd/server",
     visibility = ["//visibility:private"],
     deps = [
+        "//backend/internal/access",
         "//backend/internal/ats",
         "//backend/internal/companyapi",
+        "//backend/internal/config",
         "//backend/internal/jobapi",
         "//backend/internal/localonly",
         "//backend/internal/normalize",
@@ -39,4 +41,11 @@ go_test(
         "FRONTEND_DIST": "$(rootpath //frontend:build)",
         "SERVER_BINARY": "$(rootpath :server)",
     },
+    deps = [
+        "//backend/internal/ats",
+        "//backend/internal/store",
+        "@org_golang_google_protobuf//reflect/protoreflect",
+        "@org_golang_google_protobuf//reflect/protoregistry",
+        "@org_golang_google_protobuf//types/descriptorpb",
+    ],
 )
