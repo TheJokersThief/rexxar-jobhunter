@@ -1,3 +1,4 @@
+import { Alert, Box, Button, Fieldset, Group, Paper, Stack, TextInput, Title } from "@mantine/core";
 import { type ReactNode, useEffect, useRef } from "react";
 import { RuleFields } from "./RuleFields";
 import { type DraftRule, newRule } from "./ruleDraft";
@@ -41,72 +42,73 @@ export function RuleSetDrawer(props: Props) {
   }, [onClose]);
 
   return (
-    <aside className="drawer" ref={ref} tabIndex={-1} aria-label="Rule Set editor">
-      <div className="rule-row drawer-head">
-        <h3>Rules</h3>
-        <button type="button" onClick={onClose}>
+    <Box component="aside" className="drawer" ref={ref} tabIndex={-1} aria-label="Rule Set editor">
+      <Group justify="space-between" mb="sm">
+        <Title order={3}>Rules</Title>
+        <Button variant="subtle" color="gray" onClick={onClose}>
           Close
-        </button>
-      </div>
-      <div role="status" className="preview">
+        </Button>
+      </Group>
+      <Paper role="status" className="preview" px="sm" py="xs" mb="sm" fz="sm">
         {props.preview}
-      </div>
-      <fieldset className="plain" disabled={props.busy}>
-        <label className="stacked">
-          Name
-          <input
+      </Paper>
+      <Fieldset variant="unstyled" disabled={props.busy}>
+        <Stack gap="sm">
+          <TextInput
+            label="Name"
             value={draft.name}
-            onChange={(e) => onChange({ ...draft, name: e.target.value })}
+            onChange={(e) => onChange({ ...draft, name: e.currentTarget.value })}
+            error={props.dirty ? props.nameError : undefined}
           />
-        </label>
-        {props.dirty && props.nameError && <p className="rule-error">{props.nameError}</p>}
-        {draft.rules.map((rule, i) => (
-          <RuleFields
-            key={rule.id}
-            number={i + 1}
-            rule={rule}
-            error={errors[i]}
-            onChange={(next) => setRules(draft.rules.map((r, k) => (k === i ? next : r)))}
-            onRemove={() => setRules(draft.rules.filter((_, k) => k !== i))}
-          />
-        ))}
-        <button
-          type="button"
-          className="add-rule"
-          disabled={draft.rules.length >= 50}
-          onClick={() => setRules([...draft.rules, newRule()])}
-        >
-          Add Rule
-        </button>
-        <div className="rule-row">
-          <button
-            type="button"
-            disabled={!props.dirty || invalid || props.nameError !== undefined}
-            onClick={props.onSave}
+          {draft.rules.map((rule, i) => (
+            <RuleFields
+              key={rule.id}
+              number={i + 1}
+              rule={rule}
+              error={errors[i]}
+              onChange={(next) => setRules(draft.rules.map((r, k) => (k === i ? next : r)))}
+              onRemove={() => setRules(draft.rules.filter((_, k) => k !== i))}
+            />
+          ))}
+          <Button
+            style={{ alignSelf: "start" }}
+            disabled={draft.rules.length >= 50}
+            onClick={() => setRules([...draft.rules, newRule()])}
           >
-            Save
-          </button>
-          <button type="button" disabled={!props.dirty} onClick={props.onDiscard}>
-            Discard changes
-          </button>
-        </div>
-        <div className="rule-row">
-          <button type="button" onClick={props.onNew}>
-            New Rule Set
-          </button>
-          {saved && (
-            <>
-              <button type="button" disabled={saved.isDefault} onClick={props.onSetDefault}>
-                {saved.isDefault ? "Is the default" : "Set as default"}
-              </button>
-              <button type="button" onClick={props.onDelete}>
-                Delete Rule Set
-              </button>
-            </>
-          )}
-        </div>
-      </fieldset>
-      {props.failure && <p role="alert">{props.failure}</p>}
-    </aside>
+            Add Rule
+          </Button>
+          <Group gap="sm">
+            <Button
+              variant="filled"
+              disabled={!props.dirty || invalid || props.nameError !== undefined}
+              onClick={props.onSave}
+            >
+              Save
+            </Button>
+            <Button disabled={!props.dirty} onClick={props.onDiscard}>
+              Discard changes
+            </Button>
+          </Group>
+          <Group gap="sm">
+            <Button onClick={props.onNew}>New Rule Set</Button>
+            {saved && (
+              <>
+                <Button disabled={saved.isDefault} onClick={props.onSetDefault}>
+                  {saved.isDefault ? "Is the default" : "Set as default"}
+                </Button>
+                <Button color="red" variant="light" onClick={props.onDelete}>
+                  Delete Rule Set
+                </Button>
+              </>
+            )}
+          </Group>
+        </Stack>
+      </Fieldset>
+      {props.failure && (
+        <Alert color="red" mt="sm">
+          {props.failure}
+        </Alert>
+      )}
+    </Box>
   );
 }

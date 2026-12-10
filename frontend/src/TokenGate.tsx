@@ -1,5 +1,6 @@
 // Asks for the access token when the server wants one. The application stays
 // mounted behind the question, so unsaved edits are not lost.
+import { Button, Group, Stack, Text, TextInput } from "@mantine/core";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useState, useSyncExternalStore } from "react";
 import type { Access } from "./accessToken";
@@ -25,31 +26,42 @@ export function TokenGate({ access, children }: { access: Access; children: Reac
 function TokenPrompt({ wrong, onSave }: { wrong: boolean; onSave: (token: string) => void }) {
   const [token, setToken] = useState("");
   return (
-    <form
-      className="shell"
+    <Stack
+      component="form"
+      gap="sm"
+      p="lg"
+      maw={420}
       onSubmit={(event) => {
         // The browser must not send the form, which would reload the page.
         event.preventDefault();
         onSave(token.trim());
       }}
     >
-      <p>This server needs an access token.</p>
-      {wrong && <p role="alert">The server did not accept that token.</p>}
+      <Text>This server needs an access token.</Text>
+      {wrong && (
+        <Text role="alert" size="sm" c="red">
+          The server did not accept that token.
+        </Text>
+      )}
       {/* The input has no name, so the token can never go into a URL. */}
-      <label>
-        Access token{" "}
-        <input
+      <Group gap="sm" align="end" wrap="nowrap">
+        <TextInput
+          label="Access token"
+          flex={1}
           type="password"
           autoComplete="current-password"
           required
+          withAsterisk={false}
           // A header can only carry printable ASCII.
           pattern="\s*[!-~]+\s*"
           title="Printable characters without spaces"
           value={token}
-          onChange={(event) => setToken(event.target.value)}
+          onChange={(event) => setToken(event.currentTarget.value)}
         />
-      </label>{" "}
-      <button type="submit">Save</button>
-    </form>
+        <Button type="submit" variant="filled" size="xs">
+          Save
+        </Button>
+      </Group>
+    </Stack>
   );
 }

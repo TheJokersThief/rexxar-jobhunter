@@ -1,8 +1,3 @@
-/* Plain links of the screens that do not use Mantine components yet. */
-a:where(:not([class])) {
-  color: var(--mantine-color-anchor);
-}
-
 /* The shell and the Jobs list. */
 .header {
   display: flex;
@@ -116,65 +111,48 @@ a:where(:not([class])) {
   }
 }
 
-/* Screens that do not use Mantine components yet. */
-.shell {
-  padding: 8px 16px;
+/* The other screens. */
+.list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: var(--mantine-font-size-sm);
+  overflow-wrap: anywhere;
+}
+.list > li + li {
+  margin-top: 4px;
+}
+.stats {
+  gap: 4px 24px;
+  margin-bottom: 12px;
+  font-size: var(--mantine-font-size-sm);
+}
+.detail {
+  overflow-wrap: break-word;
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  gap: 4px 16px;
+  margin: 0;
+  font-size: var(--mantine-font-size-sm);
+}
+.fields dt {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+.fields dd {
+  margin: 0;
+}
+.description {
+  max-width: 90ch;
+  white-space: pre-wrap;
 }
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr));
-  gap: 10px;
-}
-.card {
-  border: 1px solid var(--mantine-color-default-border);
-  border-radius: 8px;
-  padding: 8px 12px;
-  overflow-wrap: anywhere;
-}
-.card h3 {
-  margin: 0;
-  font-size: 15px;
-}
-.card p {
-  margin: 4px 0;
-  color: var(--mantine-color-dimmed);
-}
-.card-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: start;
   gap: 8px;
 }
-.flag-warn strong {
-  color: var(--mantine-color-orange-text);
-}
-.flag-high strong {
-  color: var(--mantine-color-error);
-}
-pre {
-  overflow-x: auto;
-  background: var(--mantine-color-default-hover);
-  border-radius: 6px;
-  padding: 8px;
-}
-table {
-  border-collapse: collapse;
-}
-th,
-td {
-  border-bottom: 1px solid var(--mantine-color-default-border);
-  padding: 4px 8px;
-  text-align: left;
-  vertical-align: top;
-}
-dt {
-  font-weight: 700;
-}
-dd {
-  margin: 0 0 4px;
-}
-.description {
-  white-space: pre-wrap;
+.cluster {
   overflow-wrap: anywhere;
 }
 .jobs-body {
@@ -186,68 +164,18 @@ dd {
   flex: 1;
   min-width: 0;
 }
-.rule-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
 .drawer {
-  box-sizing: border-box;
   width: 420px;
   position: sticky;
   top: 8px;
   max-height: calc(100vh - 16px);
   overflow-y: auto;
   border-left: 1px solid var(--mantine-color-default-border);
-  padding-left: 12px;
-}
-.drawer-head {
-  justify-content: space-between;
-}
-.drawer fieldset {
-  display: flex;
-  flex-direction: column;
-  align-items: start;
-  gap: 6px;
-  min-width: 0;
-}
-.drawer .plain {
-  align-items: stretch;
-  border: 0;
-  margin: 8px 0;
-  padding: 0;
-}
-.add-rule {
-  align-self: start;
-}
-.drawer .rule {
-  border: 1px solid var(--mantine-color-default-border);
-  border-radius: 8px;
-}
-.stacked {
-  display: flex;
-  flex-direction: column;
-  align-self: stretch;
-}
-.drawer input,
-.drawer select,
-.drawer textarea {
-  box-sizing: border-box;
-  font: inherit;
-  max-width: 100%;
-}
-.drawer input.short {
-  width: 6em;
+  /* Room for the focus ring, which the scroll container would clip. */
+  padding: 2px 4px 2px 12px;
 }
 .preview {
   background: var(--mantine-color-default-hover);
-  border-radius: 6px;
-  padding: 6px 8px;
-}
-.rule-error {
-  margin: 0;
-  color: var(--mantine-color-error);
 }
 @media (max-width: 800px) {
   .jobs-body {

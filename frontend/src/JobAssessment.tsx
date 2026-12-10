@@ -1,4 +1,5 @@
 import { createConnectQueryKey, useMutation, useQuery } from "@connectrpc/connect-query";
+import { Badge, Button, Stack, Text, Title } from "@mantine/core";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { when, workModes } from "./format";
@@ -16,19 +17,21 @@ function Outcome({ assessment }: { assessment: Assessment }) {
   return (
     <>
       {assessment.stale && (
-        <p>Out of date: the Job, the Goals, the model or the prompt changed since this run.</p>
+        <Text size="sm" c="orange">
+          Out of date: the Job, the Goals, the model or the prompt changed since this run.
+        </Text>
       )}
-      <p>
-        Fit: <strong>{fit}</strong>. {fitRationale}
-      </p>
-      <p>
+      <Text size="sm">
+        Fit: <Badge component="strong">{fit}</Badge>. {fitRationale}
+      </Text>
+      <Text size="sm">
         Work mode: {workModes[workMode] ?? "Unknown"} (confidence{" "}
         {Math.round(workModeConfidence * 100)}%)
-      </p>
-      <p>
+      </Text>
+      <Text size="xs" c="dimmed">
         {model}, {String(inputTokens)} input and {String(outputTokens)} output tokens,{" "}
         {when(assessment.assessedTime)}
-      </p>
+      </Text>
     </>
   );
 }
@@ -68,18 +71,26 @@ export function JobAssessment({ jobId }: { jobId: bigint }) {
   useReloadJobAfterRun(queued);
 
   return (
-    <section aria-label="Assessment">
-      <h3>Assessment</h3>
+    <Stack component="section" aria-label="Assessment" gap="xs" align="start">
+      <Title order={3}>Assessment</Title>
       <QueryState what="the Assessment" query={query} />
-      {assessment?.failed && <p role="alert">Failed: {assessment.error}</p>}
+      {assessment?.failed && (
+        <Text role="alert" size="sm" c="red">
+          Failed: {assessment.error}
+        </Text>
+      )}
       {assessment && <Outcome assessment={assessment} />}
-      {queued && <p>Waiting for the model…</p>}
+      {queued && (
+        <Text size="sm" c="dimmed">
+          Waiting for the model…
+        </Text>
+      )}
       {query.data && !queued && (
-        <button type="button" disabled={assess.isPending} onClick={() => assess.mutate({ jobId })}>
+        <Button disabled={assess.isPending} onClick={() => assess.mutate({ jobId })}>
           {actionName(assessment)}
-        </button>
+        </Button>
       )}
       <MutationError error={assess.error} />
-    </section>
+    </Stack>
   );
 }

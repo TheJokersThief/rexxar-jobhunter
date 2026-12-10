@@ -1,3 +1,14 @@
+import {
+  Button,
+  Checkbox,
+  Fieldset,
+  Group,
+  NativeSelect,
+  Stack,
+  Text,
+  Textarea,
+  TextInput,
+} from "@mantine/core";
 import { useId } from "react";
 import {
   type CategoryDimension,
@@ -28,20 +39,25 @@ export function RuleFields({ number, rule, error, onChange, onRemove }: Props) {
   const similarity = rule.type === "similarToStarred";
 
   return (
-    <fieldset className="rule" aria-describedby={error ? `${id}-error` : undefined}>
-      <legend>Rule {number}</legend>
-      <div className="rule-row">
-        <label>
-          Mode{" "}
-          <select value={rule.kind} onChange={(e) => set({ kind: Number(e.target.value) })}>
+    <Fieldset legend={`Rule ${number}`} p="sm" aria-describedby={error ? `${id}-error` : undefined}>
+      <Stack gap="sm" align="start">
+        <Group gap="xs" align="end">
+          <NativeSelect
+            w={84}
+            label="Mode"
+            value={rule.kind}
+            onChange={(e) => set({ kind: Number(e.currentTarget.value) })}
+          >
             <option value={RuleKind.REQUIRE}>require</option>
             <option value={RuleKind.EXCLUDE}>exclude</option>
             <option value={RuleKind.WEIGHT}>weight</option>
-          </select>
-        </label>
-        <label>
-          Type{" "}
-          <select value={rule.type} onChange={(e) => set({ type: e.target.value as RuleType })}>
+          </NativeSelect>
+          <NativeSelect
+            w={136}
+            label="Type"
+            value={rule.type}
+            onChange={(e) => set({ type: e.currentTarget.value as RuleType })}
+          >
             <option value="age">age</option>
             <option value="location">location</option>
             <option value="title">title</option>
@@ -52,76 +68,79 @@ export function RuleFields({ number, rule, error, onChange, onRemove }: Props) {
             {(embeddings || similarity) && (
               <option value="similarToStarred">similar to starred</option>
             )}
-          </select>
-        </label>
-        {rule.kind === RuleKind.WEIGHT && (
-          <label>
-            Weight{" "}
-            <input
-              className="short"
+          </NativeSelect>
+          {rule.kind === RuleKind.WEIGHT && (
+            <TextInput
+              label="Weight"
+              w={60}
               inputMode="numeric"
               value={rule.weight}
-              onChange={(e) => set({ weight: e.target.value })}
+              onChange={(e) => set({ weight: e.currentTarget.value })}
             />
-          </label>
+          )}
+          <Button
+            size="compact-xs"
+            mb={3}
+            variant="subtle"
+            color="gray"
+            aria-label={`Remove Rule ${number}`}
+            onClick={onRemove}
+          >
+            Remove
+          </Button>
+        </Group>
+        <Criterion rule={rule} set={set} />
+        {similarity && !embeddings && (
+          <Text size="xs">Embeddings are off, so every Job is unknown to this Rule.</Text>
         )}
-        <button type="button" aria-label={`Remove Rule ${number}`} onClick={onRemove}>
-          Remove
-        </button>
-      </div>
-      <Criterion rule={rule} set={set} />
-      {similarity && !embeddings && (
-        <p>Embeddings are off, so every Job is unknown to this Rule.</p>
-      )}
-      <label>
-        <input
-          type="checkbox"
-          aria-describedby={`${id}-help`}
-          checked={rule.includeUnknown}
-          onChange={(e) => set({ includeUnknown: e.target.checked })}
-        />{" "}
-        include unknown
-      </label>
-      <small id={`${id}-help`}>{unknownHelp[rule.kind]}</small>
-      {error && (
-        <p className="rule-error" id={`${id}-error`}>
-          {error}
-        </p>
-      )}
-    </fieldset>
+        <div>
+          <Checkbox
+            label="include unknown"
+            aria-describedby={`${id}-help`}
+            checked={rule.includeUnknown}
+            onChange={(e) => set({ includeUnknown: e.currentTarget.checked })}
+          />
+          <Text size="xs" c="dimmed" id={`${id}-help`}>
+            {unknownHelp[rule.kind]}
+          </Text>
+        </div>
+        {error && (
+          <Text size="xs" c="red" id={`${id}-error`}>
+            {error}
+          </Text>
+        )}
+      </Stack>
+    </Fieldset>
   );
 }
 
 function Criterion({ rule, set }: { rule: DraftRule; set: (fields: Partial<DraftRule>) => void }) {
   const list = (label: string, field: "countries" | "cities" | "texts" | "titles") => (
-    <label className="stacked">
-      {label} (one per line)
-      <textarea rows={2} value={rule[field]} onChange={(e) => set({ [field]: e.target.value })} />
-    </label>
+    <Textarea
+      w="100%"
+      label={`${label} (one per line)`}
+      rows={2}
+      value={rule[field]}
+      onChange={(e) => set({ [field]: e.currentTarget.value })}
+    />
   );
   const check = (label: string, field: "allowRemote" | "notContains") => (
-    <label>
-      <input
-        type="checkbox"
-        checked={rule[field]}
-        onChange={(e) => set({ [field]: e.target.checked })}
-      />{" "}
-      {label}
-    </label>
+    <Checkbox
+      label={label}
+      checked={rule[field]}
+      onChange={(e) => set({ [field]: e.currentTarget.checked })}
+    />
   );
 
   switch (rule.type) {
     case "age":
       return (
-        <label>
-          Maximum age in days{" "}
-          <input
-            className="short"
-            inputMode="numeric"
-            value={rule.maxDays}
-            onChange={(e) => set({ maxDays: e.target.value })}
-          />
-        </label>
+        <TextInput
+          label="Maximum age in days"
+          inputMode="numeric"
+          value={rule.maxDays}
+          onChange={(e) => set({ maxDays: e.currentTarget.value })}
+        />
       );
     case "location":
       return (
@@ -141,113 +160,99 @@ function Criterion({ rule, set }: { rule: DraftRule; set: (fields: Partial<Draft
       );
     case "salary":
       return (
-        <div className="rule-row">
-          <label>
-            Minimum yearly salary (optional){" "}
-            <input
-              inputMode="numeric"
-              value={rule.minAmount}
-              onChange={(e) => set({ minAmount: e.target.value })}
-            />
-          </label>
-          <label>
-            Currency{" "}
-            <input
-              className="short"
-              maxLength={3}
-              placeholder="EUR"
-              value={rule.currency}
-              onChange={(e) => set({ currency: e.target.value })}
-            />
-          </label>
-        </div>
+        <Group gap="sm" align="end">
+          <TextInput
+            label="Minimum yearly salary (optional)"
+            inputMode="numeric"
+            value={rule.minAmount}
+            onChange={(e) => set({ minAmount: e.currentTarget.value })}
+          />
+          <TextInput
+            label="Currency"
+            w={80}
+            maxLength={3}
+            placeholder="EUR"
+            value={rule.currency}
+            onChange={(e) => set({ currency: e.currentTarget.value })}
+          />
+        </Group>
       );
     case "category":
       return (
         <>
-          <label>
-            Category{" "}
-            <select
-              value={rule.dimension}
-              onChange={(e) =>
-                set({ dimension: Number(e.target.value) as CategoryDimension, values: [] })
-              }
-            >
-              {dimensions.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="rule-row">
+          <NativeSelect
+            label="Category"
+            value={rule.dimension}
+            onChange={(e) =>
+              set({ dimension: Number(e.currentTarget.value) as CategoryDimension, values: [] })
+            }
+          >
+            {dimensions.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.label}
+              </option>
+            ))}
+          </NativeSelect>
+          <Group gap="sm">
             {dimensions
               .find((d) => d.id === rule.dimension)
               ?.values.map((value) => (
-                <label key={value}>
-                  <input
-                    type="checkbox"
-                    checked={rule.values.includes(value)}
-                    onChange={(e) =>
-                      set({
-                        values: e.target.checked
-                          ? [...rule.values, value]
-                          : rule.values.filter((v) => v !== value),
-                      })
-                    }
-                  />{" "}
-                  {value}
-                </label>
+                <Checkbox
+                  key={value}
+                  label={value}
+                  checked={rule.values.includes(value)}
+                  onChange={(e) =>
+                    set({
+                      values: e.currentTarget.checked
+                        ? [...rule.values, value]
+                        : rule.values.filter((v) => v !== value),
+                    })
+                  }
+                />
               ))}
-          </div>
+          </Group>
         </>
       );
     case "similarToStarred":
       return (
-        <label>
-          Minimum similarity, up to 1{" "}
-          <input
-            className="short"
-            inputMode="decimal"
-            value={rule.minSimilarity}
-            onChange={(e) => set({ minSimilarity: e.target.value })}
-          />
-        </label>
+        <TextInput
+          label="Minimum similarity, up to 1"
+          inputMode="decimal"
+          value={rule.minSimilarity}
+          onChange={(e) => set({ minSimilarity: e.currentTarget.value })}
+        />
       );
     case "redFlag":
       return (
-        <div className="rule-row">
-          <label>
-            Match by{" "}
-            <select
-              value={rule.flagBy}
-              onChange={(e) => set({ flagBy: e.target.value as DraftRule["flagBy"] })}
-            >
-              <option value="severity">severity</option>
-              <option value="id">flag id</option>
-            </select>
-          </label>
+        <Group gap="sm" align="end">
+          <NativeSelect
+            label="Match by"
+            value={rule.flagBy}
+            onChange={(e) => set({ flagBy: e.currentTarget.value as DraftRule["flagBy"] })}
+          >
+            <option value="severity">severity</option>
+            <option value="id">flag id</option>
+          </NativeSelect>
           {rule.flagBy === "id" ? (
-            <label>
-              Flag id{" "}
-              <input value={rule.flagId} onChange={(e) => set({ flagId: e.target.value })} />
-            </label>
+            <TextInput
+              label="Flag id"
+              value={rule.flagId}
+              onChange={(e) => set({ flagId: e.currentTarget.value })}
+            />
           ) : (
-            <label>
-              Minimum severity{" "}
-              <select
-                value={rule.severity}
-                onChange={(e) => set({ severity: Number(e.target.value) as RedFlagSeverity })}
-              >
-                {severities.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <NativeSelect
+              label="Minimum severity"
+              value={rule.severity}
+              onChange={(e) => set({ severity: Number(e.currentTarget.value) as RedFlagSeverity })}
+            >
+              {severities.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.label}
+                </option>
+              ))}
+            </NativeSelect>
           )}
-        </div>
+        </Group>
       );
   }
 }

@@ -1,10 +1,14 @@
+import { Alert, Button, Text } from "@mantine/core";
+
 export function LoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <div role="alert">
-      <p>{message}</p>
-      <button type="button" onClick={onRetry}>
+    <Alert color="red" my="sm">
+      <Text size="sm" mb="sm">
+        {message}
+      </Text>
+      <Button color="red" variant="outline" onClick={onRetry}>
         Retry
-      </button>
-    </div>
+      </Button>
+    </Alert>
   );
 }

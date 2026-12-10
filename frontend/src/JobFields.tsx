@@ -19,7 +19,7 @@ export function JobFields({ job }: { job: Job }) {
     ["State", state.filter(Boolean).join(", ")],
   ];
   return (
-    <dl>
+    <dl className="fields">
       {fields.map(([name, value]) => (
         <div key={name}>
           <dt>{name}</dt>

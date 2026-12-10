@@ -1,7 +1,7 @@
 import { type Timestamp, timestampDate } from "@bufbuild/protobuf/wkt";
 import { Anchor, Badge, Button, Group, Text, VisuallyHidden } from "@mantine/core";
 import { Link, useLocation } from "react-router";
-import { salary, workModes } from "./format";
+import { salary, severityColors, workModes } from "./format";
 import { type Job, RuleOutcome } from "./gen/rexxar/job/v1/job_pb";
 import { type Rule, RuleKind } from "./gen/rexxar/rules/v1/rules_pb";
 import { PostingLink } from "./PostingLink";
@@ -10,7 +10,6 @@ import { StarButton } from "./StarButton";
 
 const DAY = 24 * 60 * 60 * 1000;
 const NEW_FOR = 3 * DAY;
-const severityColors: Record<string, string> = { high: "red", warn: "orange" };
 
 // rules are the Rules that gave the Score, in the order of the matches. They are
 // undefined when no Rule Set applies.

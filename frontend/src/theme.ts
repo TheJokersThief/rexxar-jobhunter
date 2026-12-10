@@ -1,4 +1,13 @@
-import { createTheme, rem } from "@mantine/core";
+import {
+  Button,
+  Checkbox,
+  createTheme,
+  NativeSelect,
+  rem,
+  Table,
+  Textarea,
+  TextInput,
+} from "@mantine/core";
 
 // The one look of the application. Change colours, type and spacing here.
 export const theme = createTheme({
@@ -14,6 +23,14 @@ export const theme = createTheme({
   radius: { xs: rem(2), sm: rem(3), md: rem(4), lg: rem(6), xl: rem(8) },
   defaultRadius: "sm",
   cursorType: "pointer",
+  components: {
+    Button: Button.extend({ defaultProps: { size: "compact-sm", variant: "default" } }),
+    Checkbox: Checkbox.extend({ defaultProps: { size: "xs" } }),
+    NativeSelect: NativeSelect.extend({ defaultProps: { size: "xs" } }),
+    Table: Table.extend({ defaultProps: { verticalSpacing: 4, horizontalSpacing: "sm" } }),
+    TextInput: TextInput.extend({ defaultProps: { size: "xs" } }),
+    Textarea: Textarea.extend({ defaultProps: { size: "xs" } }),
+  },
   // Neutral greys. Mantine has blue greys by default.
   colors: {
     gray: [

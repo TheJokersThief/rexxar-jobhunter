@@ -1,4 +1,5 @@
 import { useMutation } from "@connectrpc/connect-query";
+import { Checkbox, Table, Text } from "@mantine/core";
 import { atsKinds } from "./atsKinds";
 import { when } from "./format";
 import { type Company, CompanyService, type PollStatus } from "./gen/rexxar/company/v1/company_pb";
@@ -13,10 +14,10 @@ function Poll({ status }: { status: PollStatus | undefined }) {
       Last Poll {when(status.lastPollTime)}. Last success {when(status.lastSuccessTime)}
       {status.lastSuccessTime && `, ${status.lastJobCount} postings`}.
       {status.lastError && (
-        <span className="rule-error">
+        <Text span inherit c="red">
           {" "}
           Failed {status.consecutiveFailures} times: {status.lastError}
-        </span>
+        </Text>
       )}
     </>
   );
@@ -26,12 +27,11 @@ function Enabled({ company }: { company: Company }) {
   const save = useMutation(CompanyService.method.setCompanyEnabled, { onSuccess: useRefresh() });
   return (
     <>
-      <input
-        type="checkbox"
+      <Checkbox
         aria-label={`Enabled: ${company.name}`}
         checked={company.enabled}
         disabled={save.isPending}
-        onChange={(e) => save.mutate({ id: company.id, enabled: e.target.checked })}
+        onChange={(e) => save.mutate({ id: company.id, enabled: e.currentTarget.checked })}
       />
       <MutationError error={save.error} />
     </>
@@ -40,24 +40,24 @@ function Enabled({ company }: { company: Company }) {
 
 export function CompanyRow({ company }: { company: Company }) {
   return (
-    <tr>
-      <th scope="row">{company.name}</th>
-      <td>
+    <Table.Tr>
+      <Table.Th scope="row">{company.name}</Table.Th>
+      <Table.Td>
         {atsKinds[company.atsKind]}: {company.slug}
-      </td>
-      <td>
+      </Table.Td>
+      <Table.Td>
         <Enabled company={company} />
-      </td>
-      <td>
+      </Table.Td>
+      <Table.Td>
         <MaturityOverride
           companyId={company.id}
           label={`Maturity of ${company.name}`}
           value={company.maturity}
         />
-      </td>
-      <td>
+      </Table.Td>
+      <Table.Td fz="xs">
         <Poll status={company.pollStatus} />
-      </td>
-    </tr>
+      </Table.Td>
+    </Table.Tr>
   );
 }

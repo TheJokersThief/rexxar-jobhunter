@@ -1,4 +1,5 @@
 import { useMutation } from "@connectrpc/connect-query";
+import { Table, Title } from "@mantine/core";
 import { type Category, type Job, JobService } from "./gen/rexxar/job/v1/job_pb";
 import { CategoryDimension } from "./gen/rexxar/rules/v1/rules_pb";
 import { MaturityOverride } from "./MaturityOverride";
@@ -48,29 +49,33 @@ function Control({ job, category }: { job: Job; category: Category }) {
 export function JobCategories({ job, categories }: { job: Job; categories: Category[] }) {
   return (
     <section aria-label="Categories">
-      <h3>Categories</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>Category</th>
-            <th>Value</th>
-            <th>Source</th>
-            <th>Override</th>
-          </tr>
-        </thead>
-        <tbody>
-          {categories.map((category) => (
-            <tr key={category.dimension}>
-              <th scope="row">{names[category.dimension]}</th>
-              <td>{category.value}</td>
-              <td>{category.source || "none"}</td>
-              <td>
-                <Control job={job} category={category} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <Title order={3} mb="xs">
+        Categories
+      </Title>
+      <Table.ScrollContainer type="native" minWidth={360}>
+        <Table w="auto" horizontalSpacing="xs">
+          <Table.Thead>
+            <Table.Tr>
+              <Table.Th>Category</Table.Th>
+              <Table.Th>Value</Table.Th>
+              <Table.Th>Source</Table.Th>
+              <Table.Th>Override</Table.Th>
+            </Table.Tr>
+          </Table.Thead>
+          <Table.Tbody>
+            {categories.map((category) => (
+              <Table.Tr key={category.dimension}>
+                <Table.Th scope="row">{names[category.dimension]}</Table.Th>
+                <Table.Td>{category.value}</Table.Td>
+                <Table.Td>{category.source || "none"}</Table.Td>
+                <Table.Td>
+                  <Control job={job} category={category} />
+                </Table.Td>
+              </Table.Tr>
+            ))}
+          </Table.Tbody>
+        </Table>
+      </Table.ScrollContainer>
     </section>
   );
 }
