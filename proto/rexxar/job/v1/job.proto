@@ -37,6 +37,12 @@ service JobService {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
 
+  // ListClusters returns the groups of similar Jobs in the default Rule Set's
+  // result, the largest first. It needs embeddings.
+  rpc ListClusters(ListClustersRequest) returns (ListClustersResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+
   rpc DismissRedFlag(DismissRedFlagRequest) returns (DismissRedFlagResponse) {
     option idempotency_level = IDEMPOTENT;
   }
@@ -235,4 +241,37 @@ message SimilarJob {
   Job job = 1;
   // Cosine similarity, at most 1.
   double similarity = 2;
+}
+
+message ListClustersRequest {
+  // At most 200 clusters. Zero means 50.
+  int32 page_size = 1;
+  string page_token = 2;
+}
+
+message ListClustersResponse {
+  repeated Cluster clusters = 1;
+  string next_page_token = 2;
+  // Nothing is computed yet.
+  bool pending = 3;
+  // The default Rule Set changed after the computation.
+  bool outdated = 4;
+  google.protobuf.Timestamp computed_time = 5;
+  int32 total_cluster_count = 6;
+  // Jobs of the result, those of them that were compared, and those that are in
+  // a cluster.
+  int32 job_count = 7;
+  int32 compared_count = 8;
+  int32 clustered_count = 9;
+}
+
+// Clusters have no id: the next computation makes other ones.
+message Cluster {
+  // The words that set the cluster apart, the most distinctive first.
+  repeated string terms = 1;
+  // The number of Jobs at the time of the computation.
+  int32 size = 2;
+  // A few of the Jobs, the best of the result first. Jobs that are hidden by
+  // now are left out.
+  repeated Job jobs = 3;
 }

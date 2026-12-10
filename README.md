@@ -28,19 +28,21 @@ The server program also serves the web UI. After `just build`, run `bazel-bin/ba
 
 Set these with a flag or an environment variable. A variable overrides its flag. An empty variable has no effect.
 
-| Flag              | Variable                | Default          | Contents                                                           |
-| ----------------- | ----------------------- | ---------------- | ------------------------------------------------------------------ |
-| `-addr`           | `REXXAR_ADDR`           | `127.0.0.1:8080` | The address to listen on.                                          |
-| `-db`             | `REXXAR_DB`             | `rexxar.db`      | The path of the SQLite database.                                   |
-| `-backup-dir`     | `REXXAR_BACKUP_DIR`     |                  | The directory of the backups. Default: `backups` next to `-db`.    |
-| `-backup-keep`    | `REXXAR_BACKUP_KEEP`    | `7`              | The number of backups of each kind to keep. The minimum is 1.      |
-| `-per-host-limit` | `REXXAR_PER_HOST_LIMIT` | `1`              | The number of requests to one host at the same time, from 1 to 32. |
-| `-poll-interval`  | `REXXAR_POLL_INTERVAL`  | `6h`             | The poll interval of a Company that has none. The minimum is `1m`. |
-| `-embeddings`     | `REXXAR_EMBEDDINGS`     | `false`          | Enables embeddings. See [Embeddings](#embeddings).                 |
-| `-model-path`     | `REXXAR_MODEL_PATH`     |                  | The directory of the embedding model.                              |
-| `-llm-provider`   | `REXXAR_LLM_PROVIDER`   |                  | The LLM provider. Not used yet.                                    |
-| `-llm-model`      | `REXXAR_LLM_MODEL`      |                  | The LLM model. Needs a provider. Not used yet.                     |
-| `-llm-base-url`   | `REXXAR_LLM_BASE_URL`   |                  | The base URL of the LLM API. Needs a provider. Not used yet.       |
+| Flag                  | Variable                    | Default          | Contents                                                                       |
+| --------------------- | --------------------------- | ---------------- | ------------------------------------------------------------------------------ |
+| `-addr`               | `REXXAR_ADDR`               | `127.0.0.1:8080` | The address to listen on.                                                      |
+| `-db`                 | `REXXAR_DB`                 | `rexxar.db`      | The path of the SQLite database.                                               |
+| `-backup-dir`         | `REXXAR_BACKUP_DIR`         |                  | The directory of the backups. Default: `backups` next to `-db`.                |
+| `-backup-keep`        | `REXXAR_BACKUP_KEEP`        | `7`              | The number of backups of each kind to keep. The minimum is 1.                  |
+| `-per-host-limit`     | `REXXAR_PER_HOST_LIMIT`     | `1`              | The number of requests to one host at the same time, from 1 to 32.             |
+| `-poll-interval`      | `REXXAR_POLL_INTERVAL`      | `6h`             | The poll interval of a Company that has none. The minimum is `1m`.             |
+| `-embeddings`         | `REXXAR_EMBEDDINGS`         | `false`          | Enables embeddings. See [Embeddings](#embeddings).                             |
+| `-model-path`         | `REXXAR_MODEL_PATH`         |                  | The directory of the embedding model.                                          |
+| `-cluster-similarity` | `REXXAR_CLUSTER_SIMILARITY` | `0.8`            | The mean similarity that joins Jobs into a cluster, up to 1. Needs embeddings. |
+| `-cluster-min-size`   | `REXXAR_CLUSTER_MIN_SIZE`   | `3`              | The smallest number of Jobs in a cluster, from 2. Needs embeddings.            |
+| `-llm-provider`       | `REXXAR_LLM_PROVIDER`       |                  | The LLM provider. Not used yet.                                                |
+| `-llm-model`          | `REXXAR_LLM_MODEL`          |                  | The LLM model. Needs a provider. Not used yet.                                 |
+| `-llm-base-url`       | `REXXAR_LLM_BASE_URL`       |                  | The base URL of the LLM API. Needs a provider. Not used yet.                   |
 
 Write a boolean flag as `-embeddings` or `-embeddings=false`.
 
@@ -55,7 +57,7 @@ Secrets have no flag. Set the variable, or set the variable with `_FILE` added t
 
 ## Embeddings
 
-Embeddings compare Jobs by their text. They add "More like this" on a Job, star marks, and the "similar to starred" Rule. They are off by default.
+Embeddings compare Jobs by their text. They add "More like this" on a Job, star marks, the "similar to starred" Rule, and the Clusters screen. They are off by default.
 
 Only this setting turns them on. Start the server with the flag or the variable:
 
@@ -71,6 +73,8 @@ The first start downloads the model `bge-small-en-v1.5` (about 135 MB) from Hugg
 The model directory is `models/bge-small-en-v1.5` next to the database. Set `-model-path` to use a different directory. A model directory alone does not turn embeddings on.
 
 If you turn embeddings off again, the vectors and star marks stay in the database. A saved "similar to starred" Rule stays, and every Job is unknown to it.
+
+The Clusters screen groups similar Jobs of the default Rule Set's result, at most 5,000 of them. The server computes the groups again each day and when that Rule Set changes, after the waiting Jobs are embedded. Each group shows the words that set it apart.
 
 The server embeds the Jobs in the background. It needs approximately 1.5 GB of memory. On 10 threads of an Apple M4 it embeds approximately 2 Jobs each second. With 2 threads it embeds fewer than 1 each second.
 

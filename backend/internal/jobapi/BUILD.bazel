@@ -4,6 +4,7 @@ go_library(
     name = "jobapi",
     srcs = [
         "cache.go",
+        "clusters.go",
         "detail.go",
         "jobapi.go",
         "list.go",
@@ -17,6 +18,7 @@ go_library(
         "//backend/gen/proto/rexxar/job/v1/jobv1connect",
         "//backend/gen/proto/rexxar/rules/v1:rules",
         "//backend/internal/api",
+        "//backend/internal/cluster",
         "//backend/internal/embed",
         "//backend/internal/normalize",
         "//backend/internal/rules",
@@ -31,6 +33,7 @@ go_test(
     name = "jobapi_test",
     srcs = [
         "boards_e2e_test.go",
+        "clusters_test.go",
         "detail_test.go",
         "e2e_test.go",
         "jobapi_test.go",
@@ -45,6 +48,7 @@ go_test(
         "//backend/gen/proto/rexxar/job/v1/jobv1connect",
         "//backend/gen/proto/rexxar/rules/v1:rules",
         "//backend/internal/ats",
+        "//backend/internal/cluster",
         "//backend/internal/companyapi",
         "//backend/internal/normalize",
         "//backend/internal/poll",

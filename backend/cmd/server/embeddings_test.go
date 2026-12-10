@@ -12,6 +12,7 @@ import (
 	"time"
 
 	rulesv1 "github.com/TheJokersThief/rexxar-jobhunter/backend/gen/proto/rexxar/rules/v1"
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/config"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/normalize"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/store"
 )
@@ -107,6 +108,15 @@ func queuedEmbeds(t *testing.T, path string) bool {
 	return err == nil
 }
 
+func TestNoClusteringWithoutTheSwitch(t *testing.T) {
+	if clusterService(config.Config{ModelPath: "dir"}, nil) != nil {
+		t.Error("a cluster service without embeddings")
+	}
+	if clusterService(config.Config{Embeddings: true}, nil) == nil {
+		t.Error("no cluster service with embeddings")
+	}
+}
+
 // TestBinaryKeepsEmbeddingsOffByDefault gives the server a model directory but
 // not the switch. Nothing of the embeddings may happen.
 func TestBinaryKeepsEmbeddingsOffByDefault(t *testing.T) {
@@ -129,6 +139,7 @@ func TestBinaryKeepsEmbeddingsOffByDefault(t *testing.T) {
 	for method, body := range map[string]string{
 		"SetJobStarred":   `{"id":"` + job + `","starred":true}`,
 		"ListSimilarJobs": `{"id":"` + job + `"}`,
+		"ListClusters":    `{}`,
 	} {
 		if got := post(t, base+"/rexxar.job.v1.JobService/"+method, body); !strings.Contains(got, `"failed_precondition"`) {
 			t.Errorf("%s = %s, want failed_precondition", method, got)

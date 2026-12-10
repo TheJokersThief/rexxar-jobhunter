@@ -49,6 +49,8 @@ const (
 	// JobServiceListSimilarJobsProcedure is the fully-qualified name of the JobService's
 	// ListSimilarJobs RPC.
 	JobServiceListSimilarJobsProcedure = "/rexxar.job.v1.JobService/ListSimilarJobs"
+	// JobServiceListClustersProcedure is the fully-qualified name of the JobService's ListClusters RPC.
+	JobServiceListClustersProcedure = "/rexxar.job.v1.JobService/ListClusters"
 	// JobServiceDismissRedFlagProcedure is the fully-qualified name of the JobService's DismissRedFlag
 	// RPC.
 	JobServiceDismissRedFlagProcedure = "/rexxar.job.v1.JobService/DismissRedFlag"
@@ -71,6 +73,9 @@ type JobServiceClient interface {
 	// ListSimilarJobs returns the Open Jobs nearest to one Job. It needs
 	// embeddings.
 	ListSimilarJobs(context.Context, *connect.Request[v1.ListSimilarJobsRequest]) (*connect.Response[v1.ListSimilarJobsResponse], error)
+	// ListClusters returns the groups of similar Jobs in the default Rule Set's
+	// result, the largest first. It needs embeddings.
+	ListClusters(context.Context, *connect.Request[v1.ListClustersRequest]) (*connect.Response[v1.ListClustersResponse], error)
 	DismissRedFlag(context.Context, *connect.Request[v1.DismissRedFlagRequest]) (*connect.Response[v1.DismissRedFlagResponse], error)
 	UndismissRedFlag(context.Context, *connect.Request[v1.UndismissRedFlagRequest]) (*connect.Response[v1.UndismissRedFlagResponse], error)
 }
@@ -128,6 +133,13 @@ func NewJobServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...
 			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 			connect.WithClientOptions(opts...),
 		),
+		listClusters: connect.NewClient[v1.ListClustersRequest, v1.ListClustersResponse](
+			httpClient,
+			baseURL+JobServiceListClustersProcedure,
+			connect.WithSchema(jobServiceMethods.ByName("ListClusters")),
+			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+			connect.WithClientOptions(opts...),
+		),
 		dismissRedFlag: connect.NewClient[v1.DismissRedFlagRequest, v1.DismissRedFlagResponse](
 			httpClient,
 			baseURL+JobServiceDismissRedFlagProcedure,
@@ -153,6 +165,7 @@ type jobServiceClient struct {
 	setJobWorkMode   *connect.Client[v1.SetJobWorkModeRequest, v1.SetJobWorkModeResponse]
 	setJobStarred    *connect.Client[v1.SetJobStarredRequest, v1.SetJobStarredResponse]
 	listSimilarJobs  *connect.Client[v1.ListSimilarJobsRequest, v1.ListSimilarJobsResponse]
+	listClusters     *connect.Client[v1.ListClustersRequest, v1.ListClustersResponse]
 	dismissRedFlag   *connect.Client[v1.DismissRedFlagRequest, v1.DismissRedFlagResponse]
 	undismissRedFlag *connect.Client[v1.UndismissRedFlagRequest, v1.UndismissRedFlagResponse]
 }
@@ -187,6 +200,11 @@ func (c *jobServiceClient) ListSimilarJobs(ctx context.Context, req *connect.Req
 	return c.listSimilarJobs.CallUnary(ctx, req)
 }
 
+// ListClusters calls rexxar.job.v1.JobService.ListClusters.
+func (c *jobServiceClient) ListClusters(ctx context.Context, req *connect.Request[v1.ListClustersRequest]) (*connect.Response[v1.ListClustersResponse], error) {
+	return c.listClusters.CallUnary(ctx, req)
+}
+
 // DismissRedFlag calls rexxar.job.v1.JobService.DismissRedFlag.
 func (c *jobServiceClient) DismissRedFlag(ctx context.Context, req *connect.Request[v1.DismissRedFlagRequest]) (*connect.Response[v1.DismissRedFlagResponse], error) {
 	return c.dismissRedFlag.CallUnary(ctx, req)
@@ -211,6 +229,9 @@ type JobServiceHandler interface {
 	// ListSimilarJobs returns the Open Jobs nearest to one Job. It needs
 	// embeddings.
 	ListSimilarJobs(context.Context, *connect.Request[v1.ListSimilarJobsRequest]) (*connect.Response[v1.ListSimilarJobsResponse], error)
+	// ListClusters returns the groups of similar Jobs in the default Rule Set's
+	// result, the largest first. It needs embeddings.
+	ListClusters(context.Context, *connect.Request[v1.ListClustersRequest]) (*connect.Response[v1.ListClustersResponse], error)
 	DismissRedFlag(context.Context, *connect.Request[v1.DismissRedFlagRequest]) (*connect.Response[v1.DismissRedFlagResponse], error)
 	UndismissRedFlag(context.Context, *connect.Request[v1.UndismissRedFlagRequest]) (*connect.Response[v1.UndismissRedFlagResponse], error)
 }
@@ -264,6 +285,13 @@ func NewJobServiceHandler(svc JobServiceHandler, opts ...connect.HandlerOption) 
 		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 		connect.WithHandlerOptions(opts...),
 	)
+	jobServiceListClustersHandler := connect.NewUnaryHandler(
+		JobServiceListClustersProcedure,
+		svc.ListClusters,
+		connect.WithSchema(jobServiceMethods.ByName("ListClusters")),
+		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+		connect.WithHandlerOptions(opts...),
+	)
 	jobServiceDismissRedFlagHandler := connect.NewUnaryHandler(
 		JobServiceDismissRedFlagProcedure,
 		svc.DismissRedFlag,
@@ -292,6 +320,8 @@ func NewJobServiceHandler(svc JobServiceHandler, opts ...connect.HandlerOption) 
 			jobServiceSetJobStarredHandler.ServeHTTP(w, r)
 		case JobServiceListSimilarJobsProcedure:
 			jobServiceListSimilarJobsHandler.ServeHTTP(w, r)
+		case JobServiceListClustersProcedure:
+			jobServiceListClustersHandler.ServeHTTP(w, r)
 		case JobServiceDismissRedFlagProcedure:
 			jobServiceDismissRedFlagHandler.ServeHTTP(w, r)
 		case JobServiceUndismissRedFlagProcedure:
@@ -327,6 +357,10 @@ func (UnimplementedJobServiceHandler) SetJobStarred(context.Context, *connect.Re
 
 func (UnimplementedJobServiceHandler) ListSimilarJobs(context.Context, *connect.Request[v1.ListSimilarJobsRequest]) (*connect.Response[v1.ListSimilarJobsResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("rexxar.job.v1.JobService.ListSimilarJobs is not implemented"))
+}
+
+func (UnimplementedJobServiceHandler) ListClusters(context.Context, *connect.Request[v1.ListClustersRequest]) (*connect.Response[v1.ListClustersResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("rexxar.job.v1.JobService.ListClusters is not implemented"))
 }
 
 func (UnimplementedJobServiceHandler) DismissRedFlag(context.Context, *connect.Request[v1.DismissRedFlagRequest]) (*connect.Response[v1.DismissRedFlagResponse], error) {

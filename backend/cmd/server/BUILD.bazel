@@ -10,6 +10,7 @@ go_library(
         "//backend/internal/ats",
         "//backend/internal/backup",
         "//backend/internal/bge",
+        "//backend/internal/cluster",
         "//backend/internal/companyapi",
         "//backend/internal/config",
         "//backend/internal/embed",

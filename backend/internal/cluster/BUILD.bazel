@@ -1,0 +1,32 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "cluster",
+    srcs = [
+        "cluster.go",
+        "group.go",
+        "labels.go",
+    ],
+    importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/internal/cluster",
+    visibility = ["//backend:__subpackages__"],
+    deps = [
+        "//backend/gen/proto/rexxar/rules/v1:rules",
+        "//backend/internal/rules",
+        "//backend/internal/store",
+        "@org_golang_google_protobuf//proto",
+    ],
+)
+
+go_test(
+    name = "cluster_test",
+    srcs = [
+        "cluster_test.go",
+        "group_test.go",
+    ],
+    embed = [":cluster"],
+    deps = [
+        "//backend/gen/proto/rexxar/rules/v1:rules",
+        "//backend/internal/jobapi",
+        "//backend/internal/store",
+    ],
+)
