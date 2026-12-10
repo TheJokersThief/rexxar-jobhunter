@@ -204,7 +204,7 @@ test("shows why Companies do not load", async () => {
 test("moves between the screens", async () => {
   renderApp();
 
-  fireEvent.click(screen.getByRole("link", { name: "Pipeline" }));
+  fireEvent.click(screen.getByRole("link", { name: "System" }));
   expect(browser.location).toBe("/pipeline");
   fireEvent.click(screen.getByRole("link", { name: "Companies" }));
   expect(browser.location).toBe("/companies");

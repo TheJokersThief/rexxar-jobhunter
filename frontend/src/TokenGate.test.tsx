@@ -83,7 +83,7 @@ test("asks for the token, keeps it, and loads the data", async () => {
   enter(" s3cret ");
 
   expect(await screen.findByText("No Jobs yet")).toBeDefined();
-  expect(await screen.findByText(/v-test/)).toBeDefined();
+  expect(await screen.findByText("The database is unreachable")).toBeDefined();
   expect(screen.queryByLabelText("Access token")).toBeNull();
   expect(screen.getByRole("navigation", { name: "Main" })).toBeDefined();
   expect(localStorage.getItem(tokenKey)).toBe("s3cret");

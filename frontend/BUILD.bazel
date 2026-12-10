@@ -29,7 +29,10 @@ NPM_DEPS = [
 
 js_library(
     name = "sources",
-    srcs = glob(["src/**"]) + [
+    srcs = glob([
+        "public/**",
+        "src/**",
+    ]) + [
         "index.html",
         "package.json",
         "tsconfig.json",

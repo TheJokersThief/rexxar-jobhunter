@@ -52,7 +52,7 @@ const types = () =>
 
 // The status arrives after the first paint, so the checks for absence wait for
 // the footer, which shows it.
-const loaded = () => screen.findByText(/database unreachable/);
+const loaded = () => screen.findByText(/database is unreachable/);
 
 test("without embeddings, a Job has no star and no similar Jobs", async () => {
   const calls = renderApp("/jobs/7", false);

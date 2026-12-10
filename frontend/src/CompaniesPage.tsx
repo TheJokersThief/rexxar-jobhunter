@@ -4,6 +4,7 @@ import { AddCompanyForm } from "./AddCompanyForm";
 import { CompanyRow } from "./CompanyRow";
 import { type Company, CompanyService } from "./gen/rexxar/company/v1/company_pb";
 import { QueryState } from "./QueryState";
+import { useTitle } from "./useTitle";
 
 // Polls run in the background, so their status changes without an action here.
 const REFRESH_MS = 5000;
@@ -33,6 +34,7 @@ function Companies({ companies }: { companies: Company[] }) {
 }
 
 export function CompaniesPage() {
+  useTitle("Companies");
   const query = useQuery(CompanyService.method.listCompanies, {}, { refetchInterval: REFRESH_MS });
   return (
     <>

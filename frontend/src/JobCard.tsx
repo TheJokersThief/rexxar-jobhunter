@@ -4,6 +4,7 @@ import { Link, useLocation } from "react-router";
 import { salary, severityColors, workModes } from "./format";
 import { type Job, RuleOutcome } from "./gen/rexxar/job/v1/job_pb";
 import { type Rule, RuleKind } from "./gen/rexxar/rules/v1/rules_pb";
+import { keepPlace } from "./listPlace";
 import { PostingLink } from "./PostingLink";
 import { describe } from "./ruleDraft";
 import { StarButton } from "./StarButton";
@@ -17,17 +18,19 @@ type Props = {
   job: Job;
   rules: Rule[] | undefined;
   busy: boolean;
+  // Why the last action on this Job failed.
+  error: string | undefined;
   onIgnore: (ignored: boolean) => void;
 };
 
-export function JobCard({ job, rules, busy, onIgnore }: Props) {
+export function JobCard({ job, rules, busy, error, onIgnore }: Props) {
   const { search } = useLocation();
   const title = job.title || "Untitled posting";
   const details = detailsOf(job);
   // A saved Rule Set says what is New. Without a Rule Set it is the recent Jobs.
   const isNew = rules ? job.isNew : job.firstSeenTime && since(job.firstSeenTime) <= NEW_FOR;
   return (
-    <article className={job.ignored || job.closed ? "job faded" : "job"}>
+    <article className={job.ignored || job.closed ? "job faded" : "job"} data-job={String(job.id)}>
       <span className="score" title={rules ? "Score" : "No Rule Set gives a Score yet"}>
         {rules ? (
           String(job.score)
@@ -45,6 +48,11 @@ export function JobCard({ job, rules, busy, onIgnore }: Props) {
               to={{ pathname: `/jobs/${job.id}`, search }}
               inherit
               c="inherit"
+              onClick={(event) => {
+                // These open the Job in another tab or window, and the list stays.
+                if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+                keepPlace({ search, scroll: window.scrollY, job: job.id });
+              }}
             >
               {title}
             </Anchor>
@@ -59,6 +67,11 @@ export function JobCard({ job, rules, busy, onIgnore }: Props) {
         </div>
         <RuleMatches job={job} rules={rules} />
         <RedFlags flags={job.redFlags} />
+        {error !== undefined && (
+          <Text role="alert" size="xs" c="red">
+            {error}
+          </Text>
+        )}
       </div>
       <Group gap="xs" className="actions">
         <PostingLink url={job.url} title={title} />
@@ -88,8 +101,13 @@ function detailsOf(job: Job) {
     job.locations.join("; "),
     workModes[job.workMode],
     salary(job),
-    job.ageBasisTime && `${Math.floor(since(job.ageBasisTime) / DAY)}d old`,
+    job.ageBasisTime && age(Math.floor(since(job.ageBasisTime) / DAY)),
   ].filter(Boolean);
+}
+
+function age(days: number) {
+  if (days === 0) return "today";
+  return days === 1 ? "1 day ago" : `${days} days ago`;
 }
 
 // The weight Rules that changed the Score or could not tell.

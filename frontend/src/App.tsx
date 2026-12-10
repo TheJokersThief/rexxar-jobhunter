@@ -20,6 +20,18 @@ export function App() {
   const assessment = useAssessmentEnabled();
   return (
     <>
+      {/* biome-ignore lint/a11y/useValidAnchor: it is a link to a part of this page */}
+      <a
+        className="skip"
+        href="#main"
+        onClick={(event) => {
+          // Only the focus moves. A new hash would be a new page for the router.
+          event.preventDefault();
+          document.getElementById("main")?.focus();
+        }}
+      >
+        Skip to content
+      </a>
       <header className="header">
         <h1 className="brand">
           <Anchor component={Link} to="/" inherit c="inherit" underline="never">
@@ -33,14 +45,13 @@ export function App() {
           {embeddings && <NavLink to="/clusters">Clusters</NavLink>}
           {assessment && <NavLink to="/assess">Assess</NavLink>}
           <NavLink to="/companies">Companies</NavLink>
-          <NavLink to="/pipeline">Pipeline</NavLink>
         </nav>
         <Group gap="sm" wrap="nowrap" className="header-end">
           <BackendStatus />
           <ColorModeButton />
         </Group>
       </header>
-      <main className="main">
+      <main className="main" id="main" tabIndex={-1}>
         <Routes>
           <Route path="/" element={<JobsPage drafts={drafts} />} />
           <Route path="/jobs/:id" element={<JobDetailPage />} />
@@ -51,6 +62,11 @@ export function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
+      <footer className="footer">
+        <NavLink to="/pipeline" className="system">
+          System
+        </NavLink>
+      </footer>
     </>
   );
 }

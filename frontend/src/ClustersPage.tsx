@@ -1,12 +1,14 @@
 import { timestampDate } from "@bufbuild/protobuf/wkt";
 import { useQuery } from "@connectrpc/connect-query";
 import { Anchor, Card, Text, Title } from "@mantine/core";
+import { useRef } from "react";
 import { Link, Navigate } from "react-router";
 import { type Cluster, JobService, type ListClustersResponse } from "./gen/rexxar/job/v1/job_pb";
 import { SystemService } from "./gen/rexxar/system/v1/system_pb";
 import { Pages } from "./JobResults";
 import { useJobsUrl } from "./jobsUrl";
 import { QueryState } from "./QueryState";
+import { useTitle } from "./useTitle";
 
 // The screen of a server without embeddings does not exist. The route waits for
 // the status, so that a reload with embeddings on stays here.
@@ -73,9 +75,11 @@ function ClustersPage() {
     { refetchInterval: 30_000 },
   );
   const data = query.data;
+  const list = useRef<HTMLElement>(null);
+  useTitle("Clusters");
 
   return (
-    <section>
+    <section ref={list} tabIndex={-1} aria-label="Cluster list">
       <Title order={2} mb="sm">
         Clusters
       </Title>
@@ -93,7 +97,7 @@ function ClustersPage() {
           <ClusterCard key={`${cluster.terms.join()} ${cluster.jobs[0]?.id}`} cluster={cluster} />
         ))}
       </div>
-      <Pages url={url} next={data?.nextPageToken || undefined} />
+      <Pages url={url} next={data?.nextPageToken || undefined} list={list} />
     </section>
   );
 }

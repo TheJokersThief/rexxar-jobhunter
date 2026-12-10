@@ -40,3 +40,7 @@ test("does not fade the text of an ignored or closed Job with opacity", () => {
 test("lets a long Rule chip wrap", () => {
   expect(styles).toMatch(/\.chip-label \{[^}]*white-space: normal;/);
 });
+
+test("gives each control the same focus ring", () => {
+  expect(styles).toMatch(/#root :focus-visible \{\s*outline: 2px solid/);
+});

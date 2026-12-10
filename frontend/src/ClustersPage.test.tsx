@@ -46,7 +46,7 @@ function renderApp(path: string, embeddingsEnabled: boolean, answer: Answer = fi
 
 // The status arrives after the first paint, so the checks for absence wait for
 // the footer, which shows it.
-const loaded = () => screen.findByText(/database unreachable/);
+const loaded = () => screen.findByText(/database is unreachable/);
 
 test("without embeddings, there is no navigation entry and no screen", async () => {
   const calls = renderApp("/clusters", false);

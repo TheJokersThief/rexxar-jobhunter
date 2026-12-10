@@ -167,7 +167,23 @@ test("shows why the Job does not load", async () => {
     });
   });
 
-  expect((await screen.findByRole("alert")).textContent).toContain("no Job has this id");
+  expect((await screen.findByRole("alert")).textContent).toBe("This job no longer exists.");
+  // A Job that is gone stays gone.
+  expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+});
+
+test("offers to load a Job again after another failure", async () => {
+  renderRoute("/jobs/9", ({ service }) => {
+    service(JobService, {
+      getJob: () => {
+        throw new ConnectError("database is busy", Code.Internal);
+      },
+    });
+  });
+
+  expect((await screen.findByRole("alert")).textContent).toContain(
+    "Cannot load the Job: database is busy",
+  );
   expect(screen.getByRole("button", { name: "Retry" })).toBeDefined();
 });
 

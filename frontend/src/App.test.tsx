@@ -89,7 +89,7 @@ test("shows the fields of a Job on its card", async () => {
   expect(link.getAttribute("href")).toBe("https://example.com/jobs/1");
   expect(link.getAttribute("target")).toBe("_blank");
   expect(link.getAttribute("rel")).toBe("noopener noreferrer");
-  for (const text of ["Acme", "Infrastructure", "Dublin; Remote - EU", "12d old"]) {
+  for (const text of ["Acme", "Infrastructure", "Dublin; Remote - EU", "12 days ago"]) {
     expect(card.textContent).toContain(text);
   }
   expect(card.textContent).toMatch(/\$120,000.+150,000/);
@@ -255,16 +255,24 @@ test("keeps a way back from an empty later page", async () => {
   expect(screen.queryByText("No Jobs yet")).toBeNull();
 });
 
-test("shows the backend status", async () => {
-  renderApp();
+test("shows no backend status when all is well", async () => {
+  let calls = 0;
+  renderApp({
+    getStatus: () => {
+      calls += 1;
+      return { version: "v-test", databaseReachable: true };
+    },
+  });
 
-  expect((await screen.findByText(/v-test/)).textContent).toContain("database reachable, schema 0");
+  await screen.findByRole("article");
+  expect(calls).toBeGreaterThan(0);
+  expect(screen.queryByText(/v-test|database|connected/i)).toBeNull();
 });
 
 test("shows an unreachable database", async () => {
   renderApp({ getStatus: () => ({ version: "v-test", databaseReachable: false }) });
 
-  expect((await screen.findByText(/v-test/)).textContent).toContain("database unreachable");
+  expect(await screen.findByText("The database is unreachable")).toBeDefined();
 });
 
 test("changes the colour mode and keeps the choice after a reload", async () => {
@@ -283,12 +291,12 @@ test("changes the colour mode and keeps the choice after a reload", async () => 
   localStorage.clear();
 });
 
-test("shows why the status call failed", async () => {
+test("shows that the status call failed", async () => {
   renderApp({
     getStatus: () => {
       throw new ConnectError("no status", Code.Unavailable);
     },
   });
 
-  expect(await screen.findByText(/Backend unavailable: .*no status/)).toBeDefined();
+  expect(await screen.findByText("Not connected")).toBeDefined();
 });

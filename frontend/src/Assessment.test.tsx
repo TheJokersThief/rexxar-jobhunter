@@ -55,7 +55,7 @@ function renderApp(path: string, assessmentEnabled: boolean, assessment?: object
 
 // The status arrives after the first paint, so the checks for absence wait for
 // the footer, which shows it.
-const loaded = () => screen.findByText(/database unreachable/);
+const loaded = () => screen.findByText(/database is unreachable/);
 
 test("without an LLM there is no screen, link, button or call", async () => {
   const calls = renderApp("/jobs/7", false);

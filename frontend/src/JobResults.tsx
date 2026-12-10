@@ -1,5 +1,7 @@
 import { Alert, Anchor, Button, Group, Text } from "@mantine/core";
+import type { MouseEvent, RefObject } from "react";
 import { Link } from "react-router";
+import { loadFailure, unreachable } from "./errors";
 import { JobCard } from "./JobCard";
 import { type JobsUrl, pageSearch } from "./jobsUrl";
 import { LoadError } from "./LoadError";
@@ -7,13 +9,18 @@ import type { JobActions } from "./useJobActions";
 import type { JobList } from "./useJobList";
 import type { RuleSetChoice } from "./useRuleSetChoice";
 
-export function RuleSetError({ sets }: { sets: RuleSetChoice["sets"] }) {
+export function RuleSetError({
+  sets,
+  jobs,
+}: {
+  sets: RuleSetChoice["sets"];
+  jobs: JobList["jobs"];
+}) {
   if (!sets.error) return null;
+  // A server that is down also fails the Jobs, whose error says it once.
+  if (unreachable(sets.error) && (!jobs.data || jobs.error)) return null;
   return (
-    <LoadError
-      message={`Cannot load Rule Sets: ${sets.error.message}`}
-      onRetry={() => sets.refetch()}
-    />
+    <LoadError message={loadFailure("Rule Sets", sets.error)} onRetry={() => sets.refetch()} />
   );
 }
 
@@ -22,6 +29,7 @@ type Props = {
   choice: RuleSetChoice;
   list: JobList;
   actions: JobActions;
+  onIgnore: (job: { id: bigint; title: string }, ignored: boolean) => void;
 };
 
 function Empty({ paged, filtered }: { paged: boolean; filtered: boolean }) {
@@ -41,7 +49,7 @@ function Empty({ paged, filtered }: { paged: boolean; filtered: boolean }) {
   );
 }
 
-export function JobResults({ url, choice, list, actions }: Props) {
+export function JobResults({ url, choice, list, actions, onIgnore }: Props) {
   const { selected, broken } = choice;
   const { jobs, response, scored, rules } = list;
   if (broken && selected) {
@@ -64,8 +72,11 @@ export function JobResults({ url, choice, list, actions }: Props) {
   if (jobs.error) {
     return (
       <LoadError
-        message={`Cannot load Jobs: ${jobs.error.message}`}
-        onRetry={() => jobs.refetch()}
+        message={loadFailure("Jobs", jobs.error)}
+        onRetry={() => {
+          if (choice.sets.error) void choice.sets.refetch();
+          void jobs.refetch();
+        }}
       />
     );
   }
@@ -81,14 +92,31 @@ export function JobResults({ url, choice, list, actions }: Props) {
           job={job}
           rules={scored ? rules : undefined}
           busy={actions.busy}
-          onIgnore={(ignored) => actions.setIgnored(job.id, ignored)}
+          error={actions.rowFailure?.id === job.id ? actions.rowFailure.message : undefined}
+          onIgnore={(ignored) =>
+            onIgnore({ id: job.id, title: job.title || "Untitled posting" }, ignored)
+          }
         />
       ))}
     </div>
   );
 }
 
-export function Pages({ url, next }: { url: JobsUrl; next: string | undefined }) {
+type PagesProps = {
+  url: JobsUrl;
+  next: string | undefined;
+  // The list that the pages are of. Another page starts at its top.
+  list: RefObject<HTMLElement | null>;
+};
+
+function toTop(event: MouseEvent, list: HTMLElement | null) {
+  // These open the page in another tab or window.
+  if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+  list?.focus({ preventScroll: true });
+  list?.scrollIntoView();
+}
+
+export function Pages({ url, next, list }: PagesProps) {
   const { params, trail } = url;
   return (
     <Group component="nav" aria-label="Pages" gap="sm" mt="sm">
@@ -97,6 +125,7 @@ export function Pages({ url, next }: { url: JobsUrl; next: string | undefined })
           component={Link}
           size="compact-sm"
           variant="default"
+          onClick={(event: MouseEvent) => toTop(event, list.current)}
           to={{ search: pageSearch(params, trail.slice(0, -1)) }}
         >
           Previous
@@ -107,6 +136,7 @@ export function Pages({ url, next }: { url: JobsUrl; next: string | undefined })
           component={Link}
           size="compact-sm"
           variant="default"
+          onClick={(event: MouseEvent) => toTop(event, list.current)}
           to={{ search: pageSearch(params, [...trail, next]) }}
         >
           Next
