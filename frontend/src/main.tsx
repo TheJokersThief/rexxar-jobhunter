@@ -12,7 +12,9 @@ import "@mantine/core/styles.css";
 import "./index.css";
 import { TokenGate } from "./TokenGate";
 import { theme } from "./theme";
+import { adoptThemeCss } from "./themeCss";
 
+adoptThemeCss();
 const access = createAccess();
 const transport = createConnectTransport({ baseUrl: "/", interceptors: [access.interceptor] });
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } });
@@ -23,7 +25,13 @@ if (!root) {
 }
 createRoot(root).render(
   <StrictMode>
-    <MantineProvider theme={theme} defaultColorScheme="auto">
+    <MantineProvider
+      theme={theme}
+      defaultColorScheme="auto"
+      // The server blocks inline styles. adoptThemeCss gives the variables.
+      withCssVariables={false}
+      withGlobalClasses={false}
+    >
       <TransportProvider transport={transport}>
         <QueryClientProvider client={queryClient}>
           <BrowserRouter>

@@ -5,7 +5,8 @@ const next = { auto: "light", light: "dark", dark: "auto" } as const;
 const icon = { auto: "◐", light: "☀", dark: "☾" };
 
 export function ColorModeButton() {
-  const { colorScheme, setColorScheme } = useMantineColorScheme();
+  // Without this, Mantine adds a <style> element, which the server blocks.
+  const { colorScheme, setColorScheme } = useMantineColorScheme({ keepTransitions: true });
   const label = `Colour mode: ${colorScheme}. Change to ${next[colorScheme]}`;
   return (
     <ActionIcon
