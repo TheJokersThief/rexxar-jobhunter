@@ -22,11 +22,15 @@ export function useTriage(
         ? undefined
         : actions.failure;
 
-  function setIgnored(job: { id: bigint; title: string }, ignored: boolean) {
-    // The row itself if it stays, else the next one, else the one before.
-    const at = jobs.findIndex((other) => other.id === job.id);
+  // The row itself if it stays, else the next one, else the one before.
+  function around(id: bigint) {
+    const at = jobs.findIndex((other) => other.id === id);
     const near = at < 0 ? [] : [jobs[at + 1]?.id, jobs[at - 1]?.id];
-    const wanted = [job.id, ...near.filter((id) => id !== undefined)];
+    return [id, ...near.filter((other) => other !== undefined)];
+  }
+
+  function setIgnored(job: { id: bigint; title: string }, ignored: boolean) {
+    const wanted = around(job.id);
     void actions.setIgnored(job, ignored).then(() => focusAfter(wanted));
   }
 
@@ -35,5 +39,7 @@ export function useTriage(
     focusAfter([]);
   }
 
-  return { toastRef, failure, setIgnored, close };
+  const refocus = (id: bigint) => focusAfter(around(id));
+
+  return { toastRef, failure, setIgnored, close, refocus };
 }

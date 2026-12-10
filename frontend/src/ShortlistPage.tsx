@@ -33,7 +33,10 @@ export function ShortlistPage() {
   const actions = useJobActions(url, undefined, selected);
   useTitle("Shortlist");
 
-  function list(onIgnore: (job: { id: bigint; title: string }, ignored: boolean) => void) {
+  function list(
+    onIgnore: (job: { id: bigint; title: string }, ignored: boolean) => void,
+    onUnshortlist: (job: { id: bigint; title: string }) => void,
+  ) {
     if (jobs.error) {
       return <LoadError message={loadFailure("Jobs", jobs.error)} onRetry={() => jobs.refetch()} />;
     }
@@ -58,6 +61,7 @@ export function ShortlistPage() {
         rules={response.ruleSetId !== 0n ? jobs.data?.rules : undefined}
         actions={actions}
         onIgnore={onIgnore}
+        onUnshortlist={onUnshortlist}
       />
     );
   }

@@ -140,6 +140,42 @@ test("shows the Shortlist, newest star first, with Closed Jobs marked", async ()
   expect(browser.location).toBe("/shortlist?sort=score");
 });
 
+test("offers to undo a removal from the Shortlist", async () => {
+  const starred = [job(5n, "Gone", { starred: true })];
+  const { routes } = backend({ starred });
+  const calls: boolean[] = [];
+  renderRoute("/shortlist", (router) => {
+    routes(router);
+    router.service(JobService, {
+      setJobStarred: (r) => {
+        calls.push(r.starred);
+        if (r.starred) starred.push(job(r.id, "Gone", { starred: true }));
+        else starred.length = 0;
+        return {};
+      },
+      listJobs: () => ({ jobs: [...starred], totalCount: starred.length }),
+    });
+  });
+
+  fireEvent.click(await screen.findByRole("button", { name: "Shortlist Gone" }));
+  await screen.findByText('Removed "Gone" from your Shortlist.');
+  await screen.findByText("Your Shortlist is empty");
+  fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+
+  await screen.findByRole("link", { name: "Gone" });
+  expect(calls).toEqual([false, true]);
+  expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
+});
+
+test("goes back to the first page after marking as seen", async () => {
+  renderRoute("/?page=abc", backend().routes);
+
+  fireEvent.click(await screen.findByRole("button", { name: "I'm done for now" }));
+
+  await screen.findByRole("heading", { name: "You're up to date" });
+  expect(browser.location).toBe("/");
+});
+
 test("says when the Shortlist is empty", async () => {
   renderRoute("/shortlist", backend().routes);
 

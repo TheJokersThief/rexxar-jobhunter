@@ -9,9 +9,10 @@ type Props = {
   rules: Rule[] | undefined;
   actions: JobActions;
   onIgnore: (job: { id: bigint; title: string }, ignored: boolean) => void;
+  onUnshortlist?: (job: { id: bigint; title: string }) => void;
 };
 
-export function JobRows({ jobs, rules, actions, onIgnore }: Props) {
+export function JobRows({ jobs, rules, actions, onIgnore, onUnshortlist }: Props) {
   return (
     <div className="jobs">
       {jobs.map((job) => (
@@ -21,6 +22,9 @@ export function JobRows({ jobs, rules, actions, onIgnore }: Props) {
           rules={rules}
           busy={actions.busy}
           error={actions.rowFailure?.id === job.id ? actions.rowFailure.message : undefined}
+          onUnshortlist={() =>
+            onUnshortlist?.({ id: job.id, title: job.title || "Untitled posting" })
+          }
           onIgnore={(ignored) =>
             onIgnore({ id: job.id, title: job.title || "Untitled posting" }, ignored)
           }

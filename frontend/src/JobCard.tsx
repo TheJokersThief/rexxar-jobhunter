@@ -21,9 +21,10 @@ type Props = {
   // Why the last action on this Job failed.
   error: string | undefined;
   onIgnore: (ignored: boolean) => void;
+  onUnshortlist?: () => void;
 };
 
-export function JobCard({ job, rules, busy, error, onIgnore }: Props) {
+export function JobCard({ job, rules, busy, error, onIgnore, onUnshortlist }: Props) {
   const { pathname, search } = useLocation();
   const title = job.title || "Untitled posting";
   const details = detailsOf(job);
@@ -91,7 +92,7 @@ export function JobCard({ job, rules, busy, error, onIgnore }: Props) {
         >
           {job.ignored ? "Un-ignore" : "Ignore"}
         </Button>
-        <StarButton job={job} />
+        <StarButton job={job} onRemoved={onUnshortlist} />
       </Group>
     </article>
   );

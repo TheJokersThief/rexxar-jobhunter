@@ -35,6 +35,7 @@ export function InboxRoute() {
 function UpToDate({ rules }: { rules: number }) {
   // An empty Inbox is also what a new user sees, who has no Jobs at all.
   const any = useQuery(JobService.method.listJobs, { pageSize: 1 });
+  if (any.isPending) return <Text c="dimmed">Loading Jobs…</Text>;
   if (any.data?.totalCount === 0 && rules === 0) return <Empty paged={false} filtered={false} />;
   return (
     <div>
@@ -54,12 +55,14 @@ function UpToDate({ rules }: { rules: number }) {
 
 // "I'm done for now" marks the Jobs of the list as seen. Undo puts the earlier
 // time back.
-function useDone() {
+function useDone(url: JobsUrl) {
   const refresh = useRefresh();
   const [done, setDone] = useState<{ id: bigint; previous: Timestamp | undefined }>();
   const finish = useMutation(RuleSetService.method.markRuleSetSeen, {
     onSuccess: (response, request) => {
       setDone({ id: request.id ?? 0n, previous: response.previousViewedTime });
+      // A later page has no Jobs left.
+      url.resetPage();
       return refresh();
     },
   });
@@ -200,7 +203,7 @@ function InboxPage() {
   const { sets, selected } = choice;
   const { jobs, response } = useNewJobs(url, choice);
   const actions = useJobActions(url, undefined, selected);
-  const { done, finish, undo } = useDone();
+  const { done, finish, undo } = useDone(url);
   useTitle("Inbox");
 
   return (
