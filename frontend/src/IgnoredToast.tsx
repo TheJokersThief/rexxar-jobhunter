@@ -4,12 +4,16 @@ import type { Ref } from "react";
 type Props = {
   ref: Ref<HTMLDivElement>;
   job: { id: bigint; title: string } | undefined;
+  // What happened to the Job.
+  message?: (title: string) => string;
   busy: boolean;
   onUndo: (job: { id: bigint; title: string }) => void;
   onClose: () => void;
 };
 
-export function IgnoredToast({ ref, job, busy, onUndo, onClose }: Props) {
+const ignored = (title: string) => `Ignored "${title}".`;
+
+export function IgnoredToast({ ref, job, message = ignored, busy, onUndo, onClose }: Props) {
   return (
     // Always on the page: screen readers announce only changes of a live region.
     <div aria-live="polite" aria-atomic="true" className="toast" ref={ref}>
@@ -22,7 +26,7 @@ export function IgnoredToast({ ref, job, busy, onUndo, onClose }: Props) {
           onClose={onClose}
         >
           <Group gap="sm" wrap="nowrap">
-            <Text size="sm">Ignored "{job.title}".</Text>
+            <Text size="sm">{message(job.title)}</Text>
             <Button size="compact-sm" disabled={busy} onClick={() => onUndo(job)}>
               Undo
             </Button>

@@ -20,6 +20,8 @@ type Request = {
   showIgnored: boolean;
   showDisabledCompanies: boolean;
   sort: JobSort;
+  newOnly?: boolean;
+  starredOnly?: boolean;
   // An unsaved definition wins over a saved id. Neither means the default.
   definition: Rule[] | undefined;
   ruleSetId: bigint | undefined;

@@ -208,6 +208,6 @@ test("moves between the screens", async () => {
   expect(browser.location).toBe("/pipeline");
   fireEvent.click(screen.getByRole("link", { name: "Companies" }));
   expect(browser.location).toBe("/companies");
-  fireEvent.click(screen.getByRole("link", { name: "Jobs" }));
-  expect(browser.location).toBe("/");
+  fireEvent.click(screen.getByRole("link", { name: "All Jobs" }));
+  expect(browser.location).toBe("/jobs");
 });

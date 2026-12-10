@@ -54,31 +54,31 @@ const types = () =>
 // the footer, which shows it.
 const loaded = () => screen.findByText(/database is unreachable/);
 
-test("without embeddings, a Job has no star and no similar Jobs", async () => {
+test("without embeddings, a Job can be shortlisted but has no similar Jobs", async () => {
   const calls = renderApp("/jobs/7", false);
 
   await screen.findByRole("heading", { name: "Engineer" });
   await loaded();
 
-  expect(screen.queryByRole("button", { name: /Star/ })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Shortlist Engineer" }));
+  await waitFor(() => expect(calls).toEqual(["star true"]));
   expect(screen.queryByText("More like this")).toBeNull();
-  expect(calls).toEqual([]);
 });
 
-test("without embeddings, the list has no star and the editor no similarity", async () => {
-  renderApp("/?rules=new", false);
+test("without embeddings, the list has the Shortlist button and the editor no similarity", async () => {
+  renderApp("/jobs?rules=new", false);
 
   await screen.findByRole("link", { name: "Engineer" });
   await loaded();
   fireEvent.click(screen.getByRole("button", { name: "Edit rules" }));
   fireEvent.click(await screen.findByRole("button", { name: "Add Rule" }));
 
-  expect(screen.queryByRole("button", { name: /Star/ })).toBeNull();
-  expect(types()).not.toContain("similar to starred");
+  expect(screen.getByRole("button", { name: "Shortlist Engineer" })).toBeDefined();
+  expect(types()).not.toContain("similar to shortlisted");
 });
 
 test("without embeddings, a saved similarity Rule stays and says why it is idle", async () => {
-  renderApp("/", false, true);
+  renderApp("/jobs", false, true);
 
   await screen.findByRole("link", { name: "Engineer" });
   await loaded();
@@ -89,22 +89,23 @@ test("without embeddings, a saved similarity Rule stays and says why it is idle"
   expect(screen.getByLabelText<HTMLInputElement>("Minimum similarity, up to 1").value).toBe("0.9");
 });
 
-test("with embeddings, a Job can be starred and shows similar Jobs", async () => {
+test("with embeddings, a Job can be shortlisted and shows similar Jobs", async () => {
   const calls = renderApp("/jobs/7", true);
 
-  fireEvent.click(await screen.findByRole("button", { name: "Star Engineer" }));
-  expect(await screen.findByRole("button", { name: "Unstar Engineer" })).toBeDefined();
+  const button = await screen.findByRole("button", { name: "Shortlist Engineer" });
+  fireEvent.click(button);
+  await waitFor(() => expect(button.getAttribute("aria-pressed")).toBe("true"));
   expect(calls).toContain("star true");
   await waitFor(() => expect(document.body.textContent).toContain("similarity 0.91"));
   expect(screen.getByRole("link", { name: "Developer" }).getAttribute("href")).toBe("/jobs/8");
 });
 
 test("with embeddings, the editor offers the similarity Rule", async () => {
-  renderApp("/?rules=new", true);
+  renderApp("/jobs?rules=new", true);
 
-  await screen.findByRole("button", { name: "Star Engineer" });
+  await screen.findByRole("button", { name: "Shortlist Engineer" });
   fireEvent.click(screen.getByRole("button", { name: "Edit rules" }));
   fireEvent.click(await screen.findByRole("button", { name: "Add Rule" }));
 
-  expect(types()).toContain("similar to starred");
+  expect(types()).toContain("similar to shortlisted");
 });

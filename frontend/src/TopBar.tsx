@@ -11,7 +11,14 @@ const toggles = [
   ["disabled", "disabled Companies"],
 ] as const;
 
-function RuleSetSelect({ choice, actions }: { choice: RuleSetChoice; actions: JobActions }) {
+type SelectProps = {
+  choice: RuleSetChoice;
+  actions: JobActions;
+  // Offers a new Rule Set, which only the list with the editor can make.
+  creatable?: boolean;
+};
+
+export function RuleSetSelect({ choice, actions, creatable = true }: SelectProps) {
   const { list, creating, selected, selectedId } = choice;
   if (list.length === 0 && !creating) return null;
   return (
@@ -30,7 +37,7 @@ function RuleSetSelect({ choice, actions }: { choice: RuleSetChoice; actions: Jo
           {set.isDefault ? " (default)" : ""}
         </option>
       ))}
-      <option value="new">New Rule Set (unsaved)</option>
+      {creatable && <option value="new">New Rule Set (unsaved)</option>}
     </NativeSelect>
   );
 }
@@ -74,18 +81,16 @@ type Props = {
   total: number | undefined;
   dirty: boolean;
   updating: boolean;
-  // The saved Rule Set of the visible results, when they can be marked as seen.
-  seeable: bigint | undefined;
   opener: Ref<HTMLButtonElement>;
   open: boolean;
   onToggle: () => void;
 };
 
 export function TopBar(props: Props) {
-  const { choice, actions, total, seeable } = props;
+  const { choice, actions, total } = props;
   return (
     <Group gap="md" mb="sm">
-      <Title order={2}>Jobs</Title>
+      <Title order={2}>All Jobs</Title>
       {total !== undefined && (
         <Text size="sm" c="dimmed">
           {total} jobs
@@ -100,16 +105,6 @@ export function TopBar(props: Props) {
         </Text>
       )}
       <Group gap="sm" ml="auto">
-        {seeable !== undefined && (
-          <Button
-            size="compact-sm"
-            variant="default"
-            disabled={actions.busy}
-            onClick={() => actions.markSeen(seeable)}
-          >
-            Mark all seen
-          </Button>
-        )}
         <Button
           size="compact-sm"
           variant="default"

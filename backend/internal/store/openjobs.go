@@ -79,6 +79,39 @@ func (s *Store) DataVersion(ctx context.Context) (int64, error) {
 	return v, nil
 }
 
+// JobsSeenAfter returns the ids of the Jobs first seen after since.
+func (s *Store) JobsSeenAfter(ctx context.Context, since time.Time) (map[int64]bool, error) {
+	out := map[int64]bool{}
+	// Stored times have one format, so they compare as text.
+	err := s.each(ctx, `SELECT id FROM jobs WHERE first_seen_at > ?`, []any{formatTime(since)},
+		func(rows *sql.Rows) error {
+			var id int64
+			if err := rows.Scan(&id); err != nil {
+				return err
+			}
+			out[id] = true
+			return nil
+		})
+	if err != nil {
+		return nil, fmt.Errorf("jobs seen after: %w", err)
+	}
+	return out, nil
+}
+
+// NewestFirstSeen returns the latest time that a Job was first seen, or zero
+// when there is no Job.
+func (s *Store) NewestFirstSeen(ctx context.Context) (time.Time, error) {
+	var at string
+	err := s.conn.QueryRowContext(ctx, `SELECT COALESCE(MAX(first_seen_at), '') FROM jobs`).Scan(&at)
+	if err != nil {
+		return time.Time{}, fmt.Errorf("newest first seen: %w", err)
+	}
+	if at == "" {
+		return time.Time{}, nil
+	}
+	return parseTime(at)
+}
+
 // ScoringJobs returns what the Rules read of every Job that passes the filter,
 // in no particular order. It runs one query for the Jobs, one for their
 // locations and one for their Red Flags.

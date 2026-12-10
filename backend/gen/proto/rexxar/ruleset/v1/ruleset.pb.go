@@ -623,8 +623,11 @@ func (*SetDefaultRuleSetResponse) Descriptor() ([]byte, []int) {
 }
 
 type MarkRuleSetSeenRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	// Absent means now. A later time than now counts as now. Undo gives the
+	// previous_viewed_time of the call that it takes back.
+	Time          *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=time,proto3" json:"time,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -666,11 +669,20 @@ func (x *MarkRuleSetSeenRequest) GetId() int64 {
 	return 0
 }
 
+func (x *MarkRuleSetSeenRequest) GetTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.Time
+	}
+	return nil
+}
+
 type MarkRuleSetSeenResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	RuleSet       *SavedRuleSet          `protobuf:"bytes,1,opt,name=rule_set,json=ruleSet,proto3" json:"rule_set,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	RuleSet *SavedRuleSet          `protobuf:"bytes,1,opt,name=rule_set,json=ruleSet,proto3" json:"rule_set,omitempty"`
+	// The last viewed time before this call.
+	PreviousViewedTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=previous_viewed_time,json=previousViewedTime,proto3" json:"previous_viewed_time,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *MarkRuleSetSeenResponse) Reset() {
@@ -710,6 +722,13 @@ func (x *MarkRuleSetSeenResponse) GetRuleSet() *SavedRuleSet {
 	return nil
 }
 
+func (x *MarkRuleSetSeenResponse) GetPreviousViewedTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.PreviousViewedTime
+	}
+	return nil
+}
+
 var File_rexxar_ruleset_v1_ruleset_proto protoreflect.FileDescriptor
 
 const file_rexxar_ruleset_v1_ruleset_proto_rawDesc = "" +
@@ -745,11 +764,13 @@ const file_rexxar_ruleset_v1_ruleset_proto_rawDesc = "" +
 	"\x15DeleteRuleSetResponse\"*\n" +
 	"\x18SetDefaultRuleSetRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\"\x1b\n" +
-	"\x19SetDefaultRuleSetResponse\"(\n" +
+	"\x19SetDefaultRuleSetResponse\"X\n" +
 	"\x16MarkRuleSetSeenRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x03R\x02id\"U\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12.\n" +
+	"\x04time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x04time\"\xa3\x01\n" +
 	"\x17MarkRuleSetSeenResponse\x12:\n" +
-	"\brule_set\x18\x01 \x01(\v2\x1f.rexxar.ruleset.v1.SavedRuleSetR\aruleSet2\xeb\x05\n" +
+	"\brule_set\x18\x01 \x01(\v2\x1f.rexxar.ruleset.v1.SavedRuleSetR\aruleSet\x12L\n" +
+	"\x14previous_viewed_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x12previousViewedTime2\xeb\x05\n" +
 	"\x0eRuleSetService\x12d\n" +
 	"\fListRuleSets\x12&.rexxar.ruleset.v1.ListRuleSetsRequest\x1a'.rexxar.ruleset.v1.ListRuleSetsResponse\"\x03\x90\x02\x01\x12^\n" +
 	"\n" +
@@ -802,26 +823,28 @@ var file_rexxar_ruleset_v1_ruleset_proto_depIdxs = []int32{
 	0,  // 5: rexxar.ruleset.v1.CreateRuleSetResponse.rule_set:type_name -> rexxar.ruleset.v1.SavedRuleSet
 	15, // 6: rexxar.ruleset.v1.UpdateRuleSetRequest.rule_set:type_name -> rexxar.rules.v1.RuleSet
 	0,  // 7: rexxar.ruleset.v1.UpdateRuleSetResponse.rule_set:type_name -> rexxar.ruleset.v1.SavedRuleSet
-	0,  // 8: rexxar.ruleset.v1.MarkRuleSetSeenResponse.rule_set:type_name -> rexxar.ruleset.v1.SavedRuleSet
-	1,  // 9: rexxar.ruleset.v1.RuleSetService.ListRuleSets:input_type -> rexxar.ruleset.v1.ListRuleSetsRequest
-	3,  // 10: rexxar.ruleset.v1.RuleSetService.GetRuleSet:input_type -> rexxar.ruleset.v1.GetRuleSetRequest
-	5,  // 11: rexxar.ruleset.v1.RuleSetService.CreateRuleSet:input_type -> rexxar.ruleset.v1.CreateRuleSetRequest
-	7,  // 12: rexxar.ruleset.v1.RuleSetService.UpdateRuleSet:input_type -> rexxar.ruleset.v1.UpdateRuleSetRequest
-	9,  // 13: rexxar.ruleset.v1.RuleSetService.DeleteRuleSet:input_type -> rexxar.ruleset.v1.DeleteRuleSetRequest
-	11, // 14: rexxar.ruleset.v1.RuleSetService.SetDefaultRuleSet:input_type -> rexxar.ruleset.v1.SetDefaultRuleSetRequest
-	13, // 15: rexxar.ruleset.v1.RuleSetService.MarkRuleSetSeen:input_type -> rexxar.ruleset.v1.MarkRuleSetSeenRequest
-	2,  // 16: rexxar.ruleset.v1.RuleSetService.ListRuleSets:output_type -> rexxar.ruleset.v1.ListRuleSetsResponse
-	4,  // 17: rexxar.ruleset.v1.RuleSetService.GetRuleSet:output_type -> rexxar.ruleset.v1.GetRuleSetResponse
-	6,  // 18: rexxar.ruleset.v1.RuleSetService.CreateRuleSet:output_type -> rexxar.ruleset.v1.CreateRuleSetResponse
-	8,  // 19: rexxar.ruleset.v1.RuleSetService.UpdateRuleSet:output_type -> rexxar.ruleset.v1.UpdateRuleSetResponse
-	10, // 20: rexxar.ruleset.v1.RuleSetService.DeleteRuleSet:output_type -> rexxar.ruleset.v1.DeleteRuleSetResponse
-	12, // 21: rexxar.ruleset.v1.RuleSetService.SetDefaultRuleSet:output_type -> rexxar.ruleset.v1.SetDefaultRuleSetResponse
-	14, // 22: rexxar.ruleset.v1.RuleSetService.MarkRuleSetSeen:output_type -> rexxar.ruleset.v1.MarkRuleSetSeenResponse
-	16, // [16:23] is the sub-list for method output_type
-	9,  // [9:16] is the sub-list for method input_type
-	9,  // [9:9] is the sub-list for extension type_name
-	9,  // [9:9] is the sub-list for extension extendee
-	0,  // [0:9] is the sub-list for field type_name
+	16, // 8: rexxar.ruleset.v1.MarkRuleSetSeenRequest.time:type_name -> google.protobuf.Timestamp
+	0,  // 9: rexxar.ruleset.v1.MarkRuleSetSeenResponse.rule_set:type_name -> rexxar.ruleset.v1.SavedRuleSet
+	16, // 10: rexxar.ruleset.v1.MarkRuleSetSeenResponse.previous_viewed_time:type_name -> google.protobuf.Timestamp
+	1,  // 11: rexxar.ruleset.v1.RuleSetService.ListRuleSets:input_type -> rexxar.ruleset.v1.ListRuleSetsRequest
+	3,  // 12: rexxar.ruleset.v1.RuleSetService.GetRuleSet:input_type -> rexxar.ruleset.v1.GetRuleSetRequest
+	5,  // 13: rexxar.ruleset.v1.RuleSetService.CreateRuleSet:input_type -> rexxar.ruleset.v1.CreateRuleSetRequest
+	7,  // 14: rexxar.ruleset.v1.RuleSetService.UpdateRuleSet:input_type -> rexxar.ruleset.v1.UpdateRuleSetRequest
+	9,  // 15: rexxar.ruleset.v1.RuleSetService.DeleteRuleSet:input_type -> rexxar.ruleset.v1.DeleteRuleSetRequest
+	11, // 16: rexxar.ruleset.v1.RuleSetService.SetDefaultRuleSet:input_type -> rexxar.ruleset.v1.SetDefaultRuleSetRequest
+	13, // 17: rexxar.ruleset.v1.RuleSetService.MarkRuleSetSeen:input_type -> rexxar.ruleset.v1.MarkRuleSetSeenRequest
+	2,  // 18: rexxar.ruleset.v1.RuleSetService.ListRuleSets:output_type -> rexxar.ruleset.v1.ListRuleSetsResponse
+	4,  // 19: rexxar.ruleset.v1.RuleSetService.GetRuleSet:output_type -> rexxar.ruleset.v1.GetRuleSetResponse
+	6,  // 20: rexxar.ruleset.v1.RuleSetService.CreateRuleSet:output_type -> rexxar.ruleset.v1.CreateRuleSetResponse
+	8,  // 21: rexxar.ruleset.v1.RuleSetService.UpdateRuleSet:output_type -> rexxar.ruleset.v1.UpdateRuleSetResponse
+	10, // 22: rexxar.ruleset.v1.RuleSetService.DeleteRuleSet:output_type -> rexxar.ruleset.v1.DeleteRuleSetResponse
+	12, // 23: rexxar.ruleset.v1.RuleSetService.SetDefaultRuleSet:output_type -> rexxar.ruleset.v1.SetDefaultRuleSetResponse
+	14, // 24: rexxar.ruleset.v1.RuleSetService.MarkRuleSetSeen:output_type -> rexxar.ruleset.v1.MarkRuleSetSeenResponse
+	18, // [18:25] is the sub-list for method output_type
+	11, // [11:18] is the sub-list for method input_type
+	11, // [11:11] is the sub-list for extension type_name
+	11, // [11:11] is the sub-list for extension extendee
+	0,  // [0:11] is the sub-list for field type_name
 }
 
 func init() { file_rexxar_ruleset_v1_ruleset_proto_init() }

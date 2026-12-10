@@ -67,3 +67,11 @@ _Avoid_: Edit, Correction
 **Work Item**:
 One unit of queued pipeline work, either a poll of one Company or the normalization of one Snapshot.
 _Avoid_: Task, Message, Event
+
+**Inbox**:
+The New Jobs that are Open and not ignored, best Score first. A Job is New when it was first seen after the Rule Set was last marked as seen, or in the last 3 days when no Rule Set is saved.
+_Avoid_: Feed, Queue, Unread
+
+**Shortlist**:
+The Jobs that the user starred. It keeps Closed Jobs. It has no stages and no notes.
+_Avoid_: Favourites, Bookmarks, Saved Jobs

@@ -21,10 +21,11 @@ type Props = {
   // Why the last action on this Job failed.
   error: string | undefined;
   onIgnore: (ignored: boolean) => void;
+  onUnshortlist?: () => void;
 };
 
-export function JobCard({ job, rules, busy, error, onIgnore }: Props) {
-  const { search } = useLocation();
+export function JobCard({ job, rules, busy, error, onIgnore, onUnshortlist }: Props) {
+  const { pathname, search } = useLocation();
   const title = job.title || "Untitled posting";
   const details = detailsOf(job);
   // A saved Rule Set says what is New. Without a Rule Set it is the recent Jobs.
@@ -46,18 +47,24 @@ export function JobCard({ job, rules, busy, error, onIgnore }: Props) {
             <Anchor
               component={Link}
               to={{ pathname: `/jobs/${job.id}`, search }}
+              state={{ from: pathname }}
               inherit
               c="inherit"
               onClick={(event) => {
                 // These open the Job in another tab or window, and the list stays.
                 if (event.metaKey || event.ctrlKey || event.shiftKey) return;
-                keepPlace({ search, scroll: window.scrollY, job: job.id });
+                keepPlace({ list: pathname + search, scroll: window.scrollY, job: job.id });
               }}
             >
               {title}
             </Anchor>
           </h3>
           {isNew && <Badge size="xs">New</Badge>}
+          {job.closed && (
+            <Badge size="xs" color="gray">
+              Closed
+            </Badge>
+          )}
           <Text span size="sm" fw={500}>
             {job.companyName}
           </Text>
@@ -85,7 +92,7 @@ export function JobCard({ job, rules, busy, error, onIgnore }: Props) {
         >
           {job.ignored ? "Un-ignore" : "Ignore"}
         </Button>
-        <StarButton job={job} />
+        <StarButton job={job} onRemoved={onUnshortlist} />
       </Group>
     </article>
   );
@@ -94,7 +101,6 @@ export function JobCard({ job, rules, busy, error, onIgnore }: Props) {
 // The line below the title, after the Company.
 function detailsOf(job: Job) {
   return [
-    job.closed && "Closed",
     job.ignored && "Ignored",
     job.companyDisabled && "Company disabled",
     job.department,

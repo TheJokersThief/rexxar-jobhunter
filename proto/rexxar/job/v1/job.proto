@@ -25,8 +25,7 @@ service JobService {
     option idempotency_level = IDEMPOTENT;
   }
 
-  // SetJobStarred marks a Job as interesting, or removes the mark. It needs
-  // embeddings.
+  // SetJobStarred puts a Job on the Shortlist, or removes it.
   rpc SetJobStarred(SetJobStarredRequest) returns (SetJobStarredResponse) {
     option idempotency_level = IDEMPOTENT;
   }
@@ -78,8 +77,9 @@ message Job {
   // One entry for each Rule, in the order of the Rule Set. Only ListJobs sets
   // it.
   repeated RuleMatch matches = 17;
-  // First seen after the saved Rule Set was last marked as seen. Only ListJobs
-  // with a saved Rule Set sets it.
+  // First seen after the saved Rule Set was last marked as seen. When no Rule
+  // Set is saved, first seen in the last 3 days. Only ListJobs sets it, and not
+  // for a definition.
   bool is_new = 18;
   bool closed = 19;
   bool ignored = 20;
@@ -129,6 +129,12 @@ message ListJobsRequest {
   bool show_ignored = 6;
   bool show_disabled_companies = 7;
   JobSort sort = 8;
+  // Only the New Jobs, as is_new tells them.
+  bool new_only = 9;
+  // Only the starred Jobs, which are the Shortlist. It shows closed, ignored
+  // and disabled-Company Jobs too, and the Rule Set gives the Score but hides
+  // no Job.
+  bool starred_only = 10;
 }
 
 enum JobSort {
@@ -139,6 +145,8 @@ enum JobSort {
   // Newest first.
   JOB_SORT_AGE = 2;
   JOB_SORT_TITLE = 3;
+  // Newest star first. Only with starred_only.
+  JOB_SORT_STARRED = 4;
 }
 
 message ListJobsResponse {
@@ -149,6 +157,12 @@ message ListJobsResponse {
   int32 total_count = 3;
   // The saved Rule Set that was used. Zero for a definition or for none.
   int64 rule_set_id = 4;
+  // Number of New Jobs that match the request, with or without new_only.
+  int32 new_count = 5;
+  // The time that this list reaches: when the newest stored Job was first seen,
+  // or now without Jobs. Give it to MarkRuleSetSeen, so that a Job that arrives
+  // later stays New.
+  google.protobuf.Timestamp listed_time = 6;
 }
 
 message GetJobRequest {

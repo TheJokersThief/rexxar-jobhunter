@@ -63,14 +63,18 @@ function LoadedJob({ id }: { id: bigint }) {
   );
 }
 
+// The lists other than All Jobs that a Job opens from.
+const backTo: Record<string, string> = { "/": "Back to Inbox", "/shortlist": "Back to Shortlist" };
+
 export function JobDetailPage() {
   const { id = "" } = useParams();
   // The query string is the state of the list that the Job was opened from.
-  const { search } = useLocation();
+  const { search, state } = useLocation();
+  const from: string = state?.from ?? "/jobs";
   return (
     <>
-      <Anchor component={Link} to={{ pathname: "/", search }} state={{ back: true }} size="sm">
-        Back to Jobs
+      <Anchor component={Link} to={{ pathname: from, search }} state={{ back: true }} size="sm">
+        {backTo[from] ?? "Back to Jobs"}
       </Anchor>
       {/^\d{1,18}$/.test(id) ? <LoadedJob key={id} id={BigInt(id)} /> : <Text>No such Job</Text>}
     </>

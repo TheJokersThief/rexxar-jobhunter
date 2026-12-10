@@ -59,7 +59,7 @@ function Location() {
 // A backend that keeps the Rule Sets in memory and records the calls.
 function renderApp({
   sets = [ruleSet(1n, "Main", [weight(20, "staff")], { isDefault: true })],
-  path = "/",
+  path = "/jobs",
   listJobs,
   updateError,
   hold,
@@ -76,12 +76,13 @@ function renderApp({
   const requests: ListJobsRequest[] = [];
   const calls = {
     update: [] as { id: bigint; name: string; rules: Rule[] }[],
-    seen: [] as bigint[],
   };
   const transport = createRouterTransport(({ service }) => {
     service(SystemService, { getStatus: () => ({}) });
     service(JobService, {
       listJobs: (request) => {
+        // The navigation counts the New Jobs with a request of its own.
+        if (request.newOnly) return {};
         requests.push(request);
         return listJobs
           ? listJobs(request)
@@ -120,10 +121,6 @@ function renderApp({
       },
       setDefaultRuleSet: ({ id }) => {
         sets = sets.map((set) => ({ ...set, isDefault: set.id === id }));
-        return {};
-      },
-      markRuleSetSeen: ({ id }) => {
-        calls.seen.push(id);
         return {};
       },
     });
@@ -204,7 +201,7 @@ test("keeps the previous results while the preview loads", async () => {
 });
 
 test("starts again at the first page when the Rules change", async () => {
-  renderApp({ path: "/?rules=1&page=t2" });
+  renderApp({ path: "/jobs?rules=1&page=t2" });
   await openEditor();
 
   type("Weight", "30");
@@ -383,7 +380,7 @@ test("picks a Rule Set, keeps it in the URL and makes it the default", async () 
 
 test("deletes a Rule Set after a confirmation", async () => {
   const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
-  renderApp({ sets: two(), path: "/?rules=2" });
+  renderApp({ sets: two(), path: "/jobs?rules=2" });
   await openEditor();
 
   click("Delete Rule Set");
@@ -403,7 +400,7 @@ test("shows a Rule Set that does not load, and deletes it", async () => {
   vi.spyOn(window, "confirm").mockReturnValue(true);
   const { requests } = renderApp({
     sets: [ruleSet(3n, "Old", [], { loadError: "schema version 2 is not 1" })],
-    path: "/?rules=3",
+    path: "/jobs?rules=3",
   });
 
   expect((await screen.findByRole("alert")).textContent).toContain("schema version 2 is not 1");
@@ -419,7 +416,7 @@ test("shows why the Jobs of a Rule Set cannot load", async () => {
     listJobs: () => {
       throw new ConnectError("no Rule Set has this id", Code.NotFound);
     },
-    path: "/?rules=44",
+    path: "/jobs?rules=44",
   });
 
   expect((await screen.findByRole("alert")).textContent).toContain("no Rule Set has this id");
@@ -458,7 +455,7 @@ test("shows the Score, the chips and the New badge of the server", async () => {
     weight: 30,
     criterion: { case: "salary", value: {} },
   };
-  const { calls } = renderApp({
+  renderApp({
     sets: [
       ruleSet(
         1n,
@@ -509,9 +506,6 @@ test("shows the Score, the chips and the New badge of the server", async () => {
   for (const chip of chips.getAllByRole("listitem")) expect(chip.className).toContain("chip");
   expect(first?.textContent).toContain("New");
   expect(second?.textContent).not.toContain("New");
-
-  click("Mark all seen");
-  await waitFor(() => expect(calls.seen).toEqual([1n]));
 });
 
 test("says when no Job matches the Rules", async () => {
@@ -554,7 +548,7 @@ test("keeps a URL change that happens while a new Rule Set saves", async () => {
 });
 
 test.each(["abc", "", "-1", "1.5"])('reads "rules=%s" as the default Rule Set', async (value) => {
-  const { requests } = renderApp({ path: `/?rules=${value}` });
+  const { requests } = renderApp({ path: `/jobs?rules=${value}` });
   await openEditor();
 
   expect(screen.getByLabelText<HTMLSelectElement>("Rule Set").value).toBe("1");
@@ -563,7 +557,7 @@ test.each(["abc", "", "-1", "1.5"])('reads "rules=%s" as the default Rule Set', 
 });
 
 test("does not edit a Rule Set that the URL names and that is not there", async () => {
-  renderApp({ path: "/?rules=44" });
+  renderApp({ path: "/jobs?rules=44" });
   await screen.findByRole("article");
 
   expect(button("Edit rules").disabled).toBe(true);

@@ -194,22 +194,22 @@ test("does not ask for a Job id that is not a number", async () => {
 });
 
 test("opens a Job from its card and returns to the same list", async () => {
-  renderApp({ path: "/?closed=1&sort=age" });
+  renderApp({ path: "/jobs?closed=1&sort=age" });
 
   fireEvent.click(await screen.findByRole("link", { name: "Engineer" }));
   await screen.findByRole("heading", { name: "Engineer", level: 2 });
   expect(browser.location).toBe("/jobs/7?closed=1&sort=age");
   expect(screen.getByRole("link", { name: "Back to Jobs" }).getAttribute("href")).toBe(
-    "/?closed=1&sort=age",
+    "/jobs?closed=1&sort=age",
   );
   act(() => browser.back());
 
   await screen.findByLabelText("Sort");
-  expect(browser.location).toBe("/?closed=1&sort=age");
+  expect(browser.location).toBe("/jobs?closed=1&sort=age");
 });
 
 test("keeps unsaved Rules while another screen shows", async () => {
-  const { lists } = renderApp({ path: "/?rules=new" });
+  const { lists } = renderApp({ path: "/jobs?rules=new" });
   const edit = () => screen.getByRole("button", { name: "Edit rules" }) as HTMLButtonElement;
   await waitFor(() => expect(edit().disabled).toBe(false));
   fireEvent.click(edit());

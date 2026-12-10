@@ -25,7 +25,7 @@ func WithClock(now func() time.Time) Option {
 	return func(s *service) { s.now = now }
 }
 
-// WithEmbeddings turns on stars and similarity, with the vectors of model.
+// WithEmbeddings turns on similarity, with the vectors of model.
 func WithEmbeddings(model string) Option {
 	return func(s *service) { s.model = model }
 }

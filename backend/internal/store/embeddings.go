@@ -184,16 +184,44 @@ func (s *Store) StarredVectors(ctx context.Context, model string) (int, [][]floa
 	return stars, out, nil
 }
 
-// SetJobStarred marks a Job as interesting, or removes the mark.
-func (s *Store) SetJobStarred(ctx context.Context, jobID int64, starred bool) error {
-	query := `DELETE FROM job_stars WHERE job_id = ?`
+// SetJobStarred marks a Job as interesting, or removes the mark. A Job that is
+// already starred keeps the time of its star.
+func (s *Store) SetJobStarred(ctx context.Context, jobID int64, starred bool, at time.Time) error {
+	query, args := `DELETE FROM job_stars WHERE job_id = ?`, []any{jobID}
 	if starred {
-		query = `INSERT INTO job_stars (job_id) VALUES (?) ON CONFLICT (job_id) DO NOTHING`
+		query = `INSERT INTO job_stars (job_id, starred_at) VALUES (?, ?) ON CONFLICT (job_id) DO NOTHING`
+		args = append(args, formatTime(at))
 	}
-	if _, err := s.conn.ExecContext(ctx, query, jobID); err != nil {
+	if _, err := s.conn.ExecContext(ctx, query, args...); err != nil {
 		return fmt.Errorf("set job starred: %w", err)
 	}
 	return nil
+}
+
+// StarTimes returns the starred Jobs, each with the time of its star. The time
+// is zero for a star that has none.
+func (s *Store) StarTimes(ctx context.Context) (map[int64]time.Time, error) {
+	out := map[int64]time.Time{}
+	err := s.each(ctx, `SELECT job_id, starred_at FROM job_stars`, nil, func(rows *sql.Rows) error {
+		var id int64
+		var at string
+		if err := rows.Scan(&id, &at); err != nil {
+			return err
+		}
+		var t time.Time
+		if at != "" {
+			var err error
+			if t, err = parseTime(at); err != nil {
+				return err
+			}
+		}
+		out[id] = t
+		return nil
+	})
+	if err != nil {
+		return nil, fmt.Errorf("star times: %w", err)
+	}
+	return out, nil
 }
 
 func encodeVector(v []float32) []byte {

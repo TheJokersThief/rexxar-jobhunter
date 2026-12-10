@@ -19,7 +19,7 @@ function Location() {
   return null;
 }
 
-function renderApp(path = "/", failure?: ConnectError) {
+function renderApp(path = "/jobs", failure?: ConnectError) {
   const requests: ListJobsRequest[] = [];
   let ignored = false;
   const transport = createRouterTransport(({ service }) => {
@@ -27,6 +27,8 @@ function renderApp(path = "/", failure?: ConnectError) {
     service(RuleSetService, { listRuleSets: () => ({}) });
     service(JobService, {
       listJobs: (request) => {
+        // The navigation counts the New Jobs with a request of its own.
+        if (request.newOnly) return {};
         requests.push(request);
         return {
           totalCount: 1,
@@ -60,7 +62,7 @@ test.each([
   ["ignored", "ignored", "showIgnored"],
   ["disabled Companies", "disabled", "showDisabledCompanies"],
 ] as const)("shows %s Jobs, keeps that in the URL and resets paging", async (label, key, field) => {
-  const requests = renderApp("/?page=t2");
+  const requests = renderApp("/jobs?page=t2");
   await screen.findByRole("article");
 
   fireEvent.click(screen.getByLabelText(label));
@@ -72,7 +74,7 @@ test.each([
 });
 
 test("sorts, keeps the sort in the URL and resets paging", async () => {
-  const requests = renderApp("/?page=t2");
+  const requests = renderApp("/jobs?page=t2");
   await screen.findByRole("article");
 
   fireEvent.change(screen.getByLabelText("Sort"), { target: { value: "title" } });
@@ -84,7 +86,7 @@ test("sorts, keeps the sort in the URL and resets paging", async () => {
 });
 
 test("reads the toggles and the sort from the URL", async () => {
-  const requests = renderApp("/?closed=1&sort=age");
+  const requests = renderApp("/jobs?closed=1&sort=age");
   await screen.findByRole("article");
 
   expect(screen.getByLabelText<HTMLInputElement>("closed").checked).toBe(true);
@@ -93,7 +95,7 @@ test("reads the toggles and the sort from the URL", async () => {
 });
 
 test("ignores a Job and shows it again", async () => {
-  renderApp("/?ignored=1");
+  renderApp("/jobs?ignored=1");
   const card = await screen.findByRole("article");
   expect(card.textContent).toContain("Closed");
   expect(card.textContent).toContain("Company disabled");
@@ -105,7 +107,7 @@ test("ignores a Job and shows it again", async () => {
 });
 
 test("says why a Job cannot be ignored", async () => {
-  renderApp("/", new ConnectError("no Job has this id", Code.NotFound));
+  renderApp("/jobs", new ConnectError("no Job has this id", Code.NotFound));
 
   fireEvent.click(await screen.findByRole("button", { name: "Ignore Engineer" }));
 
