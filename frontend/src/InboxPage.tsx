@@ -13,7 +13,9 @@ import { Empty, RuleSetError } from "./JobResults";
 import { JobRows } from "./JobRows";
 import { type JobsUrl, useJobsUrl } from "./jobsUrl";
 import { LoadError } from "./LoadError";
+import { lookedToday } from "./lookedAt";
 import { MutationError } from "./MutationError";
+import { Mark } from "./marks";
 import { RuleSetSelect } from "./TopBar";
 import { TriageList } from "./TriageList";
 import { type JobActions, useJobActions } from "./useJobActions";
@@ -36,12 +38,19 @@ export function InboxRoute() {
 function UpToDate({ rules }: { rules: number }) {
   // An empty Inbox is also what a new user sees, who has no Jobs at all.
   const any = useQuery(JobService.method.listJobs, { pageSize: 1 });
-  if (any.isPending) return <Text c="dimmed">Loading Jobs…</Text>;
+  if (any.isPending) return <Text c="dimmed">Looking for new Jobs…</Text>;
   if (any.data?.totalCount === 0 && rules === 0) return <Empty paged={false} filtered={false} />;
+  const looked = lookedToday();
   return (
-    <div>
+    <div className="all-done">
+      <Mark />
       <Title order={3}>You're up to date</Title>
-      <Text>No new Jobs. Look at your Shortlist, or browse all Jobs.</Text>
+      {looked > 0 && (
+        <Text fw={600}>
+          You looked at {looked} {looked === 1 ? "Job" : "Jobs"} today.
+        </Text>
+      )}
+      <Text>Nice work. New Jobs show here after the next check of the boards.</Text>
       <Group gap="md">
         <Anchor component={Link} to="/shortlist">
           Shortlist
@@ -98,7 +107,7 @@ function InboxList({ url, choice, jobs, actions, onIgnore }: ListProps) {
   if (jobs.error) {
     return <LoadError message={loadFailure("Jobs", jobs.error)} onRetry={() => jobs.refetch()} />;
   }
-  if (!jobs.data) return <Text c="dimmed">Loading Jobs…</Text>;
+  if (!jobs.data) return <Text c="dimmed">Looking for new Jobs…</Text>;
   const { response, rules } = jobs.data;
   if (response.jobs.length === 0)
     return <NoNewJobs paged={url.trail.length > 0} rules={rules.length} />;
@@ -132,7 +141,7 @@ function Done({ done, undo }: Pick<ReturnType<typeof useDone>, "done" | "undo">)
   if (!done) return null;
   return (
     <Group gap="sm" mb="sm" role="status">
-      <Text size="sm">Marked as seen.</Text>
+      <Text size="sm">Done for now. Marked as seen.</Text>
       <Button
         // The button that had the focus is gone.
         autoFocus

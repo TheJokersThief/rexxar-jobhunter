@@ -5,13 +5,17 @@ import { age, salary, severityColors, since, workModes } from "./format";
 import { type Job, RuleOutcome } from "./gen/rexxar/job/v1/job_pb";
 import { type Rule, RuleKind } from "./gen/rexxar/rules/v1/rules_pb";
 import { keepPlace } from "./listPlace";
+import { CompanyInitial, FitMark } from "./marks";
 import { PostingLink } from "./PostingLink";
 import { RowsContext } from "./rowsContext";
 import { describe } from "./ruleDraft";
+import { ScoreMark } from "./ScoreMark";
 import { StarButton } from "./StarButton";
 import { useSwipe } from "./useSwipe";
 
 const NEW_FOR = 3 * 24 * 60 * 60 * 1000;
+// The id of the shipped rule that finds a "competitive salary" without a range.
+const NO_SALARY_FLAG = "competitive-salary";
 
 // rules are the Rules that gave the Score, in the order of the matches. They are
 // undefined when no Rule Set applies.
@@ -19,13 +23,15 @@ type Props = {
   job: Job;
   rules: Rule[] | undefined;
   busy: boolean;
+  // The row is on its way out of the list.
+  leaving?: boolean;
   // Why the last action on this Job failed.
   error: string | undefined;
   onIgnore: (ignored: boolean) => void;
   onUnshortlist?: () => void;
 };
 
-export function JobCard({ job, rules, busy, error, onIgnore, onUnshortlist }: Props) {
+export function JobCard({ job, rules, busy, leaving, error, onIgnore, onUnshortlist }: Props) {
   const rows = useContext(RowsContext);
   const title = job.title || "Untitled posting";
   const swipe = useSwipe(
@@ -36,20 +42,14 @@ export function JobCard({ job, rules, busy, error, onIgnore, onUnshortlist }: Pr
   const word = job.ignored ? "Bring back" : "Not for me";
   return (
     <article
-      className={job.ignored || job.closed ? "job faded" : "job"}
+      className={["job", (job.ignored || job.closed) && "faded", leaving && "leaving"]
+        .filter(Boolean)
+        .join(" ")}
       data-job={String(job.id)}
       aria-current={rows.split && rows.selected === job.id ? "true" : undefined}
       {...swipe}
     >
-      <span className="score" title={rules ? "Score" : "No Rule Set gives a Score yet"}>
-        {rules ? (
-          String(job.score)
-        ) : (
-          <>
-            <VisuallyHidden>Score </VisuallyHidden>–
-          </>
-        )}
-      </span>
+      <ScoreMark score={job.score} rules={rules} />
       <div className="job-body">
         <Headline job={job} title={title} rules={rules} />
         <RuleMatches job={job} rules={rules} />
@@ -98,7 +98,9 @@ function Headline({ job, title, rules }: Pick<Props, "job" | "rules"> & { title:
         </Badge>
       )}
       {split && job.starred && <Badge size="xs">★ Shortlisted</Badge>}
+      <FitMark fit={job.fit} />
       <Text span size="sm" fw={500}>
+        <CompanyInitial name={job.companyName} />
         {job.companyName}
       </Text>
       <Text span size="sm" c="dimmed">
@@ -142,7 +144,7 @@ function detailsOf(job: Job) {
     job.department,
     job.locations.join("; "),
     workModes[job.workMode],
-    salary(job),
+    salary(job) || (job.redFlags.some((flag) => flag.id === NO_SALARY_FLAG) && "Salary not listed"),
     job.ageBasisTime && age(job.ageBasisTime),
   ].filter(Boolean);
 }
@@ -182,20 +184,23 @@ function RuleMatches({ job, rules }: Pick<Props, "job" | "rules">) {
   );
 }
 
+// A row has no room for the quote, which the Job page shows. That a salary range
+// is missing is a fact of the Job and not a warning, so it is in the details.
 function RedFlags({ flags }: { flags: Job["redFlags"] }) {
-  if (flags.length === 0) return null;
+  const shown = flags.filter((flag) => flag.id !== NO_SALARY_FLAG);
+  if (shown.length === 0) return null;
   return (
-    <ul className="plain-list" aria-label="Red Flags">
-      {flags.map((flag) => (
-        // The quote wraps in full, so that no word is cut.
+    <ul className="line plain-list" aria-label="Red Flags">
+      {shown.map((flag) => (
         <li key={flag.id} className={`flag flag-${flag.severity}`}>
-          <Badge size="xs" variant="light" color={severityColors[flag.severity] ?? "gray"}>
+          <Badge
+            size="xs"
+            variant={flag.severity === "warn" ? "outline" : "light"}
+            color={severityColors[flag.severity] ?? "gray"}
+          >
             {flag.severity}
           </Badge>
-          <VisuallyHidden>:</VisuallyHidden> {flag.reason}{" "}
-          <Text component="q" size="xs" c="dimmed" inherit={false}>
-            {flag.evidence}
-          </Text>
+          <VisuallyHidden>:</VisuallyHidden> {flag.reason}
         </li>
       ))}
     </ul>

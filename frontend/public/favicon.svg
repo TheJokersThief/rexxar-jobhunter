@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <title>Rexxar</title>
-  <rect width="32" height="32" rx="7" fill="#4263eb"/>
-  <path d="M10 25V7h7.5a5.5 5.5 0 0 1 1.6 10.8L24 25h-4.600l-4.300-6.600H14V25zm4-10h3.200a2.300 2.300 0 0 0 0-4.600H14z" fill="#fff"/>
+  <rect width="32" height="32" rx="7" fill="#92400e"/>
+  <path d="M10 25V7h7.5a5.5 5.5 0 0 1 1.6 10.8L24 25h-4.6l-4.3-6.6H14V25zm4-10h3.2a2.3 2.3 0 0 0 0-4.6H14z" fill="#fff"/>
 </svg>

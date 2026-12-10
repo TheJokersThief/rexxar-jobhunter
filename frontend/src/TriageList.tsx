@@ -11,6 +11,7 @@ import { Pages } from "./JobResults";
 import type { JobsUrl } from "./jobsUrl";
 import { KeyHelp } from "./KeyHelp";
 import { useListPlace } from "./listPlace";
+import { recordLooked } from "./lookedAt";
 import { MutationError } from "./MutationError";
 import { ReadingPane } from "./ReadingPane";
 import { RowsContext } from "./rowsContext";
@@ -73,6 +74,7 @@ function useShortlist(onChanged: (id: bigint) => void, onRestored: (id: bigint) 
   const refresh = useRefresh();
   const change = useMutation(JobService.method.setJobStarred, {
     onSuccess: async (_, request) => {
+      recordLooked([request.id ?? 0n]);
       await refresh();
       onChanged(request.id ?? 0n);
     },
@@ -139,6 +141,7 @@ function useDecisions(
 
   function onIgnore(job: Named, ignored: boolean) {
     shortlist.clear();
+    recordLooked([job.id]);
     const i = jobs?.findIndex((other) => other.id === job.id) ?? -1;
     const next = jobs?.[i + 1] ?? jobs?.[i - 1];
     void triage.setIgnored(job, ignored).then((done) => {

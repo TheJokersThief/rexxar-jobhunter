@@ -7,7 +7,7 @@ import { AssessService } from "./gen/rexxar/assess/v1/assess_pb";
 import { GetJobResponseSchema, JobService } from "./gen/rexxar/job/v1/job_pb";
 import { RuleSetService } from "./gen/rexxar/ruleset/v1/ruleset_pb";
 import { SystemService } from "./gen/rexxar/system/v1/system_pb";
-import { browser, renderRoute } from "./testApp";
+import { browser, renderRoute, wideScreen } from "./testApp";
 
 afterEach(cleanup);
 
@@ -56,6 +56,33 @@ function renderApp(path: string, assessmentEnabled: boolean, assessment?: object
 // The status arrives after the first paint, so the checks for absence wait for
 // the footer, which shows it.
 const loaded = () => screen.findByText(/database is unreachable/);
+
+test("the row shows the Fit when a run ends", async () => {
+  const restore = wideScreen();
+  let waiting = true;
+  let fit = "";
+  const job = { id: 7n, title: "Engineer" };
+  renderRoute("/jobs", ({ service }) => {
+    service(SystemService, { getStatus: () => ({ assessmentEnabled: true }) });
+    service(RuleSetService, { listRuleSets: () => ({}) });
+    service(JobService, {
+      listJobs: () => ({ jobs: [{ ...job, fit }] }),
+      getJob: () => create(GetJobResponseSchema, { job }),
+    });
+    service(AssessService, {
+      getAssessment: () => {
+        const queued = waiting;
+        // The run ends before the next time that the page asks.
+        waiting = false;
+        if (!queued) fit = "strong";
+        return { queued };
+      },
+    });
+  });
+
+  expect(await screen.findByText(/Strong fit/, {}, { timeout: 4000 })).toBeDefined();
+  restore();
+}, 10_000);
 
 test("without an LLM there is no screen, link, button or call", async () => {
   const calls = renderApp("/jobs/7", false);

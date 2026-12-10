@@ -1,6 +1,7 @@
 package categorise_test
 
 import (
+	"slices"
 	"strings"
 	"testing"
 	"unicode/utf8"
@@ -185,5 +186,30 @@ func TestLoadRejectsBadLists(t *testing.T) {
 		if _, err := categorise.Load([]byte(bad), redFlags); err == nil {
 			t.Errorf("work mode %q: loaded", bad)
 		}
+	}
+}
+
+func TestRedFlagEvidenceIsCutAtWordLimits(t *testing.T) {
+	text := "Everything about collaboration matters tremendously and we are a family of " +
+		"extraordinarily passionate professionals everywhere internationally"
+	got := categorise.RedFlags("E", text, false)
+	if len(got) != 1 {
+		t.Fatalf("flags = %+v", got)
+	}
+	words := strings.Fields(text)
+	for _, w := range strings.Fields(got[0].Evidence) {
+		if !slices.Contains(words, w) {
+			t.Errorf("evidence cuts a word: %q", got[0].Evidence)
+		}
+	}
+	if !strings.Contains(got[0].Evidence, "we are a family of") {
+		t.Errorf("evidence = %q", got[0].Evidence)
+	}
+}
+
+func TestMissingSalaryRangeIsNotAWarning(t *testing.T) {
+	got := categorise.RedFlags("E", "We offer a competitive salary.", false)
+	if len(got) != 1 || got[0].Severity != "info" {
+		t.Errorf("flags = %+v", got)
 	}
 }

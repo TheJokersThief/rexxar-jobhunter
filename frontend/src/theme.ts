@@ -11,8 +11,9 @@ import {
 
 // The one look of the application. Change colours, type and spacing here.
 export const theme = createTheme({
-  primaryColor: "indigo",
-  primaryShade: { light: 7, dark: 8 },
+  // The warm accent, for what is worth your time.
+  primaryColor: "amber",
+  primaryShade: { light: 8, dark: 8 },
   fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif",
   headings: {
     fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif",
@@ -33,6 +34,18 @@ export const theme = createTheme({
   },
   // Neutral greys. Mantine has blue greys by default.
   colors: {
+    amber: [
+      "#fffbeb",
+      "#fef3c7",
+      "#fde68a",
+      "#fcd34d",
+      "#fbbf24",
+      "#f59e0b",
+      "#d97706",
+      "#b45309",
+      "#92400e",
+      "#78350f",
+    ],
     gray: [
       "#fafafa",
       "#f4f4f4",

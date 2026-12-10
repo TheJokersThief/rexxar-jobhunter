@@ -1,6 +1,7 @@
 import { useMutation } from "@connectrpc/connect-query";
 import { Button } from "@mantine/core";
 import { type Job, JobService } from "./gen/rexxar/job/v1/job_pb";
+import { recordLooked } from "./lookedAt";
 import { MutationError } from "./MutationError";
 import { useRefresh } from "./useRefresh";
 
@@ -12,6 +13,7 @@ export function StarButton({ job, onChanged }: Props) {
   const change = useMutation(JobService.method.setJobStarred, {
     // This runs also when the row of the button is gone.
     onSuccess: async (_, request) => {
+      recordLooked([request.id ?? 0n]);
       await refresh();
       onChanged?.(request.starred ?? false);
     },

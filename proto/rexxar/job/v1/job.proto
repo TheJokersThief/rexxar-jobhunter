@@ -86,6 +86,9 @@ message Job {
   bool ignored = 20;
   bool company_disabled = 21;
   bool starred = 22;
+  // "strong", "ok", "weak" or "poor" from the stored Assessment. Empty when the
+  // Job has none.
+  string fit = 23;
 }
 
 // RuleMatch is what one Rule found on one Job.

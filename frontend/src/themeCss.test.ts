@@ -4,7 +4,7 @@ import { themeCss } from "./themeCss";
 
 test("gives the variables of the theme as a stylesheet", () => {
   const css = themeCss();
-  expect(css).toContain("--mantine-color-anchor: var(--mantine-color-indigo-4)");
+  expect(css).toContain("--mantine-color-anchor: var(--mantine-color-amber-4)");
   expect(css).toContain("--mantine-h2-font-size: calc(0.875rem * var(--mantine-scale))");
   expect(css).toContain('data-mantine-color-scheme="dark"');
 });
@@ -37,10 +37,28 @@ test("does not fade the text of an ignored or closed Job with opacity", () => {
   expect(styles).not.toMatch(/\.faded[^{]*\{[^}]*opacity/);
 });
 
+test("does not delay a row that follows the finger", () => {
+  expect(styles).not.toMatch(/\.job \{[^}]*transition/);
+  expect(styles).toMatch(/\.job\.leaving \{[^}]*transition:/);
+});
+
 test("lets a long Rule chip wrap", () => {
   expect(styles).toMatch(/\.chip-label \{[^}]*white-space: normal;/);
 });
 
 test("gives each control the same focus ring", () => {
   expect(styles).toMatch(/#root :focus-visible \{\s*outline: 2px solid/);
+});
+
+// The accent as text on the page and on a row under the mouse, and as a badge.
+test.each([
+  [8, "#ffffff"],
+  [8, "#f4f4f4"],
+  [4, "#1c1c1c"],
+  [4, "#363636"],
+])("the accent shade %i is easy to read on %s", (shade, background) => {
+  const colour = themeCss().match(
+    new RegExp(`--mantine-color-amber-${shade}: (#[0-9a-f]{6})`),
+  )?.[1];
+  expect(contrast(colour ?? "", background)).toBeGreaterThanOrEqual(4.5);
 });
