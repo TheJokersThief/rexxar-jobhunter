@@ -1,3 +1,4 @@
+import { Alert } from "@mantine/core";
 import { JobResults, Pages, RuleSetError } from "./JobResults";
 import { useJobsUrl } from "./jobsUrl";
 import { RuleEditor } from "./RuleEditor";
@@ -35,7 +36,11 @@ export function JobsPage({ drafts }: { drafts: Drafts }) {
           onToggle={drawer.toggle}
         />
         <RuleSetError sets={choice.sets} />
-        {!showEditor && actions.failure !== undefined && <p role="alert">{actions.failure}</p>}
+        {!showEditor && actions.failure !== undefined && (
+          <Alert color="red" mb="sm">
+            {actions.failure}
+          </Alert>
+        )}
         <JobResults url={url} choice={choice} list={list} actions={actions} />
         <Pages url={url} next={list.response?.nextPageToken} />
       </div>

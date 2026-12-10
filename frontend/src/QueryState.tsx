@@ -1,5 +1,6 @@
 // The loading and error states of one query. Old data stays visible when a
 // later load fails.
+import { Text } from "@mantine/core";
 import { LoadError } from "./LoadError";
 
 type Props = {
@@ -16,5 +17,5 @@ export function QueryState({ what, query }: Props) {
       />
     );
   }
-  return query.data === undefined ? <p>Loading {what}…</p> : null;
+  return query.data === undefined ? <Text c="dimmed">Loading {what}…</Text> : null;
 }

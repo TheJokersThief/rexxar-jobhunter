@@ -1,4 +1,5 @@
 import { useQuery } from "@connectrpc/connect-query";
+import { Anchor, Text, Title } from "@mantine/core";
 import { Link, useLocation } from "react-router";
 import { JobService } from "./gen/rexxar/job/v1/job_pb";
 import { QueryState } from "./QueryState";
@@ -10,16 +11,20 @@ export function SimilarJobs({ id }: { id: bigint }) {
 
   return (
     <section aria-label="More like this">
-      <h3>More like this</h3>
+      <Title order={3} mb="xs">
+        More like this
+      </Title>
       <QueryState what="similar Jobs" query={query} />
-      {query.data?.pending && <p>This Job is not compared yet.</p>}
-      {query.data && !query.data.pending && jobs.length === 0 && <p>No similar Jobs</p>}
-      <ul>
+      {query.data?.pending && <Text size="sm">This Job is not compared yet.</Text>}
+      {query.data && !query.data.pending && jobs.length === 0 && (
+        <Text size="sm">No similar Jobs</Text>
+      )}
+      <ul className="list">
         {jobs.map(({ job, similarity }) => (
           <li key={String(job?.id)}>
-            <Link to={{ pathname: `/jobs/${job?.id}`, search }}>
+            <Anchor component={Link} to={{ pathname: `/jobs/${job?.id}`, search }} inherit>
               {job?.title || "Untitled posting"}
-            </Link>{" "}
+            </Anchor>{" "}
             ({job?.companyName}), similarity {similarity.toFixed(2)}
           </li>
         ))}

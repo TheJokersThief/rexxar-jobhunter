@@ -1,5 +1,6 @@
 import { timestampDate } from "@bufbuild/protobuf/wkt";
 import { useQuery } from "@connectrpc/connect-query";
+import { Anchor, Card, Text, Title } from "@mantine/core";
 import { Link, Navigate } from "react-router";
 import { type Cluster, JobService, type ListClustersResponse } from "./gen/rexxar/job/v1/job_pb";
 import { SystemService } from "./gen/rexxar/system/v1/system_pb";
@@ -18,19 +19,27 @@ export function ClustersRoute() {
 function ClusterCard({ cluster }: { cluster: Cluster }) {
   const more = cluster.size - cluster.jobs.length;
   return (
-    <article className="card">
-      <h3>{cluster.terms.join(", ") || "No distinctive words"}</h3>
-      <p>{cluster.size} Jobs</p>
-      <ul>
+    <Card component="article" withBorder padding="sm" className="cluster">
+      <Title order={3}>{cluster.terms.join(", ") || "No distinctive words"}</Title>
+      <Text size="xs" c="dimmed" mb="xs">
+        {cluster.size} Jobs
+      </Text>
+      <ul className="list">
         {cluster.jobs.map((job) => (
           <li key={String(job.id)}>
-            <Link to={`/jobs/${job.id}`}>{job.title || "Untitled posting"}</Link> ({job.companyName}
-            )
+            <Anchor component={Link} to={`/jobs/${job.id}`} inherit>
+              {job.title || "Untitled posting"}
+            </Anchor>{" "}
+            ({job.companyName})
           </li>
         ))}
       </ul>
-      {more > 0 && <p>and {more} more</p>}
-    </article>
+      {more > 0 && (
+        <Text size="xs" c="dimmed">
+          and {more} more
+        </Text>
+      )}
+    </Card>
   );
 }
 
@@ -38,13 +47,19 @@ function Summary({ data }: { data: ListClustersResponse }) {
   const left = data.jobCount - data.comparedCount;
   return (
     <>
-      <p>
+      <Text size="sm" mb="sm">
         {data.clusteredCount} of {data.jobCount} Jobs are in {data.totalClusterCount} clusters.
         {left > 0 && ` ${left} Jobs were not compared.`}
         {data.computedTime && ` Computed ${timestampDate(data.computedTime).toLocaleString()}.`}
-      </p>
-      {data.outdated && <p>The default Rule Set changed. New clusters are not computed yet.</p>}
-      {data.totalClusterCount === 0 && <p>No Jobs are similar enough to make a cluster.</p>}
+      </Text>
+      {data.outdated && (
+        <Text size="sm" c="orange" mb="sm">
+          The default Rule Set changed. New clusters are not computed yet.
+        </Text>
+      )}
+      {data.totalClusterCount === 0 && (
+        <Text size="sm">No Jobs are similar enough to make a cluster.</Text>
+      )}
     </>
   );
 }
@@ -61,13 +76,15 @@ function ClustersPage() {
 
   return (
     <section>
-      <h2>Clusters</h2>
+      <Title order={2} mb="sm">
+        Clusters
+      </Title>
       <QueryState what="clusters" query={query} />
       {data?.pending && (
-        <p>
+        <Text size="sm">
           No clusters are computed yet. The server computes them after the Jobs are embedded, which
           can take some time.
-        </p>
+        </Text>
       )}
       {data && !data.pending && <Summary data={data} />}
       <div className="cards">

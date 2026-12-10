@@ -1,4 +1,6 @@
 import { useMutation } from "@connectrpc/connect-query";
+import { Badge, Button, Text, Title } from "@mantine/core";
+import { severityColors } from "./format";
 import { type JobRedFlag, JobService } from "./gen/rexxar/job/v1/job_pb";
 import { MutationError } from "./MutationError";
 import { useRefresh } from "./useRefresh";
@@ -12,17 +14,24 @@ function FlagRow({ jobId, flag }: { jobId: bigint; flag: JobRedFlag }) {
   const verb = flag.dismissed ? "Undismiss" : "Dismiss";
 
   return (
-    <li className={`flag-${severity}`}>
-      <strong>{severity}</strong>: {reason} <q>{evidence}</q> (source: {flag.source}
+    <li>
+      <Badge component="strong" variant="light" color={severityColors[severity] ?? "gray"}>
+        {severity}
+      </Badge>
+      : {reason}{" "}
+      <Text component="q" c="dimmed" inherit>
+        {evidence}
+      </Text>{" "}
+      (source: {flag.source}
       {flag.dismissed && ", dismissed"}){" "}
-      <button
-        type="button"
+      <Button
+        size="compact-xs"
         disabled={change.isPending}
         aria-label={`${verb} Red Flag: ${reason}`}
         onClick={() => change.mutate({ jobId, flagId: id })}
       >
         {verb}
-      </button>
+      </Button>
       <MutationError error={change.error} />
     </li>
   );
@@ -31,11 +40,13 @@ function FlagRow({ jobId, flag }: { jobId: bigint; flag: JobRedFlag }) {
 export function JobFlags({ jobId, flags }: { jobId: bigint; flags: JobRedFlag[] }) {
   return (
     <section aria-label="Red Flags">
-      <h3>Red Flags</h3>
+      <Title order={3} mb="xs">
+        Red Flags
+      </Title>
       {flags.length === 0 ? (
-        <p>No Red Flags</p>
+        <Text size="sm">No Red Flags</Text>
       ) : (
-        <ul>
+        <ul className="list">
           {flags.map((flag) => (
             <FlagRow key={flag.flag?.id} jobId={jobId} flag={flag} />
           ))}

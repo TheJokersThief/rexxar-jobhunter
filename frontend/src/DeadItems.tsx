@@ -1,4 +1,5 @@
 import { useInfiniteQuery, useMutation } from "@connectrpc/connect-query";
+import { Button, Text, Title } from "@mantine/core";
 import { when } from "./format";
 import { PipelineService, type WorkItem } from "./gen/rexxar/pipeline/v1/pipeline_pb";
 import { MutationError } from "./MutationError";
@@ -14,15 +15,17 @@ function DeadItem({ item }: { item: WorkItem }) {
     <li>
       <strong>{item.kind}</strong> {item.payload} (queued {when(item.createdTime)}, {item.attempts}{" "}
       attempts){" "}
-      <button
-        type="button"
+      <Button
+        size="compact-xs"
         disabled={retry.isPending}
         aria-label={`Retry ${item.kind} Work Item ${item.id}`}
         onClick={() => retry.mutate({ id: item.id })}
       >
         Retry
-      </button>
-      <p className="rule-error">{item.lastError}</p>
+      </Button>
+      <Text size="xs" c="red">
+        {item.lastError}
+      </Text>
       <MutationError error={retry.error} />
     </li>
   );
@@ -41,22 +44,20 @@ export function DeadItems() {
   const items = query.data?.pages.flatMap((page) => page.workItems);
   return (
     <section aria-label="Dead Work Items">
-      <h3>Dead Work Items</h3>
+      <Title order={3} mb="xs">
+        Dead Work Items
+      </Title>
       <QueryState what="dead Work Items" query={query} />
-      {items?.length === 0 && <p>No dead Work Items</p>}
-      <ul>
+      {items?.length === 0 && <Text size="sm">No dead Work Items</Text>}
+      <ul className="list">
         {items?.map((item) => (
           <DeadItem key={String(item.id)} item={item} />
         ))}
       </ul>
       {query.hasNextPage && (
-        <button
-          type="button"
-          disabled={query.isFetchingNextPage}
-          onClick={() => query.fetchNextPage()}
-        >
+        <Button disabled={query.isFetchingNextPage} onClick={() => query.fetchNextPage()}>
           Show more
-        </button>
+        </Button>
       )}
     </section>
   );

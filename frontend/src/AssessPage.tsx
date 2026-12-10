@@ -1,4 +1,5 @@
 import { useMutation, useQuery } from "@connectrpc/connect-query";
+import { Anchor, Button, Group, NativeSelect, Stack, Text, Textarea, Title } from "@mantine/core";
 import { type SubmitEvent, useState } from "react";
 import { Link, Navigate } from "react-router";
 import { AssessService, type FailedAssessment } from "./gen/rexxar/assess/v1/assess_pb";
@@ -24,25 +25,20 @@ function GoalsForm({ saved }: { saved: string }) {
     save.mutate({ goals });
   };
   return (
-    <form onSubmit={submit}>
-      <p>
-        <label>
-          Goals
-          <br />
-          <textarea
-            rows={10}
-            cols={80}
-            maxLength={8000}
-            value={goals}
-            onChange={(e) => setGoals(e.target.value)}
-          />
-        </label>
-      </p>
-      <button type="submit" disabled={save.isPending}>
+    <Stack component="form" onSubmit={submit} gap="sm" align="start" maw={720}>
+      <Textarea
+        w="100%"
+        label="Goals"
+        rows={10}
+        maxLength={8000}
+        value={goals}
+        onChange={(e) => setGoals(e.currentTarget.value)}
+      />
+      <Button type="submit" variant="filled" disabled={save.isPending}>
         Save Goals
-      </button>
+      </Button>
       <MutationError error={save.error} />
-    </form>
+    </Stack>
   );
 }
 
@@ -52,33 +48,32 @@ function Run({ cap, waiting }: { cap: number; waiting: number }) {
   const [ruleSet, setRuleSet] = useState("0");
   const run = useMutation(AssessService.method.assessRuleSet, { onSuccess: useRefresh() });
   return (
-    <section aria-label="Run">
-      <h3>Assess many Jobs</h3>
-      <p>
+    <Stack component="section" aria-label="Run" gap="xs" align="start">
+      <Title order={3}>Assess many Jobs</Title>
+      <Text size="sm">
         Queues the Jobs that pass the Rule Set and have no current Assessment, the best first, at
         most {cap} at a time. {waiting} wait now.
-      </p>
-      <label>
-        Rule Set{" "}
-        <select value={ruleSet} onChange={(e) => setRuleSet(e.target.value)}>
+      </Text>
+      <Group gap="sm" align="end">
+        <NativeSelect
+          label="Rule Set"
+          value={ruleSet}
+          onChange={(e) => setRuleSet(e.currentTarget.value)}
+        >
           <option value="0">The default</option>
           {sets.data?.ruleSets.map((set) => (
             <option key={String(set.id)} value={String(set.id)}>
               {set.name}
             </option>
           ))}
-        </select>
-      </label>{" "}
-      <button
-        type="button"
-        disabled={run.isPending}
-        onClick={() => run.mutate({ ruleSetId: BigInt(ruleSet) })}
-      >
-        Assess Jobs
-      </button>
-      {run.data && <p>{run.data.queued} Jobs were queued.</p>}
+        </NativeSelect>
+        <Button disabled={run.isPending} onClick={() => run.mutate({ ruleSetId: BigInt(ruleSet) })}>
+          Assess Jobs
+        </Button>
+      </Group>
+      {run.data && <Text size="sm">{run.data.queued} Jobs were queued.</Text>}
       <MutationError error={run.error} />
-    </section>
+    </Stack>
   );
 }
 
@@ -87,15 +82,18 @@ function FailedRow({ failed }: { failed: FailedAssessment }) {
   const retry = useMutation(AssessService.method.assessJob, { onSuccess: useRefresh() });
   return (
     <li>
-      <Link to={`/jobs/${failed.jobId}`}>{title}</Link> ({failed.companyName}): {failed.error}{" "}
-      <button
-        type="button"
+      <Anchor component={Link} to={`/jobs/${failed.jobId}`} inherit>
+        {title}
+      </Anchor>{" "}
+      ({failed.companyName}): {failed.error}{" "}
+      <Button
+        size="compact-xs"
         disabled={retry.isPending}
         aria-label={`Retry ${title}`}
         onClick={() => retry.mutate({ jobId: failed.jobId })}
       >
         Retry
-      </button>
+      </Button>
       <MutationError error={retry.error} />
     </li>
   );
@@ -110,27 +108,31 @@ function AssessPage() {
   const data = query.data;
   return (
     <>
-      <h2>Assess</h2>
+      <Title order={2} mb="sm">
+        Assess
+      </Title>
       <QueryState what="the Assessments" query={query} />
       {data && (
-        <>
+        <Stack gap="lg">
           <GoalsForm saved={data.goals} />
           <Run cap={data.runCap} waiting={data.waiting} />
-          <p>
+          <Text size="xs" c="dimmed">
             All runs used {data.inputTokens.toLocaleString("en-US")} input and{" "}
             {data.outputTokens.toLocaleString("en-US")} output tokens.
-          </p>
+          </Text>
           {data.failed.length > 0 && (
             <section aria-label="Failed Assessments">
-              <h3>Failed Assessments</h3>
-              <ul>
+              <Title order={3} mb="xs">
+                Failed Assessments
+              </Title>
+              <ul className="list">
                 {data.failed.map((failed) => (
                   <FailedRow key={String(failed.jobId)} failed={failed} />
                 ))}
               </ul>
             </section>
           )}
-        </>
+        </Stack>
       )}
     </>
   );

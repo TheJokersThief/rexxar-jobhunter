@@ -1,113 +1,169 @@
-body {
+/* The shell and the Jobs list. */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+.brand {
   margin: 0;
-  font:
-    14px / 1.4 system-ui,
-    sans-serif;
-  color: #1c1c1c;
+  font-size: var(--mantine-font-size-md);
 }
-.shell {
-  padding: 8px 16px;
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
 }
-h1 {
-  font-size: 18px;
-}
-h1 a {
-  color: inherit;
+.nav a {
+  padding: 2px 8px;
+  border-radius: var(--mantine-radius-sm);
+  font-size: var(--mantine-font-size-sm);
+  color: var(--mantine-color-dimmed);
   text-decoration: none;
+}
+.nav a:hover,
+.nav a[aria-current="page"] {
+  background: var(--mantine-color-default-hover);
+  color: var(--mantine-color-text);
+}
+.header-end {
+  margin-left: auto;
+}
+.main {
+  padding: 8px 12px;
+}
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mantine-color-gray-5);
+}
+.dot.ok {
+  background: var(--mantine-color-green-6);
+}
+.dot.bad {
+  background: var(--mantine-color-red-6);
+}
+.jobs {
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+}
+.job {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  grid-template-areas: "score body actions";
+  gap: 2px 8px;
+  align-items: start;
+  padding: 4px 8px;
+  overflow-wrap: anywhere;
+}
+.job + .job {
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+.job:hover {
+  background: var(--mantine-color-default-hover);
+}
+.score {
+  grid-area: score;
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.job-body {
+  grid-area: body;
+}
+.job-title {
+  margin: 0;
+  font-size: var(--mantine-font-size-md);
+}
+/* Opacity would take the contrast of the small grey text below 4.5:1. */
+.faded .job-title,
+.faded .score {
+  color: var(--mantine-color-dimmed);
+}
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+/* A Badge cuts a long text off. A Rule can be long, so its chip wraps. */
+.chip {
+  height: auto;
+}
+.chip-label {
+  overflow: visible;
+  white-space: normal;
+}
+.plain-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.flag {
+  font-size: var(--mantine-font-size-xs);
+  /* Breaks inside a word only when the word alone is wider than the row. */
+  overflow-wrap: break-word;
+}
+.actions {
+  grid-area: actions;
+}
+@media (max-width: 600px) {
+  .nav {
+    order: 1;
+    width: 100%;
+  }
+  .job {
+    grid-template-areas: "score body body" ". actions actions";
+  }
+}
+
+/* The other screens. */
+.list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: var(--mantine-font-size-sm);
+  overflow-wrap: anywhere;
+}
+.list > li + li {
+  margin-top: 4px;
+}
+.stats {
+  gap: 4px 24px;
+  margin-bottom: 12px;
+  font-size: var(--mantine-font-size-sm);
+}
+.detail {
+  overflow-wrap: break-word;
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  gap: 4px 16px;
+  margin: 0;
+  font-size: var(--mantine-font-size-sm);
+}
+.fields dt {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+.fields dd {
+  margin: 0;
+}
+.description {
+  max-width: 90ch;
+  white-space: pre-wrap;
 }
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr));
-  gap: 10px;
-}
-.card {
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  padding: 8px 12px;
-  overflow-wrap: anywhere;
-}
-.card h3 {
-  margin: 0;
-  font-size: 15px;
-}
-.card p {
-  margin: 4px 0;
-  color: #555;
-}
-.card-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: start;
   gap: 8px;
 }
-.flags {
-  list-style: none;
-  margin: 4px 0 0;
-  padding: 0;
-  font-size: 12px;
-}
-.flags q {
-  color: #777;
-}
-.flag-warn strong {
-  color: #a85b00;
-}
-.flag-high strong {
-  color: #c92a2a;
-}
-.badge {
-  background: #d6336c;
-  color: #fff;
-  font-size: 10px;
-  padding: 1px 5px;
-  border-radius: 4px;
-}
-.score {
-  white-space: nowrap;
-  font-weight: 700;
-  background: #f1f1f1;
-  border-radius: 6px;
-  padding: 0 8px;
-}
-pre {
-  overflow-x: auto;
-  background: #f1f1f1;
-  border-radius: 6px;
-  padding: 8px;
-}
-nav {
-  display: flex;
-  gap: 16px;
-  margin: 12px 0;
-}
-nav a[aria-current="page"] {
-  font-weight: 700;
-}
-table {
-  border-collapse: collapse;
-}
-th,
-td {
-  border-bottom: 1px solid #ddd;
-  padding: 4px 8px;
-  text-align: left;
-  vertical-align: top;
-}
-dt {
-  font-weight: 700;
-}
-dd {
-  margin: 0 0 4px;
-}
-.description {
-  white-space: pre-wrap;
+.cluster {
   overflow-wrap: anywhere;
-}
-.card-action {
-  margin-left: 8px;
-}
-footer {
-  color: #777;
 }
 .jobs-body {
   display: flex;
@@ -118,98 +174,18 @@ footer {
   flex: 1;
   min-width: 0;
 }
-.top-bar,
-.rule-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.push-right {
-  margin-left: auto;
-}
-.toggles {
-  border: 0;
-  margin: 0;
-  padding: 0;
-}
-.toggles legend {
-  float: left;
-  margin-right: 8px;
-}
 .drawer {
-  box-sizing: border-box;
   width: 420px;
   position: sticky;
   top: 8px;
   max-height: calc(100vh - 16px);
   overflow-y: auto;
-  border-left: 1px solid #ddd;
-  padding-left: 12px;
-}
-.drawer-head {
-  justify-content: space-between;
-}
-.drawer fieldset {
-  display: flex;
-  flex-direction: column;
-  align-items: start;
-  gap: 6px;
-  min-width: 0;
-}
-.drawer .plain {
-  align-items: stretch;
-  border: 0;
-  margin: 8px 0;
-  padding: 0;
-}
-.add-rule {
-  align-self: start;
-}
-.drawer .rule {
-  border: 1px solid #ddd;
-  border-radius: 8px;
-}
-.stacked {
-  display: flex;
-  flex-direction: column;
-  align-self: stretch;
-}
-.drawer input,
-.drawer select,
-.drawer textarea {
-  box-sizing: border-box;
-  font: inherit;
-  max-width: 100%;
-}
-.drawer input.short {
-  width: 6em;
+  border-left: 1px solid var(--mantine-color-default-border);
+  /* Room for the focus ring, which the scroll container would clip. */
+  padding: 2px 4px 2px 12px;
 }
 .preview {
-  background: #eef6ff;
-  border-radius: 6px;
-  padding: 6px 8px;
-}
-.rule-error {
-  margin: 0;
-  color: #c92a2a;
-}
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  list-style: none;
-  margin: 4px 0 0;
-  padding: 0;
-}
-.chip {
-  font-size: 12px;
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: #d8f3e0;
-}
-.chip.unknown {
-  background: #fdf0c8;
+  background: var(--mantine-color-default-hover);
 }
 @media (max-width: 800px) {
   .jobs-body {
@@ -222,7 +198,7 @@ footer {
     position: static;
     max-height: none;
     border-left: 0;
-    border-bottom: 1px solid #ddd;
+    border-bottom: 1px solid var(--mantine-color-default-border);
     padding: 0 0 8px;
   }
 }

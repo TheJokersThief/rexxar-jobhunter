@@ -1,4 +1,5 @@
 import { useQuery } from "@connectrpc/connect-query";
+import { Anchor, Group, Stack, Text, Title } from "@mantine/core";
 import { Link, useLocation, useParams } from "react-router";
 import { type GetJobResponse, type Job, JobService } from "./gen/rexxar/job/v1/job_pb";
 import { JobAssessment } from "./JobAssessment";
@@ -18,21 +19,29 @@ function Detail({ job, detail }: { job: Job; detail: GetJobResponse }) {
   const embeddings = useEmbeddings();
   const assessment = useAssessmentEnabled();
   return (
-    <article>
-      <h2>{title}</h2>
-      <PostingLink url={job.url} title={title} />
-      <StarButton job={job} />
+    <Stack component="article" gap="lg" mt="sm" className="detail">
+      <Group gap="sm">
+        <Title order={2} size="h2" fz="xl">
+          {title}
+        </Title>
+        <PostingLink url={job.url} title={title} />
+        <StarButton job={job} />
+      </Group>
       <JobFields job={job} />
       <JobCategories job={job} categories={detail.categories} />
       <JobFlags jobId={job.id} flags={detail.redFlags} />
       {assessment && <JobAssessment jobId={job.id} />}
       <SnapshotTimeline snapshots={detail.snapshots} />
       <section aria-label="Description">
-        <h3>Description</h3>
-        <div className="description">{detail.description || "No description"}</div>
+        <Title order={3} mb="xs">
+          Description
+        </Title>
+        <Text size="sm" className="description">
+          {detail.description || "No description"}
+        </Text>
       </section>
       {embeddings && <SimilarJobs id={job.id} />}
-    </article>
+    </Stack>
   );
 }
 
@@ -53,8 +62,10 @@ export function JobDetailPage() {
   const { search } = useLocation();
   return (
     <>
-      <Link to={{ pathname: "/", search }}>Back to Jobs</Link>
-      {/^\d{1,18}$/.test(id) ? <LoadedJob key={id} id={BigInt(id)} /> : <p>No such Job</p>}
+      <Anchor component={Link} to={{ pathname: "/", search }} size="sm">
+        Back to Jobs
+      </Anchor>
+      {/^\d{1,18}$/.test(id) ? <LoadedJob key={id} id={BigInt(id)} /> : <Text>No such Job</Text>}
     </>
   );
 }

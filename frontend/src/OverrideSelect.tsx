@@ -1,3 +1,5 @@
+import { NativeSelect } from "@mantine/core";
+
 type Props = {
   label: string;
   // Empty when there is no Override.
@@ -9,11 +11,12 @@ type Props = {
 
 export function OverrideSelect({ label, value, options, disabled, onChange }: Props) {
   return (
-    <select
+    <NativeSelect
+      w={130}
       aria-label={label}
       value={value}
       disabled={disabled}
-      onChange={(e) => onChange(e.target.value)}
+      onChange={(e) => onChange(e.currentTarget.value)}
     >
       <option value="">No Override</option>
       {options.map((option) => (
@@ -21,6 +24,6 @@ export function OverrideSelect({ label, value, options, disabled, onChange }: Pr
           {option}
         </option>
       ))}
-    </select>
+    </NativeSelect>
   );
 }

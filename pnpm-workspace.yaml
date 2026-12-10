@@ -2,3 +2,9 @@ packages:
   - frontend
 # No dependency may run install scripts. Add one here only after reviewing it.
 allowBuilds: {}
+# @mantine/hooks imports react-dom but does not declare it. The strict
+# node_modules layout of Bazel cannot resolve it without this.
+packageExtensions:
+  "@mantine/hooks@9.9.0":
+    peerDependencies:
+      react-dom: "*"

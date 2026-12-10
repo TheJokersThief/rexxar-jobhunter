@@ -1,5 +1,7 @@
 // A board is read and shown first. Only a confirmation saves the Company.
+
 import { useMutation } from "@connectrpc/connect-query";
+import { Button, Fieldset, Group, Text, TextInput } from "@mantine/core";
 import { type FormEvent, useState } from "react";
 import { type Board, BoardFields, boardRequest, emptyBoard } from "./BoardFields";
 import { BoardPreview } from "./BoardPreview";
@@ -35,14 +37,19 @@ export function AddCompanyForm() {
 
   return (
     <form aria-label="Add a Company" onSubmit={submit}>
-      <fieldset disabled={busy}>
-        <legend>Add a Company</legend>
-        <BoardFields board={board} onChange={change} />{" "}
-        <label>
-          Name (optional) <input value={name} onChange={(e) => setName(e.target.value)} />
-        </label>{" "}
-        <button type="submit">{preview.isPending ? "Reading the board…" : "Preview"}</button>
-      </fieldset>
+      <Fieldset legend="Add a Company" disabled={busy} p="sm" mb="sm">
+        <Group gap="sm" align="end">
+          <BoardFields board={board} onChange={change} />
+          <TextInput
+            label="Name (optional)"
+            value={name}
+            onChange={(e) => setName(e.currentTarget.value)}
+          />
+          <Button type="submit" variant="filled">
+            {preview.isPending ? "Reading the board…" : "Preview"}
+          </Button>
+        </Group>
+      </Fieldset>
       <MutationError error={preview.error ?? add.error} />
       {preview.data && (
         <BoardPreview
@@ -52,9 +59,9 @@ export function AddCompanyForm() {
         />
       )}
       {add.data && (
-        <p role="status">
+        <Text role="status" size="sm" mb="sm">
           Added {add.data.company?.name}: {add.data.postingsFound} postings found
-        </p>
+        </Text>
       )}
     </form>
   );

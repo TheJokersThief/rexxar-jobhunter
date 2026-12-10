@@ -1,3 +1,4 @@
+import { Button, Paper, Text } from "@mantine/core";
 import { atsKinds } from "./atsKinds";
 import type { PreviewCompanyResponse } from "./gen/rexxar/company/v1/company_pb";
 
@@ -5,22 +6,22 @@ type Props = { board: PreviewCompanyResponse; busy: boolean; onConfirm: () => vo
 
 export function BoardPreview({ board, busy, onConfirm }: Props) {
   return (
-    <div className="preview">
-      <p role="status">
+    <Paper className="preview" p="sm" mb="sm">
+      <Text role="status" size="sm" fw={600}>
         {atsKinds[board.atsKind]}: {board.slug}, {board.postingsFound} postings found
-      </p>
-      <ul aria-label="Some of the postings">
+      </Text>
+      <ul className="list" aria-label="Some of the postings">
         {Object.entries(board.titles).map(([position, title]) => (
           <li key={position}>{title}</li>
         ))}
       </ul>
       {board.alreadyExists ? (
-        <p>This job board was added before</p>
+        <Text size="sm">This job board was added before</Text>
       ) : (
-        <button type="button" disabled={busy} onClick={onConfirm}>
+        <Button variant="filled" mt="sm" disabled={busy} onClick={onConfirm}>
           Confirm and add
-        </button>
+        </Button>
       )}
-    </div>
+    </Paper>
   );
 }

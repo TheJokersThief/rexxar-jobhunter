@@ -11,6 +11,7 @@ import { JobService } from "./gen/rexxar/job/v1/job_pb";
 import { RuleSetService } from "./gen/rexxar/ruleset/v1/ruleset_pb";
 import { SystemService } from "./gen/rexxar/system/v1/system_pb";
 import { TokenGate } from "./TokenGate";
+import { Theme } from "./testApp";
 
 afterEach(() => {
   cleanup();
@@ -63,6 +64,7 @@ function renderGuarded() {
         </MemoryRouter>
       </QueryClientProvider>
     </TransportProvider>,
+    { wrapper: Theme },
   );
   return headers;
 }
@@ -133,6 +135,7 @@ test("keeps unsaved edits when the token changes", async () => {
         </TokenGate>
       </QueryClientProvider>
     </TransportProvider>,
+    { wrapper: Theme },
   );
   fireEvent.change(await screen.findByLabelText("Draft"), { target: { value: "unsaved" } });
 

@@ -32,3 +32,6 @@ export function salary({ salaryMin, salaryMax, salaryCurrency }: Job) {
     ? format.format(salaryMin)
     : format.formatRange(salaryMin, salaryMax);
 }
+
+// The badge colour of each Red Flag severity.
+export const severityColors: Record<string, string> = { high: "red", warn: "orange" };
