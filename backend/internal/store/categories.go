@@ -9,7 +9,7 @@ import (
 )
 
 // Candidate is the value that one source gives for a dimension of a Job. A read
-// picks the winner: the user's override, then "ats", "llm" and "keyword".
+// picks the winner: the user's override, then the source that is trusted most.
 type Candidate struct {
 	Dimension string
 	Source    string // "ats", "keyword" or "llm"
@@ -56,10 +56,11 @@ func saveCategories(ctx context.Context, tx *sql.Tx, jobID int64, candidates []C
 }
 
 // JobCandidates returns every stored candidate value of a Job, by dimension and
-// source.
+// then the most trusted source first.
 func (s *Store) JobCandidates(ctx context.Context, jobID int64) ([]Candidate, error) {
 	rows, err := s.conn.QueryContext(ctx,
-		`SELECT dimension, source, value FROM job_attributes WHERE job_id = ? ORDER BY dimension, source`, jobID)
+		`SELECT a.dimension, a.source, a.value FROM job_attributes a WHERE a.job_id = ?
+		 ORDER BY a.dimension, `+sourceRank, jobID)
 	if err != nil {
 		return nil, fmt.Errorf("job candidates: %w", err)
 	}

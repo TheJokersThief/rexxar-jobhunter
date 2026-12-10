@@ -45,10 +45,19 @@ type JobFilter struct {
 	DisabledCompanies bool
 }
 
-// The user's override wins, then the board, the LLM and the keywords.
+// sourceRank puts the sources of a value in order of trust: the board, an LLM
+// that is at least 80% sure, the keywords, then an LLM that is less sure. A
+// candidate of the table job_attributes AS a.
+const sourceRank = `CASE
+	WHEN a.source = 'ats' THEN 0
+	WHEN a.source = 'llm' AND a.confidence >= 0.8 THEN 1
+	WHEN a.source = 'keyword' THEN 2
+	ELSE 3 END`
+
+// The user's override wins over every source.
 const effectiveWorkMode = `COALESCE(NULLIF(o.work_mode, ''), (
 	SELECT a.value FROM job_attributes a WHERE a.job_id = j.id AND a.dimension = 'work_mode'
-	ORDER BY CASE a.source WHEN 'ats' THEN 0 WHEN 'llm' THEN 1 ELSE 2 END LIMIT 1
+	ORDER BY ` + sourceRank + ` LIMIT 1
 ), 'unknown')`
 
 const jobTables = ` FROM jobs j
