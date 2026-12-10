@@ -1,11 +1,23 @@
 // Renders the App against an in-memory backend, for tests.
 import { type ConnectRouter, createRouterTransport } from "@connectrpc/connect";
 import { TransportProvider } from "@connectrpc/connect-query";
+import { MantineProvider } from "@mantine/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { MemoryRouter, useLocation, useNavigate } from "react-router";
 import { App } from "./App";
 import { SystemService } from "./gen/rexxar/system/v1/system_pb";
+import { theme } from "./theme";
+
+// The Mantine provider for a render. "test" turns off transitions and portals.
+export function Theme({ children }: { children: ReactNode }) {
+  return (
+    <MantineProvider theme={theme} defaultColorScheme="auto" env="test">
+      {children}
+    </MantineProvider>
+  );
+}
 
 // The place that the router shows, and its back button.
 export const browser = { location: "", back: () => {} };
@@ -33,5 +45,6 @@ export function renderRoute(path: string, routes: (router: ConnectRouter) => voi
         </MemoryRouter>
       </QueryClientProvider>
     </TransportProvider>,
+    { wrapper: Theme },
   );
 }

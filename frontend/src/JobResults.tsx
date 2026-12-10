@@ -1,3 +1,4 @@
+import { Alert, Anchor, Button, Group, Text } from "@mantine/core";
 import { Link } from "react-router";
 import { JobCard } from "./JobCard";
 import { type JobsUrl, pageSearch } from "./jobsUrl";
@@ -24,15 +25,18 @@ type Props = {
 };
 
 function Empty({ paged, filtered }: { paged: boolean; filtered: boolean }) {
-  if (paged) return <p>No Jobs on this page</p>;
-  if (filtered) return <p>No Jobs match these Rules</p>;
+  if (paged) return <Text>No Jobs on this page</Text>;
+  if (filtered) return <Text>No Jobs match these Rules</Text>;
   return (
-    <div className="empty">
-      <p>No Jobs yet</p>
-      <p>
-        <Link to="/companies">Add a Company</Link> with a Greenhouse, Lever or Ashby job board. Its
-        Jobs show here after the first Poll; reload the page to see them.
-      </p>
+    <div>
+      <Text fw={600}>No Jobs yet</Text>
+      <Text>
+        <Anchor component={Link} to="/companies" inherit>
+          Add a Company
+        </Anchor>{" "}
+        with a Greenhouse, Lever or Ashby job board. Its Jobs show here after the first Poll; reload
+        the page to see them.
+      </Text>
     </div>
   );
 }
@@ -42,14 +46,19 @@ export function JobResults({ url, choice, list, actions }: Props) {
   const { jobs, response, scored, rules } = list;
   if (broken && selected) {
     return (
-      <div role="alert">
-        <p>
+      <Alert color="red">
+        <Text size="sm" mb="sm">
           The Rule Set "{selected.name}" does not load: {broken}
-        </p>
-        <button type="button" disabled={actions.busy} onClick={() => actions.remove(selected)}>
+        </Text>
+        <Button
+          size="compact-sm"
+          color="red"
+          disabled={actions.busy}
+          onClick={() => actions.remove(selected)}
+        >
           Delete Rule Set
-        </button>
-      </div>
+        </Button>
+      </Alert>
     );
   }
   if (jobs.error) {
@@ -60,12 +69,12 @@ export function JobResults({ url, choice, list, actions }: Props) {
       />
     );
   }
-  if (!response) return <p>Loading Jobs…</p>;
+  if (!response) return <Text c="dimmed">Loading Jobs…</Text>;
   if (response.jobs.length === 0) {
     return <Empty paged={url.trail.length > 0} filtered={rules.length > 0} />;
   }
   return (
-    <div className="cards">
+    <div className="jobs">
       {response.jobs.map((job) => (
         <JobCard
           key={String(job.id)}
@@ -82,11 +91,27 @@ export function JobResults({ url, choice, list, actions }: Props) {
 export function Pages({ url, next }: { url: JobsUrl; next: string | undefined }) {
   const { params, trail } = url;
   return (
-    <nav aria-label="Pages">
+    <Group component="nav" aria-label="Pages" gap="sm" mt="sm">
       {trail.length > 0 && (
-        <Link to={{ search: pageSearch(params, trail.slice(0, -1)) }}>Previous</Link>
+        <Button
+          component={Link}
+          size="compact-sm"
+          variant="default"
+          to={{ search: pageSearch(params, trail.slice(0, -1)) }}
+        >
+          Previous
+        </Button>
       )}
-      {next && <Link to={{ search: pageSearch(params, [...trail, next]) }}>Next</Link>}
-    </nav>
+      {next && (
+        <Button
+          component={Link}
+          size="compact-sm"
+          variant="default"
+          to={{ search: pageSearch(params, [...trail, next]) }}
+        >
+          Next
+        </Button>
+      )}
+    </Group>
   );
 }

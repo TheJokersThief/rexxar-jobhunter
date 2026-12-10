@@ -9,6 +9,7 @@ import { App } from "./App";
 import { JobService, JobSort, type ListJobsRequest } from "./gen/rexxar/job/v1/job_pb";
 import { RuleSetService } from "./gen/rexxar/ruleset/v1/ruleset_pb";
 import { SystemService } from "./gen/rexxar/system/v1/system_pb";
+import { Theme } from "./testApp";
 
 afterEach(cleanup);
 
@@ -49,6 +50,7 @@ function renderApp(path = "/", failure?: ConnectError) {
         </MemoryRouter>
       </QueryClientProvider>
     </TransportProvider>,
+    { wrapper: Theme },
   );
   return requests;
 }

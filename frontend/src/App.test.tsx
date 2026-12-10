@@ -11,6 +11,7 @@ import { App } from "./App";
 import { JobSchema, JobService } from "./gen/rexxar/job/v1/job_pb";
 import { RuleSetService } from "./gen/rexxar/ruleset/v1/ruleset_pb";
 import { SystemService } from "./gen/rexxar/system/v1/system_pb";
+import { Theme } from "./testApp";
 
 afterEach(cleanup);
 
@@ -62,6 +63,7 @@ function renderApp({
         </MemoryRouter>
       </QueryClientProvider>
     </TransportProvider>,
+    { wrapper: Theme },
   );
 }
 
@@ -263,6 +265,22 @@ test("shows an unreachable database", async () => {
   renderApp({ getStatus: () => ({ version: "v-test", databaseReachable: false }) });
 
   expect((await screen.findByText(/v-test/)).textContent).toContain("database unreachable");
+});
+
+test("changes the colour mode and keeps the choice after a reload", async () => {
+  localStorage.clear();
+  const scheme = () => document.documentElement.getAttribute("data-mantine-color-scheme");
+  renderApp();
+
+  fireEvent.click(screen.getByRole("button", { name: "Colour mode: auto. Change to light" }));
+  fireEvent.click(screen.getByRole("button", { name: "Colour mode: light. Change to dark" }));
+  expect(scheme()).toBe("dark");
+
+  cleanup();
+  renderApp();
+  expect(screen.getByRole("button", { name: "Colour mode: dark. Change to auto" })).toBeDefined();
+  expect(scheme()).toBe("dark");
+  localStorage.clear();
 });
 
 test("shows why the status call failed", async () => {

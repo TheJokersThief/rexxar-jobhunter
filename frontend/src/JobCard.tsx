@@ -1,4 +1,5 @@
 import { type Timestamp, timestampDate } from "@bufbuild/protobuf/wkt";
+import { Anchor, Badge, Button, Group, Text, VisuallyHidden } from "@mantine/core";
 import { Link, useLocation } from "react-router";
 import { salary, workModes } from "./format";
 import { type Job, RuleOutcome } from "./gen/rexxar/job/v1/job_pb";
@@ -9,6 +10,7 @@ import { StarButton } from "./StarButton";
 
 const DAY = 24 * 60 * 60 * 1000;
 const NEW_FOR = 3 * DAY;
+const severityColors: Record<string, string> = { high: "red", warn: "orange" };
 
 // rules are the Rules that gave the Score, in the order of the matches. They are
 // undefined when no Rule Set applies.
@@ -22,19 +24,77 @@ type Props = {
 export function JobCard({ job, rules, busy, onIgnore }: Props) {
   const { search } = useLocation();
   const title = job.title || "Untitled posting";
-  const details = [
+  const details = detailsOf(job);
+  // A saved Rule Set says what is New. Without a Rule Set it is the recent Jobs.
+  const isNew = rules ? job.isNew : job.firstSeenTime && since(job.firstSeenTime) <= NEW_FOR;
+  return (
+    <article className={job.ignored || job.closed ? "job faded" : "job"}>
+      <span className="score" title={rules ? "Score" : "No Rule Set gives a Score yet"}>
+        {rules ? (
+          String(job.score)
+        ) : (
+          <>
+            <VisuallyHidden>Score </VisuallyHidden>–
+          </>
+        )}
+      </span>
+      <div className="job-body">
+        <div className="line">
+          <h3 className="job-title">
+            <Anchor
+              component={Link}
+              to={{ pathname: `/jobs/${job.id}`, search }}
+              inherit
+              c="inherit"
+            >
+              {title}
+            </Anchor>
+          </h3>
+          {isNew && <Badge size="xs">New</Badge>}
+          <Text span size="sm" fw={500}>
+            {job.companyName}
+          </Text>
+          <Text span size="sm" c="dimmed">
+            {details.join(" · ")}
+          </Text>
+        </div>
+        <RuleMatches job={job} rules={rules} />
+        <RedFlags flags={job.redFlags} />
+      </div>
+      <Group gap="xs" className="actions">
+        <PostingLink url={job.url} title={title} />
+        <Button
+          size="compact-xs"
+          variant="subtle"
+          color="gray"
+          disabled={busy}
+          aria-label={`${job.ignored ? "Un-ignore" : "Ignore"} ${title}`}
+          onClick={() => onIgnore(!job.ignored)}
+        >
+          {job.ignored ? "Un-ignore" : "Ignore"}
+        </Button>
+        <StarButton job={job} />
+      </Group>
+    </article>
+  );
+}
+
+// The line below the title, after the Company.
+function detailsOf(job: Job) {
+  return [
     job.closed && "Closed",
     job.ignored && "Ignored",
     job.companyDisabled && "Company disabled",
-    job.companyName,
     job.department,
     job.locations.join("; "),
     workModes[job.workMode],
     salary(job),
     job.ageBasisTime && `${Math.floor(since(job.ageBasisTime) / DAY)}d old`,
   ].filter(Boolean);
-  // A saved Rule Set says what is New. Without a Rule Set it is the recent Jobs.
-  const isNew = rules ? job.isNew : job.firstSeenTime && since(job.firstSeenTime) <= NEW_FOR;
+}
+
+// The weight Rules that changed the Score or could not tell.
+function RuleMatches({ job, rules }: Pick<Props, "job" | "rules">) {
   const chips = job.matches.flatMap((match, i) => {
     const rule = rules?.[i];
     const unknown = match.outcome === RuleOutcome.UNKNOWN;
@@ -46,52 +106,44 @@ export function JobCard({ job, rules, busy, onIgnore }: Props) {
     return [{ i, unknown, text }];
   });
 
+  if (chips.length === 0) return null;
   return (
-    <article className="card">
-      <div className="card-head">
-        <h3>
-          {isNew && <span className="badge">New</span>}{" "}
-          <Link to={{ pathname: `/jobs/${job.id}`, search }}>{title}</Link>
-        </h3>
-        <span className="score" title={rules ? "Score" : "No Rule Set gives a Score yet"}>
-          {rules ? String(job.score) : "Score –"}
-        </span>
-      </div>
-      <p>{details.join(" · ")}</p>
-      <PostingLink url={job.url} title={title} />
-      {chips.length > 0 && (
-        <ul className="chips" aria-label="Rule matches">
-          {chips.map(({ i, unknown, text }) => (
-            <li
-              key={i}
-              className={unknown ? "chip unknown" : "chip"}
-              title={unknown ? "Unknown: the Job lacks the data" : undefined}
-            >
-              {text}
-            </li>
-          ))}
-        </ul>
-      )}
-      {job.redFlags.length > 0 && (
-        <ul className="flags" aria-label="Red Flags">
-          {job.redFlags.map((flag) => (
-            <li key={flag.id} className={`flag flag-${flag.severity}`}>
-              <strong>{flag.severity}</strong>: {flag.reason} <q>{flag.evidence}</q>
-            </li>
-          ))}
-        </ul>
-      )}
-      <button
-        type="button"
-        className="card-action"
-        disabled={busy}
-        aria-label={`${job.ignored ? "Un-ignore" : "Ignore"} ${title}`}
-        onClick={() => onIgnore(!job.ignored)}
-      >
-        {job.ignored ? "Un-ignore" : "Ignore"}
-      </button>
-      <StarButton job={job} />
-    </article>
+    <ul className="line plain-list" aria-label="Rule matches">
+      {chips.map(({ i, unknown, text }) => (
+        <Badge
+          key={i}
+          component="li"
+          size="sm"
+          variant={unknown ? "outline" : "light"}
+          color="gray"
+          tt="none"
+          fw={500}
+          title={unknown ? "Unknown: the Job lacks the data" : undefined}
+        >
+          {text}
+        </Badge>
+      ))}
+    </ul>
+  );
+}
+
+function RedFlags({ flags }: { flags: Job["redFlags"] }) {
+  if (flags.length === 0) return null;
+  return (
+    <ul className="plain-list" aria-label="Red Flags">
+      {flags.map((flag) => (
+        // The quote wraps in full, so that no word is cut.
+        <li key={flag.id} className={`flag flag-${flag.severity}`}>
+          <Badge size="xs" variant="light" color={severityColors[flag.severity] ?? "gray"}>
+            {flag.severity}
+          </Badge>
+          <VisuallyHidden>:</VisuallyHidden> {flag.reason}{" "}
+          <Text component="q" size="xs" c="dimmed" inherit={false}>
+            {flag.evidence}
+          </Text>
+        </li>
+      ))}
+    </ul>
   );
 }
 

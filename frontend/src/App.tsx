@@ -1,8 +1,10 @@
+import { Anchor, Group } from "@mantine/core";
 import { useState } from "react";
 import { Link, Navigate, NavLink, Route, Routes } from "react-router";
 import { AssessRoute } from "./AssessPage";
 import { BackendStatus } from "./BackendStatus";
 import { ClustersRoute } from "./ClustersPage";
+import { ColorModeButton } from "./ColorModeButton";
 import { CompaniesPage } from "./CompaniesPage";
 import { JobDetailPage } from "./JobDetailPage";
 import { JobsPage } from "./JobsPage";
@@ -17,12 +19,14 @@ export function App() {
   const embeddings = useEmbeddings();
   const assessment = useAssessmentEnabled();
   return (
-    <div className="shell">
-      <header>
-        <h1>
-          <Link to="/">Rexxar Jobhunter</Link>
+    <>
+      <header className="header">
+        <h1 className="brand">
+          <Anchor component={Link} to="/" inherit c="inherit" underline="never">
+            Rexxar Jobhunter
+          </Anchor>
         </h1>
-        <nav aria-label="Main">
+        <nav aria-label="Main" className="nav">
           <NavLink to="/" end>
             Jobs
           </NavLink>
@@ -31,8 +35,12 @@ export function App() {
           <NavLink to="/companies">Companies</NavLink>
           <NavLink to="/pipeline">Pipeline</NavLink>
         </nav>
+        <Group gap="sm" wrap="nowrap" className="header-end">
+          <BackendStatus />
+          <ColorModeButton />
+        </Group>
       </header>
-      <main>
+      <main className="main">
         <Routes>
           <Route path="/" element={<JobsPage drafts={drafts} />} />
           <Route path="/jobs/:id" element={<JobDetailPage />} />
@@ -43,9 +51,6 @@ export function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
-      <footer>
-        <BackendStatus />
-      </footer>
-    </div>
+    </>
   );
 }
