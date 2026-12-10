@@ -81,7 +81,7 @@ func TestListJobsStarredOnly(t *testing.T) {
 	star(t, client, first, true)
 	// A require Rule filters the list, but not the Shortlist.
 	saveSet(t, db, "mine", &rulesv1.Rule{
-		Kind: rulesv1.RuleKind_RULE_KIND_EXCLUDE,
+		Kind:      rulesv1.RuleKind_RULE_KIND_EXCLUDE,
 		Criterion: &rulesv1.Rule_Title{Title: &rulesv1.TitleCriterion{Values: []string{"excluded"}}},
 	}, &rulesv1.Rule{
 		Kind: rulesv1.RuleKind_RULE_KIND_WEIGHT, Weight: 5,

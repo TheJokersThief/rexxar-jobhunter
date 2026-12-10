@@ -57,7 +57,7 @@ async function ignore(name: string) {
 
 test("offers to undo an Ignore, in a live region", async () => {
   const { routes, calls } = backend();
-  renderRoute("/", routes);
+  renderRoute("/jobs", routes);
   await screen.findByRole("link", { name: "Two" });
   const live = document.querySelector(".toast") as HTMLElement;
   expect(live.getAttribute("aria-live")).toBe("polite");
@@ -83,7 +83,7 @@ test.each([
   ["Two", "Three"],
   ["Three", "Two"],
 ])("moves the focus from the ignored %s to %s", async (gone, next) => {
-  renderRoute("/", backend().routes);
+  renderRoute("/jobs", backend().routes);
 
   await ignore(gone);
 
@@ -92,7 +92,7 @@ test.each([
 });
 
 test("moves the focus to the list when no row is left", async () => {
-  renderRoute("/", backend().routes);
+  renderRoute("/jobs", backend().routes);
 
   await ignore("One");
   await focused("Two");
@@ -105,7 +105,7 @@ test("moves the focus to the list when no row is left", async () => {
 });
 
 test("keeps the focus on an ignored row that stays", async () => {
-  renderRoute("/?ignored=1", backend(undefined, true).routes);
+  renderRoute("/jobs?ignored=1", backend(undefined, true).routes);
 
   await ignore("Two");
 
@@ -114,7 +114,7 @@ test("keeps the focus on an ignored row that stays", async () => {
 });
 
 test("shows the error of an Ignore beside its row only", async () => {
-  renderRoute("/", backend(() => true).routes);
+  renderRoute("/jobs", backend(() => true).routes);
 
   await ignore("Two");
 
@@ -125,7 +125,7 @@ test("shows the error of an Ignore beside its row only", async () => {
 });
 
 test("keeps the Undo when another Job is un-ignored", async () => {
-  renderRoute("/?ignored=1", backend(undefined, true).routes);
+  renderRoute("/jobs?ignored=1", backend(undefined, true).routes);
   await ignore("One");
   await screen.findByRole("button", { name: "Un-ignore One" });
   const two = screen.getByRole("button", { name: "Ignore Two" });
@@ -145,7 +145,7 @@ test("leaves the focus on another row that the user moved to", async () => {
   const hold = new Promise<void>((resolve) => {
     release = resolve;
   });
-  renderRoute("/", backend(undefined, false, hold).routes);
+  renderRoute("/jobs", backend(undefined, false, hold).routes);
   await ignore("Two");
   link("Three").focus();
 
@@ -167,7 +167,7 @@ const pages = ({ service }: ConnectRouter) => {
 
 test("starts another page at the top of the list, with the focus there", async () => {
   const scroll = vi.spyOn(HTMLElement.prototype, "scrollIntoView");
-  renderRoute("/", pages);
+  renderRoute("/jobs", pages);
   await screen.findByRole("link", { name: "One" });
   const list = screen.getByRole("region", { name: "Job list" });
 
@@ -191,7 +191,7 @@ test.each([
 ])("returns with %s to the same place in the list", async (_, goBack) => {
   const scroll = vi.spyOn(window, "scrollTo");
   vi.spyOn(window, "scrollY", "get").mockReturnValue(1800);
-  renderRoute("/?sort=age", backend().routes);
+  renderRoute("/jobs?sort=age", backend().routes);
 
   fireEvent.click(await screen.findByRole("link", { name: "Two" }));
   await screen.findByRole("link", { name: "Back to Jobs" });
@@ -206,11 +206,11 @@ test.each([
 test("does not scroll a list that is opened from the header", async () => {
   const scroll = vi.spyOn(window, "scrollTo");
   vi.spyOn(window, "scrollY", "get").mockReturnValue(1800);
-  renderRoute("/", backend().routes);
+  renderRoute("/jobs", backend().routes);
 
   fireEvent.click(await screen.findByRole("link", { name: "Two" }));
   await screen.findByRole("link", { name: "Back to Jobs" });
-  fireEvent.click(link("Jobs"));
+  fireEvent.click(link("All Jobs"));
   await screen.findByRole("link", { name: "Two" });
 
   expect(scroll).not.toHaveBeenCalledWith(0, 1800);
@@ -221,7 +221,7 @@ test.each(["metaKey", "ctrlKey", "shiftKey"])(
   async (key) => {
     const scroll = vi.spyOn(window, "scrollTo");
     vi.spyOn(window, "scrollY", "get").mockReturnValue(1800);
-    renderRoute("/", backend().routes);
+    renderRoute("/jobs", backend().routes);
     fireEvent.click(await screen.findByRole("link", { name: "Two" }), { [key]: true });
     fireEvent.click(link("Companies"));
     act(() => browser.back());
@@ -234,10 +234,10 @@ test.each(["metaKey", "ctrlKey", "shiftKey"])(
 test("drops the kept place when the list is opened anew", async () => {
   const scroll = vi.spyOn(window, "scrollTo");
   vi.spyOn(window, "scrollY", "get").mockReturnValue(1800);
-  renderRoute("/", backend().routes);
+  renderRoute("/jobs", backend().routes);
   fireEvent.click(await screen.findByRole("link", { name: "Two" }));
   await screen.findByRole("link", { name: "Back to Jobs" });
-  fireEvent.click(link("Jobs"));
+  fireEvent.click(link("All Jobs"));
   await screen.findByRole("link", { name: "Two" });
   fireEvent.click(link("Companies"));
   act(() => browser.back());
@@ -247,7 +247,7 @@ test("drops the kept place when the list is opened anew", async () => {
 });
 
 test("keeps System out of the main navigation", async () => {
-  renderRoute("/", (router) => {
+  renderRoute("/jobs", (router) => {
     backend().routes(router);
     router.service(PipelineService, { getPipelineStatus: () => ({}) });
     router.service(SystemService, {
@@ -268,7 +268,7 @@ test.each(["Failed to fetch", "HTTP 502"])(
     const fail = (): never => {
       throw new ConnectError(message, message === "HTTP 502" ? Code.Unavailable : Code.Unknown);
     };
-    renderRoute("/", ({ service }) => {
+    renderRoute("/jobs", ({ service }) => {
       service(SystemService, { getStatus: fail });
       service(RuleSetService, { listRuleSets: fail });
       service(JobService, { listJobs: fail });
@@ -299,7 +299,7 @@ test.each([
   [3, "3 days ago"],
 ])("shows an age of %i days as %j", async (days, text) => {
   const ageBasisTime = timestampFromDate(new Date(Date.now() - days * 86_400_000 - 1000));
-  renderRoute("/", ({ service }) => {
+  renderRoute("/jobs", ({ service }) => {
     service(RuleSetService, { listRuleSets: () => ({}) });
     service(JobService, { listJobs: () => ({ jobs: [job(1n, "One", { ageBasisTime })] }) });
   });
@@ -308,7 +308,8 @@ test.each([
 });
 
 test.each([
-  ["/", "Jobs"],
+  ["/jobs", "All Jobs"],
+  ["/", "Inbox"],
   ["/jobs/1", "One"],
   ["/companies", "Companies"],
   ["/pipeline", "System"],
@@ -319,12 +320,12 @@ test.each([
 });
 
 test("has a link that skips to the content", async () => {
-  renderRoute("/?sort=age", backend().routes);
+  renderRoute("/jobs?sort=age", backend().routes);
   const skip = link("Skip to content");
   expect(document.querySelector("a")).toBe(skip);
 
   fireEvent.click(skip);
 
   expect(document.activeElement).toBe(screen.getByRole("main"));
-  expect(browser.location).toBe("/?sort=age");
+  expect(browser.location).toBe("/jobs?sort=age");
 });

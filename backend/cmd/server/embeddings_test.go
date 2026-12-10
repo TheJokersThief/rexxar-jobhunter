@@ -137,7 +137,6 @@ func TestBinaryKeepsEmbeddingsOffByDefault(t *testing.T) {
 		t.Errorf("GetStatus = %s, want embeddings off", status)
 	}
 	for method, body := range map[string]string{
-		"SetJobStarred":   `{"id":"` + job + `","starred":true}`,
 		"ListSimilarJobs": `{"id":"` + job + `"}`,
 		"ListClusters":    `{}`,
 	} {

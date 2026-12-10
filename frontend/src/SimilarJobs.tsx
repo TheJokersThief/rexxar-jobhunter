@@ -5,7 +5,7 @@ import { JobService } from "./gen/rexxar/job/v1/job_pb";
 import { QueryState } from "./QueryState";
 
 export function SimilarJobs({ id }: { id: bigint }) {
-  const { search } = useLocation();
+  const { search, state } = useLocation();
   const query = useQuery(JobService.method.listSimilarJobs, { id });
   const jobs = query.data?.jobs ?? [];
 
@@ -22,7 +22,12 @@ export function SimilarJobs({ id }: { id: bigint }) {
       <ul className="list">
         {jobs.map(({ job, similarity }) => (
           <li key={String(job?.id)}>
-            <Anchor component={Link} to={{ pathname: `/jobs/${job?.id}`, search }} inherit>
+            <Anchor
+              component={Link}
+              to={{ pathname: `/jobs/${job?.id}`, search }}
+              state={state}
+              inherit
+            >
               {job?.title || "Untitled posting"}
             </Anchor>{" "}
             ({job?.companyName}), similarity {similarity.toFixed(2)}

@@ -6,10 +6,13 @@ import { BackendStatus } from "./BackendStatus";
 import { ClustersRoute } from "./ClustersPage";
 import { ColorModeButton } from "./ColorModeButton";
 import { CompaniesPage } from "./CompaniesPage";
+import { InboxLink } from "./InboxLink";
+import { InboxRoute } from "./InboxPage";
 import { JobDetailPage } from "./JobDetailPage";
 import { JobsPage } from "./JobsPage";
 import { PipelinePage } from "./PipelinePage";
 import type { Draft } from "./RuleSetDrawer";
+import { ShortlistPage } from "./ShortlistPage";
 import { useAssessmentEnabled } from "./useAssessmentEnabled";
 import { useEmbeddings } from "./useEmbeddings";
 
@@ -39,8 +42,10 @@ export function App() {
           </Anchor>
         </h1>
         <nav aria-label="Main" className="nav">
-          <NavLink to="/" end>
-            Jobs
+          <InboxLink />
+          <NavLink to="/shortlist">Shortlist</NavLink>
+          <NavLink to="/jobs" end>
+            All Jobs
           </NavLink>
           {embeddings && <NavLink to="/clusters">Clusters</NavLink>}
           {assessment && <NavLink to="/assess">Assess</NavLink>}
@@ -53,7 +58,9 @@ export function App() {
       </header>
       <main className="main" id="main" tabIndex={-1}>
         <Routes>
-          <Route path="/" element={<JobsPage drafts={drafts} />} />
+          <Route path="/" element={<InboxRoute />} />
+          <Route path="/jobs" element={<JobsPage drafts={drafts} />} />
+          <Route path="/shortlist" element={<ShortlistPage />} />
           <Route path="/jobs/:id" element={<JobDetailPage />} />
           <Route path="/clusters" element={<ClustersRoute />} />
           <Route path="/assess" element={<AssessRoute />} />

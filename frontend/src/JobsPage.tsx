@@ -26,17 +26,16 @@ function ListFailure({ message }: { message: string | undefined }) {
 export function JobsPage({ drafts }: { drafts: Drafts }) {
   const url = useJobsUrl();
   const choice = useRuleSetChoice(url.params.get("rules") ?? "");
-  const { selected, broken, editable } = choice;
+  const { selected, editable } = choice;
   const editor = useRuleDraft(selected, choice.draftKey, drafts);
   const list = useJobList(url, choice, editor.previewJson);
   const actions = useJobActions(url, editor, selected);
   const drawer = useDrawer();
   const showEditor = drawer.open && editable;
-  const seeable = broken || editor.previewJson ? undefined : selected?.id;
   const listRef = useRef<HTMLElement>(null);
   const triage = useTriage(listRef, actions, list.response?.jobs, showEditor);
   useListPlace(listRef, list.response !== undefined);
-  useTitle("Jobs");
+  useTitle("All Jobs");
 
   return (
     <div className="jobs-body">
@@ -48,7 +47,6 @@ export function JobsPage({ drafts }: { drafts: Drafts }) {
           total={list.response?.totalCount}
           dirty={editor.dirty}
           updating={list.jobs.isPlaceholderData}
-          seeable={seeable}
           opener={drawer.opener}
           open={drawer.open}
           onToggle={drawer.toggle}

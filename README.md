@@ -57,9 +57,15 @@ Secrets have no flag. Set the variable, or set the variable with `_FILE` added t
 | `REXXAR_ACCESS_TOKEN` | The shared access token. |
 | `REXXAR_LLM_API_KEY`  | The key of the LLM API.  |
 
+## Inbox and Shortlist
+
+The first page is the **Inbox**. It shows the Open Jobs that are New and not ignored, with the best Score first. The navigation shows their number. A Job is New when it arrived after you last selected "I'm done for now". "Undo" takes this back. Without a saved Rule Set, a Job is New for 3 days.
+
+Select "☆ Shortlist" on a Job to keep it. The **Shortlist** also shows Jobs that are Closed or ignored. **All Jobs** shows every Job, with the Rule editor.
+
 ## Embeddings
 
-Embeddings compare Jobs by their text. They add "More like this" on a Job, star marks, the "similar to starred" Rule, and the Clusters screen. They are off by default.
+Embeddings compare Jobs by their text. They add "More like this" on a Job, the "similar to shortlisted" Rule, and the Clusters screen. They are off by default.
 
 Only this setting turns them on. Start the server with the flag or the variable:
 
@@ -74,7 +80,7 @@ The first start downloads the model `bge-small-en-v1.5` (about 135 MB) from Hugg
 
 The model directory is `models/bge-small-en-v1.5` next to the database. Set `-model-path` to use a different directory. A model directory alone does not turn embeddings on.
 
-If you turn embeddings off again, the vectors and star marks stay in the database. A saved "similar to starred" Rule stays, and every Job is unknown to it.
+If you turn embeddings off again, the vectors stay in the database. A saved "similar to shortlisted" Rule stays, and every Job is unknown to it.
 
 The Clusters screen groups similar Jobs of the default Rule Set's result, at most 5,000 of them. The server computes the groups again each day and when that Rule Set changes, after the waiting Jobs are embedded. Each group shows the words that set it apart.
 

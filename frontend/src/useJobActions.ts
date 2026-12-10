@@ -8,9 +8,12 @@ import { RuleSetService, type SavedRuleSet } from "./gen/rexxar/ruleset/v1/rules
 import type { JobsUrl } from "./jobsUrl";
 import type { RuleDraft } from "./useRuleDraft";
 
-export function useJobActions(url: JobsUrl, editor: RuleDraft, selected: SavedRuleSet | undefined) {
+export function useJobActions(
+  url: JobsUrl,
+  editor: RuleDraft | undefined,
+  selected: SavedRuleSet | undefined,
+) {
   const { setList } = url;
-  const { dropDraft } = editor;
   const transport = useTransport();
   const queryClient = useQueryClient();
   const action = useMutation({ mutationFn: (run: () => Promise<unknown>) => run() });
@@ -54,6 +57,7 @@ export function useJobActions(url: JobsUrl, editor: RuleDraft, selected: SavedRu
     },
     save: () =>
       run(async () => {
+        if (!editor) return;
         const ruleSet = { name: editor.name, schemaVersion: 1, rules: editor.valid };
         if (selected) {
           await callUnaryMethod(transport, RuleSetService.method.updateRuleSet, {
@@ -61,13 +65,13 @@ export function useJobActions(url: JobsUrl, editor: RuleDraft, selected: SavedRu
             ruleSet,
           });
           await reload();
-          dropDraft();
+          editor.dropDraft();
         } else {
           const created = await callUnaryMethod(transport, RuleSetService.method.createRuleSet, {
             ruleSet,
           });
           await reload();
-          dropDraft();
+          editor.dropDraft();
           setList("rules", String(created.ruleSet?.id));
         }
       }),
@@ -82,7 +86,7 @@ export function useJobActions(url: JobsUrl, editor: RuleDraft, selected: SavedRu
       if (!window.confirm(`Delete the Rule Set "${set.name}"?`)) return;
       run(async () => {
         await callUnaryMethod(transport, RuleSetService.method.deleteRuleSet, { id: set.id });
-        dropDraft();
+        editor?.dropDraft();
         setList("rules", undefined);
         await reload();
       });
@@ -100,11 +104,6 @@ export function useJobActions(url: JobsUrl, editor: RuleDraft, selected: SavedRu
         })
         .catch(() => {});
     },
-    markSeen: (id: bigint) =>
-      run(async () => {
-        await callUnaryMethod(transport, RuleSetService.method.markRuleSetSeen, { id });
-        await reload();
-      }),
   };
 }
 

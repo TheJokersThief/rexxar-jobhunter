@@ -268,7 +268,7 @@ export function describe({ criterion }: Rule): string {
       return `${dimension?.label}: ${criterion.value.values.join(", ")}`;
     }
     case "similarToStarred":
-      return `similar to starred ≥ ${criterion.value.minSimilarity}`;
+      return `similar to shortlisted ≥ ${criterion.value.minSimilarity}`;
     case "redFlag": {
       const { match } = criterion.value;
       if (match.case === "flagId") return `red flag ${match.value}`;

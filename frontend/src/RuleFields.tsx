@@ -66,7 +66,7 @@ export function RuleFields({ number, rule, error, onChange, onRemove }: Props) {
             <option value="redFlag">red flag</option>
             {/* A saved Rule keeps its type when embeddings are off. */}
             {(embeddings || similarity) && (
-              <option value="similarToStarred">similar to starred</option>
+              <option value="similarToStarred">similar to shortlisted</option>
             )}
           </NativeSelect>
           {rule.kind === RuleKind.WEIGHT && (

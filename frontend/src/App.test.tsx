@@ -42,9 +42,9 @@ function Location() {
 function renderApp({
   listJobs = () => ({ jobs: [job()] }),
   getStatus = () => ({ version: "v-test", databaseReachable: true }),
-  path = "/",
+  path = "/jobs",
 }: {
-  listJobs?: (request: { pageToken: string }) => Page;
+  listJobs?: (request: { pageToken: string; newOnly: boolean }) => Page;
   getStatus?: () => { version: string; databaseReachable: boolean };
   path?: string;
 } = {}) {
@@ -201,7 +201,9 @@ test("says how to add a Company when there are no Jobs", async () => {
 test("shows an error and retries", async () => {
   let calls = 0;
   renderApp({
-    listJobs: () => {
+    listJobs: ({ newOnly }) => {
+      // The navigation counts the New Jobs with a request of its own.
+      if (newOnly) return {};
       calls += 1;
       if (calls === 1) throw new ConnectError("down for maintenance", Code.Unavailable);
       return { jobs: [job()] };
@@ -228,27 +230,27 @@ test("pages forward and back, and keeps the page in the URL", async () => {
   expect(screen.queryByRole("link", { name: "Previous" })).toBeNull();
   follow("Next");
   await screen.findByRole("link", { name: "Two" });
-  expect(location).toBe("/?page=t2");
+  expect(location).toBe("/jobs?page=t2");
   follow("Next");
   await screen.findByRole("link", { name: "Three" });
-  expect(location).toBe("/?page=t2&page=t3");
+  expect(location).toBe("/jobs?page=t2&page=t3");
   expect(screen.queryByRole("link", { name: "Next" })).toBeNull();
   follow("Previous");
   await screen.findByRole("link", { name: "Two" });
   follow("Previous");
   await screen.findByRole("link", { name: "One" });
-  expect(location).toBe("/");
+  expect(location).toBe("/jobs");
 });
 
 test("opens the page that the URL names", async () => {
-  renderApp({ listJobs: paged, path: "/?page=t2&page=t3" });
+  renderApp({ listJobs: paged, path: "/jobs?page=t2&page=t3" });
 
   expect(await screen.findByRole("link", { name: "Three" })).toBeDefined();
   expect(screen.getByRole("link", { name: "Previous" })).toBeDefined();
 });
 
 test("keeps a way back from an empty later page", async () => {
-  renderApp({ listJobs: () => ({}), path: "/?page=gone" });
+  renderApp({ listJobs: () => ({}), path: "/jobs?page=gone" });
 
   expect(await screen.findByText("No Jobs on this page")).toBeDefined();
   expect(screen.getByRole("link", { name: "Previous" })).toBeDefined();

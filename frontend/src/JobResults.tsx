@@ -2,7 +2,7 @@ import { Alert, Anchor, Button, Group, Text } from "@mantine/core";
 import type { MouseEvent, RefObject } from "react";
 import { Link } from "react-router";
 import { loadFailure, unreachable } from "./errors";
-import { JobCard } from "./JobCard";
+import { JobRows } from "./JobRows";
 import { type JobsUrl, pageSearch } from "./jobsUrl";
 import { LoadError } from "./LoadError";
 import type { JobActions } from "./useJobActions";
@@ -32,7 +32,7 @@ type Props = {
   onIgnore: (job: { id: bigint; title: string }, ignored: boolean) => void;
 };
 
-function Empty({ paged, filtered }: { paged: boolean; filtered: boolean }) {
+export function Empty({ paged, filtered }: { paged: boolean; filtered: boolean }) {
   if (paged) return <Text>No Jobs on this page</Text>;
   if (filtered) return <Text>No Jobs match these Rules</Text>;
   return (
@@ -85,20 +85,12 @@ export function JobResults({ url, choice, list, actions, onIgnore }: Props) {
     return <Empty paged={url.trail.length > 0} filtered={rules.length > 0} />;
   }
   return (
-    <div className="jobs">
-      {response.jobs.map((job) => (
-        <JobCard
-          key={String(job.id)}
-          job={job}
-          rules={scored ? rules : undefined}
-          busy={actions.busy}
-          error={actions.rowFailure?.id === job.id ? actions.rowFailure.message : undefined}
-          onIgnore={(ignored) =>
-            onIgnore({ id: job.id, title: job.title || "Untitled posting" }, ignored)
-          }
-        />
-      ))}
-    </div>
+    <JobRows
+      jobs={response.jobs}
+      rules={scored ? rules : undefined}
+      actions={actions}
+      onIgnore={onIgnore}
+    />
   );
 }
 
