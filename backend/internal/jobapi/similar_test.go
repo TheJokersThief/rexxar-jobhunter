@@ -122,7 +122,8 @@ func TestEmbeddingsOff(t *testing.T) {
 
 	_, starErr := client.SetJobStarred(t.Context(), connect.NewRequest(&jobv1.SetJobStarredRequest{Id: job, Starred: true}))
 	_, similarErr := client.ListSimilarJobs(t.Context(), connect.NewRequest(&jobv1.ListSimilarJobsRequest{Id: job}))
-	for _, err := range []error{starErr, similarErr} {
+	_, clusterErr := client.ListClusters(t.Context(), connect.NewRequest(&jobv1.ListClustersRequest{}))
+	for _, err := range []error{starErr, similarErr, clusterErr} {
 		if connect.CodeOf(err) != connect.CodeFailedPrecondition {
 			t.Errorf("error = %v, want failed precondition", err)
 		}

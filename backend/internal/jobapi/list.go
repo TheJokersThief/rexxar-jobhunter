@@ -111,13 +111,17 @@ func (s *service) ruleSet(ctx context.Context, msg *jobv1.ListJobsRequest) (*rul
 	}
 	// To show Jobs without the Rules would show what the user filtered out.
 	if errors.Is(err, store.ErrInvalidRuleSet) {
-		return nil, none, connect.NewError(connect.CodeFailedPrecondition,
-			errors.New("the Rule Set does not load, replace or delete it"))
+		return nil, none, ruleSetDoesNotLoad()
 	}
 	if err != nil {
 		return nil, none, api.Internal(ctx, "read rule set", err)
 	}
 	return saved.RuleSet, saved, nil
+}
+
+func ruleSetDoesNotLoad() error {
+	return connect.NewError(connect.CodeFailedPrecondition,
+		errors.New("the Rule Set does not load, replace or delete it"))
 }
 
 // ranked returns the sorted result of a request, from the cache if it has it.

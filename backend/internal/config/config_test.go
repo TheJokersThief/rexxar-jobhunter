@@ -28,6 +28,7 @@ func TestDefaults(t *testing.T) {
 	want := config.Config{
 		Addr: "127.0.0.1:8080", DBPath: "rexxar.db", BackupDir: "backups", BackupKeep: 7,
 		PerHostLimit: 1, PollInterval: 6 * time.Hour,
+		ClusterSimilarity: 0.8, ClusterMinSize: 3,
 	}
 	if got != want {
 		t.Errorf("Load = %+v, want %+v", got, want)
@@ -72,6 +73,7 @@ func TestFlags(t *testing.T) {
 	want := config.Config{
 		Addr: "127.0.0.1:1", DBPath: "flag.db", BackupDir: "flag-backups", BackupKeep: 3, PerHostLimit: 2, PollInterval: time.Hour,
 		Embeddings: true, ModelPath: "flag.onnx",
+		ClusterSimilarity: 0.8, ClusterMinSize: 3,
 		LLMProvider: "flag-provider", LLMModel: "flag-model", LLMBaseURL: "http://flag.example",
 	}
 	if got != want {
@@ -98,7 +100,8 @@ func TestEnvironmentOverridesFlags(t *testing.T) {
 	}
 	want := config.Config{
 		Addr: "0.0.0.0:2", DBPath: "env.db", BackupDir: "env-backups", BackupKeep: 4, PerHostLimit: 3, PollInterval: 2 * time.Hour,
-		ModelPath:   "env.onnx",
+		ModelPath:         "env.onnx",
+		ClusterSimilarity: 0.8, ClusterMinSize: 3,
 		LLMProvider: "env-provider", LLMModel: "env-model", LLMBaseURL: "https://env.example/v1",
 	}
 	if got != want {
@@ -224,5 +227,22 @@ func TestBackupSettings(t *testing.T) {
 	// Retention of nothing would remove the backup that was just made.
 	if _, err := load(nil, "-backup-keep", "0"); err == nil {
 		t.Error("Load accepts -backup-keep 0")
+	}
+}
+
+func TestClusterSettings(t *testing.T) {
+	c, err := load(map[string]string{"REXXAR_CLUSTER_SIMILARITY": "0.7"}, "-cluster-min-size", "5")
+	if err != nil || c.ClusterSimilarity != 0.7 || c.ClusterMinSize != 5 {
+		t.Errorf("Load = %+v, %v", c, err)
+	}
+	for _, args := range [][]string{
+		{"-cluster-similarity", "0"},
+		{"-cluster-similarity", "1.1"},
+		{"-cluster-similarity", "NaN"},
+		{"-cluster-min-size", "1"},
+	} {
+		if _, err := load(nil, args...); err == nil {
+			t.Errorf("Load(%v) gave no error", args)
+		}
 	}
 }

@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file rexxar/job/v1/job.proto.
  */
 export const file_rexxar_job_v1_job: GenFile = /*@__PURE__*/
-  fileDesc("ChdyZXh4YXIvam9iL3YxL2pvYi5wcm90bxINcmV4eGFyLmpvYi52MSK9BAoDSm9iEgoKAmlkGAEgASgDEhIKCmNvbXBhbnlfaWQYAiABKAMSFAoMY29tcGFueV9uYW1lGAMgASgJEg0KBXRpdGxlGAQgASgJEgsKA3VybBgFIAEoCRISCgpkZXBhcnRtZW50GAYgASgJEhEKCWxvY2F0aW9ucxgHIAMoCRIXCgpzYWxhcnlfbWluGAggASgDSACIAQESFwoKc2FsYXJ5X21heBgJIAEoA0gBiAEBEhcKD3NhbGFyeV9jdXJyZW5jeRgKIAEoCRIXCg9lbXBsb3ltZW50X3R5cGUYCyABKAkSMwoPZmlyc3Rfc2Vlbl90aW1lGAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIyCg5hZ2VfYmFzaXNfdGltZRgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEQoJd29ya19tb2RlGA4gASgJEikKCXJlZF9mbGFncxgPIAMoCzIWLnJleHhhci5qb2IudjEuUmVkRmxhZxINCgVzY29yZRgQIAEoAxIpCgdtYXRjaGVzGBEgAygLMhgucmV4eGFyLmpvYi52MS5SdWxlTWF0Y2gSDgoGaXNfbmV3GBIgASgIEg4KBmNsb3NlZBgTIAEoCBIPCgdpZ25vcmVkGBQgASgIEhgKEGNvbXBhbnlfZGlzYWJsZWQYFSABKAgSDwoHc3RhcnJlZBgWIAEoCEINCgtfc2FsYXJ5X21pbkINCgtfc2FsYXJ5X21heCJZCglSdWxlTWF0Y2gSKwoHb3V0Y29tZRgBIAEoDjIaLnJleHhhci5qb2IudjEuUnVsZU91dGNvbWUSDwoHYXBwbGllZBgCIAEoCBIOCgZwb2ludHMYAyABKAUiSQoHUmVkRmxhZxIKCgJpZBgBIAEoCRIQCghzZXZlcml0eRgCIAEoCRIOCgZyZWFzb24YAyABKAkSEAoIZXZpZGVuY2UYBCABKAki/QEKD0xpc3RKb2JzUmVxdWVzdBIRCglwYWdlX3NpemUYASABKAUSEgoKcGFnZV90b2tlbhgCIAEoCRIVCgtydWxlX3NldF9pZBgDIAEoA0gAEi4KCmRlZmluaXRpb24YBCABKAsyGC5yZXh4YXIucnVsZXMudjEuUnVsZVNldEgAEhMKC3Nob3dfY2xvc2VkGAUgASgIEhQKDHNob3dfaWdub3JlZBgGIAEoCBIfChdzaG93X2Rpc2FibGVkX2NvbXBhbmllcxgHIAEoCBIkCgRzb3J0GAggASgOMhYucmV4eGFyLmpvYi52MS5Kb2JTb3J0QgoKCHJ1bGVfc2V0IncKEExpc3RKb2JzUmVzcG9uc2USIAoEam9icxgBIAMoCzISLnJleHhhci5qb2IudjEuSm9iEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCRITCgt0b3RhbF9jb3VudBgDIAEoBRITCgtydWxlX3NldF9pZBgEIAEoAyIbCg1HZXRKb2JSZXF1ZXN0EgoKAmlkGAEgASgDItIBCg5HZXRKb2JSZXNwb25zZRIfCgNqb2IYASABKAsyEi5yZXh4YXIuam9iLnYxLkpvYhITCgtkZXNjcmlwdGlvbhgCIAEoCRIrCgpjYXRlZ29yaWVzGAMgAygLMhcucmV4eGFyLmpvYi52MS5DYXRlZ29yeRIsCglyZWRfZmxhZ3MYBCADKAsyGS5yZXh4YXIuam9iLnYxLkpvYlJlZEZsYWcSLwoJc25hcHNob3RzGAUgAygLMhwucmV4eGFyLmpvYi52MS5TbmFwc2hvdEVudHJ5ImAKCENhdGVnb3J5EjUKCWRpbWVuc2lvbhgBIAEoDjIiLnJleHhhci5ydWxlcy52MS5DYXRlZ29yeURpbWVuc2lvbhINCgV2YWx1ZRgCIAEoCRIOCgZzb3VyY2UYAyABKAkiVQoKSm9iUmVkRmxhZxIkCgRmbGFnGAEgASgLMhYucmV4eGFyLmpvYi52MS5SZWRGbGFnEg4KBnNvdXJjZRgCIAEoCRIRCglkaXNtaXNzZWQYAyABKAgiWQoNU25hcHNob3RFbnRyeRIwCgxmZXRjaGVkX3RpbWUYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhYKDmNoYW5nZWRfZmllbGRzGAIgAygJIjMKFFNldEpvYklnbm9yZWRSZXF1ZXN0EgoKAmlkGAEgASgDEg8KB2lnbm9yZWQYAiABKAgiFwoVU2V0Sm9iSWdub3JlZFJlc3BvbnNlIjYKFVNldEpvYldvcmtNb2RlUmVxdWVzdBIKCgJpZBgBIAEoAxIRCgl3b3JrX21vZGUYAiABKAkiGAoWU2V0Sm9iV29ya01vZGVSZXNwb25zZSI4ChVEaXNtaXNzUmVkRmxhZ1JlcXVlc3QSDgoGam9iX2lkGAEgASgDEg8KB2ZsYWdfaWQYAiABKAkiGAoWRGlzbWlzc1JlZEZsYWdSZXNwb25zZSI6ChdVbmRpc21pc3NSZWRGbGFnUmVxdWVzdBIOCgZqb2JfaWQYASABKAMSDwoHZmxhZ19pZBgCIAEoCSIaChhVbmRpc21pc3NSZWRGbGFnUmVzcG9uc2UiMwoUU2V0Sm9iU3RhcnJlZFJlcXVlc3QSCgoCaWQYASABKAMSDwoHc3RhcnJlZBgCIAEoCCIXChVTZXRKb2JTdGFycmVkUmVzcG9uc2UiJAoWTGlzdFNpbWlsYXJKb2JzUmVxdWVzdBIKCgJpZBgBIAEoAyJTChdMaXN0U2ltaWxhckpvYnNSZXNwb25zZRInCgRqb2JzGAEgAygLMhkucmV4eGFyLmpvYi52MS5TaW1pbGFySm9iEg8KB3BlbmRpbmcYAiABKAgiQQoKU2ltaWxhckpvYhIfCgNqb2IYASABKAsyEi5yZXh4YXIuam9iLnYxLkpvYhISCgpzaW1pbGFyaXR5GAIgASgBKn0KC1J1bGVPdXRjb21lEhwKGFJVTEVfT1VUQ09NRV9VTlNQRUNJRklFRBAAEhwKGFJVTEVfT1VUQ09NRV9OT1RfTUFUQ0hFRBABEhgKFFJVTEVfT1VUQ09NRV9NQVRDSEVEEAISGAoUUlVMRV9PVVRDT01FX1VOS05PV04QAypdCgdKb2JTb3J0EhgKFEpPQl9TT1JUX1VOU1BFQ0lGSUVEEAASEgoOSk9CX1NPUlRfU0NPUkUQARIQCgxKT0JfU09SVF9BR0UQAhISCg5KT0JfU09SVF9USVRMRRADMoUGCgpKb2JTZXJ2aWNlElAKCExpc3RKb2JzEh4ucmV4eGFyLmpvYi52MS5MaXN0Sm9ic1JlcXVlc3QaHy5yZXh4YXIuam9iLnYxLkxpc3RKb2JzUmVzcG9uc2UiA5ACARJKCgZHZXRKb2ISHC5yZXh4YXIuam9iLnYxLkdldEpvYlJlcXVlc3QaHS5yZXh4YXIuam9iLnYxLkdldEpvYlJlc3BvbnNlIgOQAgESXwoNU2V0Sm9iSWdub3JlZBIjLnJleHhhci5qb2IudjEuU2V0Sm9iSWdub3JlZFJlcXVlc3QaJC5yZXh4YXIuam9iLnYxLlNldEpvYklnbm9yZWRSZXNwb25zZSIDkAICEmIKDlNldEpvYldvcmtNb2RlEiQucmV4eGFyLmpvYi52MS5TZXRKb2JXb3JrTW9kZVJlcXVlc3QaJS5yZXh4YXIuam9iLnYxLlNldEpvYldvcmtNb2RlUmVzcG9uc2UiA5ACAhJfCg1TZXRKb2JTdGFycmVkEiMucmV4eGFyLmpvYi52MS5TZXRKb2JTdGFycmVkUmVxdWVzdBokLnJleHhhci5qb2IudjEuU2V0Sm9iU3RhcnJlZFJlc3BvbnNlIgOQAgISZQoPTGlzdFNpbWlsYXJKb2JzEiUucmV4eGFyLmpvYi52MS5MaXN0U2ltaWxhckpvYnNSZXF1ZXN0GiYucmV4eGFyLmpvYi52MS5MaXN0U2ltaWxhckpvYnNSZXNwb25zZSIDkAIBEmIKDkRpc21pc3NSZWRGbGFnEiQucmV4eGFyLmpvYi52MS5EaXNtaXNzUmVkRmxhZ1JlcXVlc3QaJS5yZXh4YXIuam9iLnYxLkRpc21pc3NSZWRGbGFnUmVzcG9uc2UiA5ACAhJoChBVbmRpc21pc3NSZWRGbGFnEiYucmV4eGFyLmpvYi52MS5VbmRpc21pc3NSZWRGbGFnUmVxdWVzdBonLnJleHhhci5qb2IudjEuVW5kaXNtaXNzUmVkRmxhZ1Jlc3BvbnNlIgOQAgJCxQEKEWNvbS5yZXh4YXIuam9iLnYxQghKb2JQcm90b1ABWlBnaXRodWIuY29tL1RoZUpva2Vyc1RoaWVmL3JleHhhci1qb2JodW50ZXIvYmFja2VuZC9nZW4vcHJvdG8vcmV4eGFyL2pvYi92MTtqb2J2MaICA1JKWKoCDVJleHhhci5Kb2IuVjHKAg1SZXh4YXJcSm9iXFYx4gIZUmV4eGFyXEpvYlxWMVxHUEJNZXRhZGF0YeoCD1JleHhhcjo6Sm9iOjpWMWIGcHJvdG8z", [file_google_protobuf_timestamp, file_rexxar_rules_v1_rules]);
+  fileDesc("ChdyZXh4YXIvam9iL3YxL2pvYi5wcm90bxINcmV4eGFyLmpvYi52MSK9BAoDSm9iEgoKAmlkGAEgASgDEhIKCmNvbXBhbnlfaWQYAiABKAMSFAoMY29tcGFueV9uYW1lGAMgASgJEg0KBXRpdGxlGAQgASgJEgsKA3VybBgFIAEoCRISCgpkZXBhcnRtZW50GAYgASgJEhEKCWxvY2F0aW9ucxgHIAMoCRIXCgpzYWxhcnlfbWluGAggASgDSACIAQESFwoKc2FsYXJ5X21heBgJIAEoA0gBiAEBEhcKD3NhbGFyeV9jdXJyZW5jeRgKIAEoCRIXCg9lbXBsb3ltZW50X3R5cGUYCyABKAkSMwoPZmlyc3Rfc2Vlbl90aW1lGAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIyCg5hZ2VfYmFzaXNfdGltZRgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEQoJd29ya19tb2RlGA4gASgJEikKCXJlZF9mbGFncxgPIAMoCzIWLnJleHhhci5qb2IudjEuUmVkRmxhZxINCgVzY29yZRgQIAEoAxIpCgdtYXRjaGVzGBEgAygLMhgucmV4eGFyLmpvYi52MS5SdWxlTWF0Y2gSDgoGaXNfbmV3GBIgASgIEg4KBmNsb3NlZBgTIAEoCBIPCgdpZ25vcmVkGBQgASgIEhgKEGNvbXBhbnlfZGlzYWJsZWQYFSABKAgSDwoHc3RhcnJlZBgWIAEoCEINCgtfc2FsYXJ5X21pbkINCgtfc2FsYXJ5X21heCJZCglSdWxlTWF0Y2gSKwoHb3V0Y29tZRgBIAEoDjIaLnJleHhhci5qb2IudjEuUnVsZU91dGNvbWUSDwoHYXBwbGllZBgCIAEoCBIOCgZwb2ludHMYAyABKAUiSQoHUmVkRmxhZxIKCgJpZBgBIAEoCRIQCghzZXZlcml0eRgCIAEoCRIOCgZyZWFzb24YAyABKAkSEAoIZXZpZGVuY2UYBCABKAki/QEKD0xpc3RKb2JzUmVxdWVzdBIRCglwYWdlX3NpemUYASABKAUSEgoKcGFnZV90b2tlbhgCIAEoCRIVCgtydWxlX3NldF9pZBgDIAEoA0gAEi4KCmRlZmluaXRpb24YBCABKAsyGC5yZXh4YXIucnVsZXMudjEuUnVsZVNldEgAEhMKC3Nob3dfY2xvc2VkGAUgASgIEhQKDHNob3dfaWdub3JlZBgGIAEoCBIfChdzaG93X2Rpc2FibGVkX2NvbXBhbmllcxgHIAEoCBIkCgRzb3J0GAggASgOMhYucmV4eGFyLmpvYi52MS5Kb2JTb3J0QgoKCHJ1bGVfc2V0IncKEExpc3RKb2JzUmVzcG9uc2USIAoEam9icxgBIAMoCzISLnJleHhhci5qb2IudjEuSm9iEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCRITCgt0b3RhbF9jb3VudBgDIAEoBRITCgtydWxlX3NldF9pZBgEIAEoAyIbCg1HZXRKb2JSZXF1ZXN0EgoKAmlkGAEgASgDItIBCg5HZXRKb2JSZXNwb25zZRIfCgNqb2IYASABKAsyEi5yZXh4YXIuam9iLnYxLkpvYhITCgtkZXNjcmlwdGlvbhgCIAEoCRIrCgpjYXRlZ29yaWVzGAMgAygLMhcucmV4eGFyLmpvYi52MS5DYXRlZ29yeRIsCglyZWRfZmxhZ3MYBCADKAsyGS5yZXh4YXIuam9iLnYxLkpvYlJlZEZsYWcSLwoJc25hcHNob3RzGAUgAygLMhwucmV4eGFyLmpvYi52MS5TbmFwc2hvdEVudHJ5ImAKCENhdGVnb3J5EjUKCWRpbWVuc2lvbhgBIAEoDjIiLnJleHhhci5ydWxlcy52MS5DYXRlZ29yeURpbWVuc2lvbhINCgV2YWx1ZRgCIAEoCRIOCgZzb3VyY2UYAyABKAkiVQoKSm9iUmVkRmxhZxIkCgRmbGFnGAEgASgLMhYucmV4eGFyLmpvYi52MS5SZWRGbGFnEg4KBnNvdXJjZRgCIAEoCRIRCglkaXNtaXNzZWQYAyABKAgiWQoNU25hcHNob3RFbnRyeRIwCgxmZXRjaGVkX3RpbWUYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhYKDmNoYW5nZWRfZmllbGRzGAIgAygJIjMKFFNldEpvYklnbm9yZWRSZXF1ZXN0EgoKAmlkGAEgASgDEg8KB2lnbm9yZWQYAiABKAgiFwoVU2V0Sm9iSWdub3JlZFJlc3BvbnNlIjYKFVNldEpvYldvcmtNb2RlUmVxdWVzdBIKCgJpZBgBIAEoAxIRCgl3b3JrX21vZGUYAiABKAkiGAoWU2V0Sm9iV29ya01vZGVSZXNwb25zZSI4ChVEaXNtaXNzUmVkRmxhZ1JlcXVlc3QSDgoGam9iX2lkGAEgASgDEg8KB2ZsYWdfaWQYAiABKAkiGAoWRGlzbWlzc1JlZEZsYWdSZXNwb25zZSI6ChdVbmRpc21pc3NSZWRGbGFnUmVxdWVzdBIOCgZqb2JfaWQYASABKAMSDwoHZmxhZ19pZBgCIAEoCSIaChhVbmRpc21pc3NSZWRGbGFnUmVzcG9uc2UiMwoUU2V0Sm9iU3RhcnJlZFJlcXVlc3QSCgoCaWQYASABKAMSDwoHc3RhcnJlZBgCIAEoCCIXChVTZXRKb2JTdGFycmVkUmVzcG9uc2UiJAoWTGlzdFNpbWlsYXJKb2JzUmVxdWVzdBIKCgJpZBgBIAEoAyJTChdMaXN0U2ltaWxhckpvYnNSZXNwb25zZRInCgRqb2JzGAEgAygLMhkucmV4eGFyLmpvYi52MS5TaW1pbGFySm9iEg8KB3BlbmRpbmcYAiABKAgiQQoKU2ltaWxhckpvYhIfCgNqb2IYASABKAsyEi5yZXh4YXIuam9iLnYxLkpvYhISCgpzaW1pbGFyaXR5GAIgASgBIjwKE0xpc3RDbHVzdGVyc1JlcXVlc3QSEQoJcGFnZV9zaXplGAEgASgFEhIKCnBhZ2VfdG9rZW4YAiABKAkikAIKFExpc3RDbHVzdGVyc1Jlc3BvbnNlEigKCGNsdXN0ZXJzGAEgAygLMhYucmV4eGFyLmpvYi52MS5DbHVzdGVyEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCRIPCgdwZW5kaW5nGAMgASgIEhAKCG91dGRhdGVkGAQgASgIEjEKDWNvbXB1dGVkX3RpbWUYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhsKE3RvdGFsX2NsdXN0ZXJfY291bnQYBiABKAUSEQoJam9iX2NvdW50GAcgASgFEhYKDmNvbXBhcmVkX2NvdW50GAggASgFEhcKD2NsdXN0ZXJlZF9jb3VudBgJIAEoBSJICgdDbHVzdGVyEg0KBXRlcm1zGAEgAygJEgwKBHNpemUYAiABKAUSIAoEam9icxgDIAMoCzISLnJleHhhci5qb2IudjEuSm9iKn0KC1J1bGVPdXRjb21lEhwKGFJVTEVfT1VUQ09NRV9VTlNQRUNJRklFRBAAEhwKGFJVTEVfT1VUQ09NRV9OT1RfTUFUQ0hFRBABEhgKFFJVTEVfT1VUQ09NRV9NQVRDSEVEEAISGAoUUlVMRV9PVVRDT01FX1VOS05PV04QAypdCgdKb2JTb3J0EhgKFEpPQl9TT1JUX1VOU1BFQ0lGSUVEEAASEgoOSk9CX1NPUlRfU0NPUkUQARIQCgxKT0JfU09SVF9BR0UQAhISCg5KT0JfU09SVF9USVRMRRADMuMGCgpKb2JTZXJ2aWNlElAKCExpc3RKb2JzEh4ucmV4eGFyLmpvYi52MS5MaXN0Sm9ic1JlcXVlc3QaHy5yZXh4YXIuam9iLnYxLkxpc3RKb2JzUmVzcG9uc2UiA5ACARJKCgZHZXRKb2ISHC5yZXh4YXIuam9iLnYxLkdldEpvYlJlcXVlc3QaHS5yZXh4YXIuam9iLnYxLkdldEpvYlJlc3BvbnNlIgOQAgESXwoNU2V0Sm9iSWdub3JlZBIjLnJleHhhci5qb2IudjEuU2V0Sm9iSWdub3JlZFJlcXVlc3QaJC5yZXh4YXIuam9iLnYxLlNldEpvYklnbm9yZWRSZXNwb25zZSIDkAICEmIKDlNldEpvYldvcmtNb2RlEiQucmV4eGFyLmpvYi52MS5TZXRKb2JXb3JrTW9kZVJlcXVlc3QaJS5yZXh4YXIuam9iLnYxLlNldEpvYldvcmtNb2RlUmVzcG9uc2UiA5ACAhJfCg1TZXRKb2JTdGFycmVkEiMucmV4eGFyLmpvYi52MS5TZXRKb2JTdGFycmVkUmVxdWVzdBokLnJleHhhci5qb2IudjEuU2V0Sm9iU3RhcnJlZFJlc3BvbnNlIgOQAgISZQoPTGlzdFNpbWlsYXJKb2JzEiUucmV4eGFyLmpvYi52MS5MaXN0U2ltaWxhckpvYnNSZXF1ZXN0GiYucmV4eGFyLmpvYi52MS5MaXN0U2ltaWxhckpvYnNSZXNwb25zZSIDkAIBElwKDExpc3RDbHVzdGVycxIiLnJleHhhci5qb2IudjEuTGlzdENsdXN0ZXJzUmVxdWVzdBojLnJleHhhci5qb2IudjEuTGlzdENsdXN0ZXJzUmVzcG9uc2UiA5ACARJiCg5EaXNtaXNzUmVkRmxhZxIkLnJleHhhci5qb2IudjEuRGlzbWlzc1JlZEZsYWdSZXF1ZXN0GiUucmV4eGFyLmpvYi52MS5EaXNtaXNzUmVkRmxhZ1Jlc3BvbnNlIgOQAgISaAoQVW5kaXNtaXNzUmVkRmxhZxImLnJleHhhci5qb2IudjEuVW5kaXNtaXNzUmVkRmxhZ1JlcXVlc3QaJy5yZXh4YXIuam9iLnYxLlVuZGlzbWlzc1JlZEZsYWdSZXNwb25zZSIDkAICQsUBChFjb20ucmV4eGFyLmpvYi52MUIISm9iUHJvdG9QAVpQZ2l0aHViLmNvbS9UaGVKb2tlcnNUaGllZi9yZXh4YXItam9iaHVudGVyL2JhY2tlbmQvZ2VuL3Byb3RvL3JleHhhci9qb2IvdjE7am9idjGiAgNSSliqAg1SZXh4YXIuSm9iLlYxygINUmV4eGFyXEpvYlxWMeICGVJleHhhclxKb2JcVjFcR1BCTWV0YWRhdGHqAg9SZXh4YXI6OkpvYjo6VjFiBnByb3RvMw", [file_google_protobuf_timestamp, file_rexxar_rules_v1_rules]);
 
 /**
  * @generated from message rexxar.job.v1.Job
@@ -725,6 +725,130 @@ export const SimilarJobSchema: GenMessage<SimilarJob> = /*@__PURE__*/
   messageDesc(file_rexxar_job_v1_job, 22);
 
 /**
+ * @generated from message rexxar.job.v1.ListClustersRequest
+ */
+export type ListClustersRequest = Message<"rexxar.job.v1.ListClustersRequest"> & {
+  /**
+   * At most 200 clusters. Zero means 50.
+   *
+   * @generated from field: int32 page_size = 1;
+   */
+  pageSize: number;
+
+  /**
+   * @generated from field: string page_token = 2;
+   */
+  pageToken: string;
+};
+
+/**
+ * Describes the message rexxar.job.v1.ListClustersRequest.
+ * Use `create(ListClustersRequestSchema)` to create a new message.
+ */
+export const ListClustersRequestSchema: GenMessage<ListClustersRequest> = /*@__PURE__*/
+  messageDesc(file_rexxar_job_v1_job, 23);
+
+/**
+ * @generated from message rexxar.job.v1.ListClustersResponse
+ */
+export type ListClustersResponse = Message<"rexxar.job.v1.ListClustersResponse"> & {
+  /**
+   * @generated from field: repeated rexxar.job.v1.Cluster clusters = 1;
+   */
+  clusters: Cluster[];
+
+  /**
+   * @generated from field: string next_page_token = 2;
+   */
+  nextPageToken: string;
+
+  /**
+   * Nothing is computed yet.
+   *
+   * @generated from field: bool pending = 3;
+   */
+  pending: boolean;
+
+  /**
+   * The default Rule Set changed after the computation.
+   *
+   * @generated from field: bool outdated = 4;
+   */
+  outdated: boolean;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp computed_time = 5;
+   */
+  computedTime?: Timestamp | undefined;
+
+  /**
+   * @generated from field: int32 total_cluster_count = 6;
+   */
+  totalClusterCount: number;
+
+  /**
+   * Jobs of the result, those of them that were compared, and those that are in
+   * a cluster.
+   *
+   * @generated from field: int32 job_count = 7;
+   */
+  jobCount: number;
+
+  /**
+   * @generated from field: int32 compared_count = 8;
+   */
+  comparedCount: number;
+
+  /**
+   * @generated from field: int32 clustered_count = 9;
+   */
+  clusteredCount: number;
+};
+
+/**
+ * Describes the message rexxar.job.v1.ListClustersResponse.
+ * Use `create(ListClustersResponseSchema)` to create a new message.
+ */
+export const ListClustersResponseSchema: GenMessage<ListClustersResponse> = /*@__PURE__*/
+  messageDesc(file_rexxar_job_v1_job, 24);
+
+/**
+ * Clusters have no id: the next computation makes other ones.
+ *
+ * @generated from message rexxar.job.v1.Cluster
+ */
+export type Cluster = Message<"rexxar.job.v1.Cluster"> & {
+  /**
+   * The words that set the cluster apart, the most distinctive first.
+   *
+   * @generated from field: repeated string terms = 1;
+   */
+  terms: string[];
+
+  /**
+   * The number of Jobs at the time of the computation.
+   *
+   * @generated from field: int32 size = 2;
+   */
+  size: number;
+
+  /**
+   * A few of the Jobs, the best of the result first. Jobs that are hidden by
+   * now are left out.
+   *
+   * @generated from field: repeated rexxar.job.v1.Job jobs = 3;
+   */
+  jobs: Job[];
+};
+
+/**
+ * Describes the message rexxar.job.v1.Cluster.
+ * Use `create(ClusterSchema)` to create a new message.
+ */
+export const ClusterSchema: GenMessage<Cluster> = /*@__PURE__*/
+  messageDesc(file_rexxar_job_v1_job, 25);
+
+/**
  * @generated from enum rexxar.job.v1.RuleOutcome
  */
 export enum RuleOutcome {
@@ -857,6 +981,17 @@ export const JobService: GenService<{
     methodKind: "unary";
     input: typeof ListSimilarJobsRequestSchema;
     output: typeof ListSimilarJobsResponseSchema;
+  },
+  /**
+   * ListClusters returns the groups of similar Jobs in the default Rule Set's
+   * result, the largest first. It needs embeddings.
+   *
+   * @generated from rpc rexxar.job.v1.JobService.ListClusters
+   */
+  listClusters: {
+    methodKind: "unary";
+    input: typeof ListClustersRequestSchema;
+    output: typeof ListClustersResponseSchema;
   },
   /**
    * @generated from rpc rexxar.job.v1.JobService.DismissRedFlag

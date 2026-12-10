@@ -35,9 +35,12 @@ type Config struct {
 	PollInterval time.Duration
 	Embeddings   bool
 	ModelPath    string
-	LLMProvider  string
-	LLMModel     string
-	LLMBaseURL   string
+	// ClusterSimilarity and ClusterMinSize cut the clusters of similar Jobs.
+	ClusterSimilarity float64
+	ClusterMinSize    int
+	LLMProvider       string
+	LLMModel          string
+	LLMBaseURL        string
 
 	// AccessToken is empty when calls need no token.
 	AccessToken string
@@ -60,6 +63,8 @@ func Load(args []string, lookup func(string) (string, bool), output io.Writer) (
 	flags.DurationVar(&c.PollInterval, "poll-interval", 6*time.Hour, "poll interval of a Company that has none")
 	flags.BoolVar(&c.Embeddings, "embeddings", false, "turn on embeddings (off by default); the first start downloads the model (about 135 MB)")
 	flags.StringVar(&c.ModelPath, "model-path", "", `directory of the embedding model (default "models/bge-small-en-v1.5" next to the database)`)
+	flags.Float64Var(&c.ClusterSimilarity, "cluster-similarity", 0.8, "mean similarity that joins Jobs into a cluster, above 0 and up to 1 (needs embeddings)")
+	flags.IntVar(&c.ClusterMinSize, "cluster-min-size", 3, "smallest number of Jobs in a cluster (needs embeddings)")
 	flags.StringVar(&c.LLMProvider, "llm-provider", "", "LLM provider (not used yet)")
 	flags.StringVar(&c.LLMModel, "llm-model", "", "LLM model (not used yet)")
 	flags.StringVar(&c.LLMBaseURL, "llm-base-url", "", "base URL of the LLM API (not used yet)")
@@ -151,6 +156,13 @@ func (c Config) validate() error {
 	}
 	if c.PollInterval < minPollInterval {
 		return fmt.Errorf("poll-interval: must be %s or more", minPollInterval)
+	}
+	// Written so that NaN fails too.
+	if !(c.ClusterSimilarity > 0 && c.ClusterSimilarity <= 1) {
+		return errors.New("cluster-similarity: must be above 0 and up to 1")
+	}
+	if c.ClusterMinSize < 2 {
+		return errors.New("cluster-min-size: must be 2 or more")
 	}
 	if c.LLMProvider == "" && (c.LLMModel != "" || c.LLMBaseURL != "") {
 		return errors.New("llm-model and llm-base-url need llm-provider")

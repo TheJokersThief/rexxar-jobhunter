@@ -21,6 +21,7 @@ import (
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/ats"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/backup"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/bge"
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/cluster"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/companyapi"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/config"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/embed"
@@ -95,6 +96,10 @@ func run(cfg config.Config) error {
 		AshbyURL:   "https://api.ashbyhq.com",
 	}
 	startWorkers(workCtx, &workers, cfg, db, atsClient)
+	clusters := clusterService(cfg, db)
+	if clusters != nil {
+		workers.Go(func() { clusters.Run(workCtx) })
+	}
 	workers.Go(func() { backups.Run(workCtx, db.Snapshot) })
 	if cfg.Embeddings {
 		embeddings := embedService(cfg, db)
@@ -107,7 +112,7 @@ func run(cfg config.Config) error {
 		return fmt.Errorf("listen: %w", err)
 	}
 	// The Host check needs the address in use: a name can resolve to loopback.
-	handler := localonly.Handler(listener.Addr().String(), routes(cfg, db, atsClient))
+	handler := localonly.Handler(listener.Addr().String(), routes(cfg, db, atsClient, clusters))
 	server := &http.Server{Handler: handler, ReadHeaderTimeout: 10 * time.Second}
 	failed := make(chan error, 1)
 	go func() { failed <- server.Serve(listener) }()
@@ -132,12 +137,12 @@ func run(cfg config.Config) error {
 
 // routes serves the Connect services, which need the token when one is set, and
 // the web UI.
-func routes(cfg config.Config, db *store.Store, atsClient *ats.Client) http.Handler {
+func routes(cfg config.Config, db *store.Store, atsClient *ats.Client, clusters *cluster.Service) http.Handler {
 	var systemOptions []system.Option
 	var jobOptions []jobapi.Option
 	if cfg.Embeddings {
 		systemOptions = append(systemOptions, system.WithEmbeddings())
-		jobOptions = append(jobOptions, jobapi.WithEmbeddings(bge.ID))
+		jobOptions = append(jobOptions, jobapi.WithEmbeddings(bge.ID), jobapi.WithClusters(clusters))
 	}
 	api := http.NewServeMux()
 	api.Handle(system.Handler(version, db, systemOptions...))
@@ -146,6 +151,21 @@ func routes(cfg config.Config, db *store.Store, atsClient *ats.Client) http.Hand
 	api.Handle(rulesetapi.Handler(db))
 	api.Handle(pipelineapi.Handler(db))
 	return access.Handler(cfg.AccessToken, api, webui.Handler(webui.Files()))
+}
+
+// clusterService groups similar Jobs. It is nil when embeddings are off, so
+// that there is no clustering work.
+func clusterService(cfg config.Config, db *store.Store) *cluster.Service {
+	if !cfg.Embeddings {
+		return nil
+	}
+	return &cluster.Service{
+		Store:         db,
+		Model:         bge.ID,
+		Result:        jobapi.DefaultResult(db, bge.ID),
+		MinSimilarity: cfg.ClusterSimilarity,
+		MinSize:       cfg.ClusterMinSize,
+	}
 }
 
 // embedService embeds the Jobs with the local model, which it downloads first

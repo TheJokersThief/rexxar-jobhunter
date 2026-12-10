@@ -13,6 +13,7 @@ import (
 	jobv1 "github.com/TheJokersThief/rexxar-jobhunter/backend/gen/proto/rexxar/job/v1"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/gen/proto/rexxar/job/v1/jobv1connect"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/api"
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/cluster"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/store"
 )
 
@@ -27,6 +28,35 @@ func WithClock(now func() time.Time) Option {
 // WithEmbeddings turns on stars and similarity, with the vectors of model.
 func WithEmbeddings(model string) Option {
 	return func(s *service) { s.model = model }
+}
+
+// WithClusters serves the clusters of similar Jobs. It is for use with
+// WithEmbeddings.
+func WithClusters(clusters *cluster.Service) Option {
+	return func(s *service) { s.clusters = clusters }
+}
+
+// DefaultResult returns a function that gives the ids of the Jobs that the
+// default Rule Set keeps, in the order that the list shows them.
+func DefaultResult(db *store.Store, model string) func(context.Context) ([]int64, error) {
+	return func(ctx context.Context) ([]int64, error) {
+		// A service of its own, so that this result takes no place in the cache.
+		s := &service{db: db, now: time.Now, model: model}
+		request := &jobv1.ListJobsRequest{}
+		set, _, err := s.ruleSet(ctx, request)
+		if err != nil {
+			return nil, err
+		}
+		jobs, err := s.ranked(ctx, set, request)
+		if err != nil {
+			return nil, err
+		}
+		ids := make([]int64, len(jobs))
+		for i, j := range jobs {
+			ids[i] = j.id
+		}
+		return ids, nil
+	}
 }
 
 // Handler returns the route prefix and HTTP handler for JobService.
@@ -44,6 +74,8 @@ type service struct {
 	cache cache
 	// model is empty when embeddings are off.
 	model string
+	// clusters is nil when embeddings are off.
+	clusters *cluster.Service
 }
 
 // checkJob rejects an id that is not the id of a Job.

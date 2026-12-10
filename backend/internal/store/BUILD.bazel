@@ -5,6 +5,7 @@ go_library(
     srcs = [
         "applypoll.go",
         "categories.go",
+        "clusters.go",
         "companies.go",
         "embeddings.go",
         "errors.go",
