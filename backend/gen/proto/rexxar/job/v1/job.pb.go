@@ -658,8 +658,9 @@ type ListJobsResponse struct {
 	RuleSetId int64 `protobuf:"varint,4,opt,name=rule_set_id,json=ruleSetId,proto3" json:"rule_set_id,omitempty"`
 	// Number of New Jobs that match the request, with or without new_only.
 	NewCount int32 `protobuf:"varint,5,opt,name=new_count,json=newCount,proto3" json:"new_count,omitempty"`
-	// When the server listed the Jobs. Give it to MarkRuleSetSeen, so that a Job
-	// that arrives later stays New.
+	// The time that this list reaches: when the newest stored Job was first seen,
+	// or now without Jobs. Give it to MarkRuleSetSeen, so that a Job that arrives
+	// later stays New.
 	ListedTime    *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=listed_time,json=listedTime,proto3" json:"listed_time,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

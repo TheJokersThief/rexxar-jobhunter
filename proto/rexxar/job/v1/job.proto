@@ -159,8 +159,9 @@ message ListJobsResponse {
   int64 rule_set_id = 4;
   // Number of New Jobs that match the request, with or without new_only.
   int32 new_count = 5;
-  // When the server listed the Jobs. Give it to MarkRuleSetSeen, so that a Job
-  // that arrives later stays New.
+  // The time that this list reaches: when the newest stored Job was first seen,
+  // or now without Jobs. Give it to MarkRuleSetSeen, so that a Job that arrives
+  // later stays New.
   google.protobuf.Timestamp listed_time = 6;
 }
 

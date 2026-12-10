@@ -348,8 +348,9 @@ export type ListJobsResponse = Message<"rexxar.job.v1.ListJobsResponse"> & {
   newCount: number;
 
   /**
-   * When the server listed the Jobs. Give it to MarkRuleSetSeen, so that a Job
-   * that arrives later stays New.
+   * The time that this list reaches: when the newest stored Job was first seen,
+   * or now without Jobs. Give it to MarkRuleSetSeen, so that a Job that arrives
+   * later stays New.
    *
    * @generated from field: google.protobuf.Timestamp listed_time = 6;
    */

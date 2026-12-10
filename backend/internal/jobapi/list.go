@@ -49,12 +49,17 @@ func (s *service) ListJobs(
 	if err != nil {
 		return nil, err
 	}
-	listed := s.now()
+	now := s.now()
+	// Read before the list, so that it covers no Job that the list can miss.
+	listed, err := s.listedTime(ctx, now)
+	if err != nil {
+		return nil, api.Internal(ctx, "list jobs", err)
+	}
 	all, err := s.ranked(ctx, set, msg)
 	if err != nil {
 		return nil, err
 	}
-	isNew, err := s.newJobs(ctx, msg, saved, listed)
+	isNew, err := s.newJobs(ctx, msg, saved, now)
 	if err != nil {
 		return nil, api.Internal(ctx, "list jobs", err)
 	}
@@ -105,6 +110,17 @@ func (s *service) ListJobs(
 		res.Jobs = append(res.Jobs, out)
 	}
 	return respond(res)
+}
+
+// listedTime returns the time to mark a list as seen with. A Poll stamps its
+// Jobs when it starts to write them, so a Job that is not committed yet can have
+// a time before now. The newest stored time does not cover such a Job.
+func (s *service) listedTime(ctx context.Context, now time.Time) (time.Time, error) {
+	newest, err := s.db.NewestFirstSeen(ctx)
+	if err != nil || newest.IsZero() || newest.After(now) {
+		return now, err
+	}
+	return newest, nil
 }
 
 // newJobs returns the ids of the New Jobs. A definition has none, because it

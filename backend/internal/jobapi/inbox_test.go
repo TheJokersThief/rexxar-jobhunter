@@ -26,7 +26,8 @@ func TestListJobsNewWithoutARuleSet(t *testing.T) {
 	if all.GetNewCount() != 1 || all.GetTotalCount() != 2 || !all.GetJobs()[0].GetIsNew() || all.GetJobs()[1].GetIsNew() {
 		t.Errorf("all = %v", all)
 	}
-	if !all.GetListedTime().AsTime().Equal(c.now) {
+	// The newest Job, also when it is ignored.
+	if !all.GetListedTime().AsTime().Equal(day(9)) {
 		t.Errorf("listed time = %v", all.GetListedTime().AsTime())
 	}
 	inbox := listReq(t, client, &jobv1.ListJobsRequest{NewOnly: true})
@@ -57,6 +58,28 @@ func TestListJobsNewFollowsTheSeenTime(t *testing.T) {
 	}
 	if res := listReq(t, client, &jobv1.ListJobsRequest{NewOnly: true}); len(res.GetJobs()) != 0 || res.GetNewCount() != 0 {
 		t.Errorf("after done = %v", res)
+	}
+}
+
+// A Poll stamps its Jobs before it commits them.
+func TestListJobsLaterCommitStaysNew(t *testing.T) {
+	db := openStore(t)
+	c := &clock{now: day(10)}
+	client := clockClient(t, db, c)
+	acme := addCompany(t, db, "acme")
+	addJob(t, db, acme, "listed", 7, 0)
+	id := saveSet(t, db, "mine")
+	if err := db.MarkRuleSetSeen(t.Context(), id, day(5)); err != nil {
+		t.Fatal(err)
+	}
+	listed := listReq(t, client, &jobv1.ListJobsRequest{NewOnly: true}).GetListedTime().AsTime()
+	addJob(t, db, acme, "late", 9, 0)
+	if err := db.MarkRuleSetSeen(t.Context(), id, listed); err != nil {
+		t.Fatal(err)
+	}
+	res := listReq(t, client, &jobv1.ListJobsRequest{NewOnly: true})
+	if got := titles(res.GetJobs()); !slices.Equal(got, []string{"late"}) {
+		t.Errorf("new = %q", got)
 	}
 }
 
