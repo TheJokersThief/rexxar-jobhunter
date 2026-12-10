@@ -29,6 +29,7 @@ import (
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/embed"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/jobapi"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/localonly"
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/mcpapi"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/normalize"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/pipelineapi"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/poll"
@@ -149,8 +150,8 @@ func run(cfg config.Config) error {
 	return nil
 }
 
-// routes serves the Connect services, which need the token when one is set, and
-// the web UI.
+// routes serves the Connect services and the MCP endpoint, which need the token
+// when one is set, and the web UI.
 func routes(cfg config.Config, db *store.Store, atsClient *ats.Client, clusters *cluster.Service, assessor *assess.Service) http.Handler {
 	var systemOptions []system.Option
 	var jobOptions []jobapi.Option
@@ -173,6 +174,9 @@ func routes(cfg config.Config, db *store.Store, atsClient *ats.Client, clusters 
 	api.Handle(jobapi.Handler(db, jobOptions...))
 	api.Handle(rulesetapi.Handler(db))
 	api.Handle(pipelineapi.Handler(db))
+	if cfg.MCP {
+		api.Handle(mcpapi.Handler(db, api, version))
+	}
 	return access.Handler(cfg.AccessToken, api, webui.Handler(webui.Files()))
 }
 

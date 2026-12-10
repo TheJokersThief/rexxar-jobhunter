@@ -1,0 +1,39 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "mcpapi",
+    srcs = [
+        "describe.go",
+        "mcpapi.go",
+        "tools.go",
+    ],
+    importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/internal/mcpapi",
+    visibility = ["//backend:__subpackages__"],
+    deps = [
+        "//backend/internal/store",
+        "@com_github_modelcontextprotocol_go_sdk//mcp",
+    ],
+)
+
+go_test(
+    name = "mcpapi_test",
+    srcs = ["mcpapi_test.go"],
+    data = ["//:GLOSSARY.md"],
+    deps = [
+        ":mcpapi",
+        "//backend/gen/proto/rexxar/rules/v1:rules",
+        "//backend/gen/proto/rexxar/ruleset/v1:ruleset",
+        "//backend/gen/proto/rexxar/ruleset/v1/rulesetv1connect",
+        "//backend/internal/assessapi",
+        "//backend/internal/ats",
+        "//backend/internal/companyapi",
+        "//backend/internal/jobapi",
+        "//backend/internal/pipelineapi",
+        "//backend/internal/rulesetapi",
+        "//backend/internal/store",
+        "@com_connectrpc_connect//:connect",
+        "@com_github_modelcontextprotocol_go_sdk//mcp",
+        "@org_golang_google_protobuf//reflect/protoreflect",
+        "@org_golang_google_protobuf//reflect/protoregistry",
+    ],
+)

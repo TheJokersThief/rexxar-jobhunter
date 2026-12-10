@@ -18,6 +18,7 @@ go_library(
         "pipeline.go",
         "pollinfo.go",
         "pollstatus.go",
+        "readonly.go",
         "rulesets.go",
         "store.go",
         "workitems.go",
@@ -41,7 +42,9 @@ go_library(
         "//backend/internal/rules",
         "@com_github_pressly_goose_v3//:goose",
         "@org_golang_google_protobuf//encoding/protojson",
+        "@org_modernc_libc//:libc",
         "@org_modernc_sqlite//:sqlite",
+        "@org_modernc_sqlite//lib",
     ],
 )
 
@@ -61,6 +64,7 @@ go_test(
         "overrides_test.go",
         "pollinfo_test.go",
         "pollstatus_test.go",
+        "readonly_test.go",
         "rulesets_test.go",
         "store_test.go",
         "workitems_test.go",

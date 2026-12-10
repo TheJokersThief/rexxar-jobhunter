@@ -22,6 +22,7 @@ var migrations embed.FS
 
 // Store is an open, fully migrated database.
 type Store struct {
+	path     string // Absolute.
 	conn     *sql.DB
 	queries  *db.Queries
 	provider *goose.Provider
@@ -67,6 +68,7 @@ func OpenWithBackup(ctx context.Context, path string, before BeforeMigrate) (*St
 		_ = conn.Close()
 		return nil, err
 	}
+	s.path = abs
 	return s, nil
 }
 

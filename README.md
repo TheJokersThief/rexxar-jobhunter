@@ -44,6 +44,7 @@ Set these with a flag or an environment variable. A variable overrides its flag.
 | `-llm-model`          | `REXXAR_LLM_MODEL`          |                  | The model of the provider.                                                     |
 | `-llm-base-url`       | `REXXAR_LLM_BASE_URL`       |                  | The base URL of the LLM API. Necessary for `openai`.                           |
 | `-llm-run-cap`        | `REXXAR_LLM_RUN_CAP`        | `20`             | The largest number of Jobs that one run can have waiting, from 1 to 500.       |
+| `-mcp`                | `REXXAR_MCP`                | `false`          | Enables the MCP endpoint. See [MCP](#mcp).                                     |
 
 Write a boolean flag as `-embeddings` or `-embeddings=false`.
 
@@ -113,6 +114,29 @@ The server sends only the Job text and your Goals to the provider. Each call cos
 A job posting can contain text that tries to control the model. The server marks the posting as data, gives the model no tools, and removes each Red Flag whose quote is not in the posting. These steps decrease the risk but cannot remove it. Read the posting before you trust an Assessment.
 
 If you turn assessment off again, the waiting runs are removed. The Goals, the Red Flags and the work modes stay in the database.
+
+## MCP
+
+An AI client can use your job data through the [Model Context Protocol](https://modelcontextprotocol.io/). It is off by default. Start the server with the flag or the variable:
+
+```sh
+rexxar-server -mcp
+```
+
+The endpoint is `http://127.0.0.1:8080/mcp` (Streamable HTTP). For example, in Claude Code:
+
+```sh
+claude mcp add --transport http rexxar http://127.0.0.1:8080/mcp
+```
+
+If you set an access token, the client must send it as `Authorization: Bearer <token>`. In Claude Code, add `--header "Authorization: Bearer $REXXAR_ACCESS_TOKEN"`.
+
+- **Questions:** `describe_data` gives the tables and the terms. `query` runs one read-only SQL statement, with limits of 1000 rows, 1 MiB and 10 seconds. `list_jobs` gives Jobs with their Scores, which the database does not store.
+- **Changes:** the other tools read and change Rule Sets, Goals, Companies, Jobs and the queue. They apply the same checks as the web UI. `assess_job` and `assess_rule_set` spend money at your LLM provider, and `-llm-run-cap` applies to them.
+
+Trend answers have limits. The server does not keep reopen history, Score history or the poll success rate. The first Poll of a Company makes all its Jobs look new on that day.
+
+A job description is text from another person. It can contain instructions that try to make your AI client change your data. Your client can ask you before it uses a tool that makes changes: keep that approval on.
 
 ## Access
 

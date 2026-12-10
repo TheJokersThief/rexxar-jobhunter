@@ -37,6 +37,8 @@ type Config struct {
 	PollInterval time.Duration
 	Embeddings   bool
 	ModelPath    string
+	// MCP serves the Model Context Protocol at /mcp.
+	MCP bool
 	// ClusterSimilarity and ClusterMinSize cut the clusters of similar Jobs.
 	ClusterSimilarity float64
 	ClusterMinSize    int
@@ -67,6 +69,7 @@ func Load(args []string, lookup func(string) (string, bool), output io.Writer) (
 	flags.DurationVar(&c.PollInterval, "poll-interval", 6*time.Hour, "poll interval of a Company that has none")
 	flags.BoolVar(&c.Embeddings, "embeddings", false, "turn on embeddings (off by default); the first start downloads the model (about 135 MB)")
 	flags.StringVar(&c.ModelPath, "model-path", "", `directory of the embedding model (default "models/bge-small-en-v1.5" next to the database)`)
+	flags.BoolVar(&c.MCP, "mcp", false, "serve MCP at /mcp (off by default)")
 	flags.Float64Var(&c.ClusterSimilarity, "cluster-similarity", 0.8, "mean similarity that joins Jobs into a cluster, above 0 and up to 1 (needs embeddings)")
 	flags.IntVar(&c.ClusterMinSize, "cluster-min-size", 3, "smallest number of Jobs in a cluster (needs embeddings)")
 	flags.StringVar(&c.LLMProvider, "llm-provider", "", `LLM that assesses Jobs: "anthropic" or "openai" (off by default; needs -llm-model)`)
