@@ -36,8 +36,8 @@ function Outcome({ assessment }: { assessment: Assessment }) {
   );
 }
 
-// The Job shows the Red Flags and the work mode of a run, so it loads again when
-// the run ends.
+// The Job shows the Red Flags and the work mode of a run, and a row of the list
+// shows its Fit too, so both load again when the run ends.
 function useReloadJobAfterRun(queued: boolean) {
   const queryClient = useQueryClient();
   const waited = useRef(false);
@@ -46,6 +46,12 @@ function useReloadJobAfterRun(queued: boolean) {
       void queryClient.invalidateQueries({
         queryKey: createConnectQueryKey({
           schema: JobService.method.getJob,
+          cardinality: "finite",
+        }),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: createConnectQueryKey({
+          schema: JobService.method.listJobs,
           cardinality: "finite",
         }),
       });
