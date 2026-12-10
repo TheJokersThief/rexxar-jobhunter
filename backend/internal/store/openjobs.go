@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"math"
 	"strings"
 	"time"
 
@@ -43,6 +44,17 @@ type JobFilter struct {
 	Closed            bool
 	Ignored           bool
 	DisabledCompanies bool
+	// ID keeps only the Job with this id. Zero keeps every Job.
+	ID int64
+}
+
+// args gives the parameters of jobFilter.
+func (f JobFilter) args() []any {
+	first, last := f.ID, f.ID
+	if f.ID == 0 {
+		last = math.MaxInt64
+	}
+	return []any{f.Closed, f.Ignored, f.DisabledCompanies, first, last}
 }
 
 // sourceRank puts the sources of a value in order of trust: the board, an LLM
@@ -64,10 +76,11 @@ const jobTables = ` FROM jobs j
 	JOIN companies c ON c.id = j.company_id
 	LEFT JOIN job_overrides o ON o.job_id = j.id `
 
-// The parameters are the three fields of JobFilter.
+// The parameters are those that JobFilter.args gives.
 const jobFilter = ` WHERE (?1 OR j.state = 'open')
 	AND (?2 OR COALESCE(o.ignored, 0) = 0)
-	AND (?3 OR c.enabled = 1) `
+	AND (?3 OR c.enabled = 1)
+	AND j.id BETWEEN ?4 AND ?5 `
 
 // DataVersion returns a number that moves when anything that a Job list shows
 // changes.
@@ -116,7 +129,7 @@ func (s *Store) NewestFirstSeen(ctx context.Context) (time.Time, error) {
 // in no particular order. It runs one query for the Jobs, one for their
 // locations and one for their Red Flags.
 func (s *Store) ScoringJobs(ctx context.Context, f JobFilter) ([]rules.Job, error) {
-	args := []any{f.Closed, f.Ignored, f.DisabledCompanies}
+	args := f.args()
 	var out []rules.Job
 	index := map[int64]int{}
 	err := s.each(ctx, `SELECT j.id, j.title, j.salary_min, j.salary_max, j.salary_currency, j.salary_period,

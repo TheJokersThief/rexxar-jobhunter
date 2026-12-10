@@ -38,6 +38,7 @@ go_test(
         "e2e_test.go",
         "inbox_test.go",
         "jobapi_test.go",
+        "matches_test.go",
         "scoring_test.go",
         "similar_test.go",
     ],

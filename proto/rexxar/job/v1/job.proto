@@ -72,10 +72,11 @@ message Job {
   string work_mode = 14;
   // The flags that the user did not dismiss, the most severe first.
   repeated RedFlag red_flags = 15;
-  // The sum of the weights of the Rules that applied.
+  // The sum of the weights of the Rules that applied. Only ListJobs and GetJob
+  // set it.
   int64 score = 16;
-  // One entry for each Rule, in the order of the Rule Set. Only ListJobs sets
-  // it.
+  // One entry for each Rule, in the order of the Rule Set. Only ListJobs and
+  // GetJob set it.
   repeated RuleMatch matches = 17;
   // First seen after the saved Rule Set was last marked as seen. When no Rule
   // Set is saved, first seen in the last 3 days. Only ListJobs sets it, and not
@@ -167,6 +168,9 @@ message ListJobsResponse {
 
 message GetJobRequest {
   int64 id = 1;
+  // The saved Rule Set that scores the Job. Zero means the default one. When
+  // it is gone or does not load, the Job comes without a Score.
+  int64 rule_set_id = 2;
 }
 
 message GetJobResponse {
@@ -178,6 +182,10 @@ message GetJobResponse {
   repeated JobRedFlag red_flags = 4;
   // Oldest first. At most the newest 50.
   repeated SnapshotEntry snapshots = 5;
+  // The Rule Set that gave job.score and job.matches. Zero when none did.
+  int64 rule_set_id = 6;
+  // The Rules of that Rule Set, in the order of job.matches.
+  repeated rexxar.rules.v1.Rule rules = 7;
 }
 
 // Category is the effective value of a Job on one dimension.

@@ -251,14 +251,7 @@ func (s *service) ranked(ctx context.Context, set *rulesv1.RuleSet, msg *jobv1.L
 	out := &result{key: key, version: version, made: now, jobs: make([]ranked, len(results))}
 	out.cells = len(results) * (len(set.GetRules()) + 1)
 	for i, r := range results {
-		matches := make([]byte, len(r.Matches))
-		for k, m := range r.Matches {
-			matches[k] = byte(m.Outcome) //nolint:gosec // There are three outcomes.
-			if m.Applied {
-				matches[k] |= appliedBit
-			}
-		}
-		out.jobs[i] = ranked{id: r.Job.ID, score: r.Score, matches: matches}
+		out.jobs[i] = ranked{id: r.Job.ID, score: r.Score, matches: pack(r.Matches)}
 	}
 	s.cache.put(out)
 	return out.jobs, nil
@@ -277,6 +270,18 @@ func sortBy(order jobv1.JobSort, results []rules.Result) {
 			return cmp.Or(strings.Compare(strings.ToLower(a.Job.Title), strings.ToLower(b.Job.Title)), newest(a, b))
 		})
 	}
+}
+
+// pack keeps one byte of each match: the outcome, and the applied bit.
+func pack(matches []rules.Match) []byte {
+	out := make([]byte, len(matches))
+	for i, m := range matches {
+		out[i] = byte(m.Outcome) //nolint:gosec // There are three outcomes.
+		if m.Applied {
+			out[i] |= appliedBit
+		}
+	}
+	return out
 }
 
 var outcomes = map[rules.Outcome]jobv1.RuleOutcome{

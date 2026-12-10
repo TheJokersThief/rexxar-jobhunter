@@ -144,8 +144,8 @@ func (s *Store) Vector(ctx context.Context, model string, jobID int64) ([]float3
 // and has one of model.
 func (s *Store) EachVector(ctx context.Context, model string, f JobFilter, visit func(jobID int64, vector []float32)) error {
 	err := s.each(ctx, `SELECT j.id, e.vector`+jobTables+
-		`JOIN job_embeddings e ON e.job_id = j.id AND e.model = ?4`+jobFilter,
-		[]any{f.Closed, f.Ignored, f.DisabledCompanies, model}, func(rows *sql.Rows) error {
+		`JOIN job_embeddings e ON e.job_id = j.id AND e.model = ?6`+jobFilter,
+		append(f.args(), model), func(rows *sql.Rows) error {
 			var id int64
 			var blob []byte
 			if err := rows.Scan(&id, &blob); err != nil {

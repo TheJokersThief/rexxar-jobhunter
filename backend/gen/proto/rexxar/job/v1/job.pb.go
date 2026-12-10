@@ -157,10 +157,11 @@ type Job struct {
 	WorkMode string `protobuf:"bytes,14,opt,name=work_mode,json=workMode,proto3" json:"work_mode,omitempty"`
 	// The flags that the user did not dismiss, the most severe first.
 	RedFlags []*RedFlag `protobuf:"bytes,15,rep,name=red_flags,json=redFlags,proto3" json:"red_flags,omitempty"`
-	// The sum of the weights of the Rules that applied.
+	// The sum of the weights of the Rules that applied. Only ListJobs and GetJob
+	// set it.
 	Score int64 `protobuf:"varint,16,opt,name=score,proto3" json:"score,omitempty"`
-	// One entry for each Rule, in the order of the Rule Set. Only ListJobs sets
-	// it.
+	// One entry for each Rule, in the order of the Rule Set. Only ListJobs and
+	// GetJob set it.
 	Matches []*RuleMatch `protobuf:"bytes,17,rep,name=matches,proto3" json:"matches,omitempty"`
 	// First seen after the saved Rule Set was last marked as seen. When no Rule
 	// Set is saved, first seen in the last 3 days. Only ListJobs sets it, and not
@@ -739,8 +740,11 @@ func (x *ListJobsResponse) GetListedTime() *timestamppb.Timestamp {
 }
 
 type GetJobRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	// The saved Rule Set that scores the Job. Zero means the default one. When
+	// it is gone or does not load, the Job comes without a Score.
+	RuleSetId     int64 `protobuf:"varint,2,opt,name=rule_set_id,json=ruleSetId,proto3" json:"rule_set_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -782,6 +786,13 @@ func (x *GetJobRequest) GetId() int64 {
 	return 0
 }
 
+func (x *GetJobRequest) GetRuleSetId() int64 {
+	if x != nil {
+		return x.RuleSetId
+	}
+	return 0
+}
+
 type GetJobResponse struct {
 	state       protoimpl.MessageState `protogen:"open.v1"`
 	Job         *Job                   `protobuf:"bytes,1,opt,name=job,proto3" json:"job,omitempty"`
@@ -791,7 +802,11 @@ type GetJobResponse struct {
 	// All flags, dismissed or not, the most severe first.
 	RedFlags []*JobRedFlag `protobuf:"bytes,4,rep,name=red_flags,json=redFlags,proto3" json:"red_flags,omitempty"`
 	// Oldest first. At most the newest 50.
-	Snapshots     []*SnapshotEntry `protobuf:"bytes,5,rep,name=snapshots,proto3" json:"snapshots,omitempty"`
+	Snapshots []*SnapshotEntry `protobuf:"bytes,5,rep,name=snapshots,proto3" json:"snapshots,omitempty"`
+	// The Rule Set that gave job.score and job.matches. Zero when none did.
+	RuleSetId int64 `protobuf:"varint,6,opt,name=rule_set_id,json=ruleSetId,proto3" json:"rule_set_id,omitempty"`
+	// The Rules of that Rule Set, in the order of job.matches.
+	Rules         []*v1.Rule `protobuf:"bytes,7,rep,name=rules,proto3" json:"rules,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -857,6 +872,20 @@ func (x *GetJobResponse) GetRedFlags() []*JobRedFlag {
 func (x *GetJobResponse) GetSnapshots() []*SnapshotEntry {
 	if x != nil {
 		return x.Snapshots
+	}
+	return nil
+}
+
+func (x *GetJobResponse) GetRuleSetId() int64 {
+	if x != nil {
+		return x.RuleSetId
+	}
+	return 0
+}
+
+func (x *GetJobResponse) GetRules() []*v1.Rule {
+	if x != nil {
+		return x.Rules
 	}
 	return nil
 }
@@ -1933,9 +1962,10 @@ const file_rexxar_job_v1_job_proto_rawDesc = "" +
 	"\vrule_set_id\x18\x04 \x01(\x03R\truleSetId\x12\x1b\n" +
 	"\tnew_count\x18\x05 \x01(\x05R\bnewCount\x12;\n" +
 	"\vlisted_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"listedTime\"\x1f\n" +
+	"listedTime\"?\n" +
 	"\rGetJobRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x03R\x02id\"\x85\x02\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1e\n" +
+	"\vrule_set_id\x18\x02 \x01(\x03R\truleSetId\"\xd2\x02\n" +
 	"\x0eGetJobResponse\x12$\n" +
 	"\x03job\x18\x01 \x01(\v2\x12.rexxar.job.v1.JobR\x03job\x12 \n" +
 	"\vdescription\x18\x02 \x01(\tR\vdescription\x127\n" +
@@ -1943,7 +1973,9 @@ const file_rexxar_job_v1_job_proto_rawDesc = "" +
 	"categories\x18\x03 \x03(\v2\x17.rexxar.job.v1.CategoryR\n" +
 	"categories\x126\n" +
 	"\tred_flags\x18\x04 \x03(\v2\x19.rexxar.job.v1.JobRedFlagR\bredFlags\x12:\n" +
-	"\tsnapshots\x18\x05 \x03(\v2\x1c.rexxar.job.v1.SnapshotEntryR\tsnapshots\"z\n" +
+	"\tsnapshots\x18\x05 \x03(\v2\x1c.rexxar.job.v1.SnapshotEntryR\tsnapshots\x12\x1e\n" +
+	"\vrule_set_id\x18\x06 \x01(\x03R\truleSetId\x12+\n" +
+	"\x05rules\x18\a \x03(\v2\x15.rexxar.rules.v1.RuleR\x05rules\"z\n" +
 	"\bCategory\x12@\n" +
 	"\tdimension\x18\x01 \x01(\x0e2\".rexxar.rules.v1.CategoryDimensionR\tdimension\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value\x12\x16\n" +
@@ -2074,7 +2106,8 @@ var file_rexxar_job_v1_job_proto_goTypes = []any{
 	(*Cluster)(nil),                  // 27: rexxar.job.v1.Cluster
 	(*timestamppb.Timestamp)(nil),    // 28: google.protobuf.Timestamp
 	(*v1.RuleSet)(nil),               // 29: rexxar.rules.v1.RuleSet
-	(v1.CategoryDimension)(0),        // 30: rexxar.rules.v1.CategoryDimension
+	(*v1.Rule)(nil),                  // 30: rexxar.rules.v1.Rule
+	(v1.CategoryDimension)(0),        // 31: rexxar.rules.v1.CategoryDimension
 }
 var file_rexxar_job_v1_job_proto_depIdxs = []int32{
 	28, // 0: rexxar.job.v1.Job.first_seen_time:type_name -> google.protobuf.Timestamp
@@ -2090,37 +2123,38 @@ var file_rexxar_job_v1_job_proto_depIdxs = []int32{
 	9,  // 10: rexxar.job.v1.GetJobResponse.categories:type_name -> rexxar.job.v1.Category
 	10, // 11: rexxar.job.v1.GetJobResponse.red_flags:type_name -> rexxar.job.v1.JobRedFlag
 	11, // 12: rexxar.job.v1.GetJobResponse.snapshots:type_name -> rexxar.job.v1.SnapshotEntry
-	30, // 13: rexxar.job.v1.Category.dimension:type_name -> rexxar.rules.v1.CategoryDimension
-	4,  // 14: rexxar.job.v1.JobRedFlag.flag:type_name -> rexxar.job.v1.RedFlag
-	28, // 15: rexxar.job.v1.SnapshotEntry.fetched_time:type_name -> google.protobuf.Timestamp
-	24, // 16: rexxar.job.v1.ListSimilarJobsResponse.jobs:type_name -> rexxar.job.v1.SimilarJob
-	2,  // 17: rexxar.job.v1.SimilarJob.job:type_name -> rexxar.job.v1.Job
-	27, // 18: rexxar.job.v1.ListClustersResponse.clusters:type_name -> rexxar.job.v1.Cluster
-	28, // 19: rexxar.job.v1.ListClustersResponse.computed_time:type_name -> google.protobuf.Timestamp
-	2,  // 20: rexxar.job.v1.Cluster.jobs:type_name -> rexxar.job.v1.Job
-	5,  // 21: rexxar.job.v1.JobService.ListJobs:input_type -> rexxar.job.v1.ListJobsRequest
-	7,  // 22: rexxar.job.v1.JobService.GetJob:input_type -> rexxar.job.v1.GetJobRequest
-	12, // 23: rexxar.job.v1.JobService.SetJobIgnored:input_type -> rexxar.job.v1.SetJobIgnoredRequest
-	14, // 24: rexxar.job.v1.JobService.SetJobWorkMode:input_type -> rexxar.job.v1.SetJobWorkModeRequest
-	20, // 25: rexxar.job.v1.JobService.SetJobStarred:input_type -> rexxar.job.v1.SetJobStarredRequest
-	22, // 26: rexxar.job.v1.JobService.ListSimilarJobs:input_type -> rexxar.job.v1.ListSimilarJobsRequest
-	25, // 27: rexxar.job.v1.JobService.ListClusters:input_type -> rexxar.job.v1.ListClustersRequest
-	16, // 28: rexxar.job.v1.JobService.DismissRedFlag:input_type -> rexxar.job.v1.DismissRedFlagRequest
-	18, // 29: rexxar.job.v1.JobService.UndismissRedFlag:input_type -> rexxar.job.v1.UndismissRedFlagRequest
-	6,  // 30: rexxar.job.v1.JobService.ListJobs:output_type -> rexxar.job.v1.ListJobsResponse
-	8,  // 31: rexxar.job.v1.JobService.GetJob:output_type -> rexxar.job.v1.GetJobResponse
-	13, // 32: rexxar.job.v1.JobService.SetJobIgnored:output_type -> rexxar.job.v1.SetJobIgnoredResponse
-	15, // 33: rexxar.job.v1.JobService.SetJobWorkMode:output_type -> rexxar.job.v1.SetJobWorkModeResponse
-	21, // 34: rexxar.job.v1.JobService.SetJobStarred:output_type -> rexxar.job.v1.SetJobStarredResponse
-	23, // 35: rexxar.job.v1.JobService.ListSimilarJobs:output_type -> rexxar.job.v1.ListSimilarJobsResponse
-	26, // 36: rexxar.job.v1.JobService.ListClusters:output_type -> rexxar.job.v1.ListClustersResponse
-	17, // 37: rexxar.job.v1.JobService.DismissRedFlag:output_type -> rexxar.job.v1.DismissRedFlagResponse
-	19, // 38: rexxar.job.v1.JobService.UndismissRedFlag:output_type -> rexxar.job.v1.UndismissRedFlagResponse
-	30, // [30:39] is the sub-list for method output_type
-	21, // [21:30] is the sub-list for method input_type
-	21, // [21:21] is the sub-list for extension type_name
-	21, // [21:21] is the sub-list for extension extendee
-	0,  // [0:21] is the sub-list for field type_name
+	30, // 13: rexxar.job.v1.GetJobResponse.rules:type_name -> rexxar.rules.v1.Rule
+	31, // 14: rexxar.job.v1.Category.dimension:type_name -> rexxar.rules.v1.CategoryDimension
+	4,  // 15: rexxar.job.v1.JobRedFlag.flag:type_name -> rexxar.job.v1.RedFlag
+	28, // 16: rexxar.job.v1.SnapshotEntry.fetched_time:type_name -> google.protobuf.Timestamp
+	24, // 17: rexxar.job.v1.ListSimilarJobsResponse.jobs:type_name -> rexxar.job.v1.SimilarJob
+	2,  // 18: rexxar.job.v1.SimilarJob.job:type_name -> rexxar.job.v1.Job
+	27, // 19: rexxar.job.v1.ListClustersResponse.clusters:type_name -> rexxar.job.v1.Cluster
+	28, // 20: rexxar.job.v1.ListClustersResponse.computed_time:type_name -> google.protobuf.Timestamp
+	2,  // 21: rexxar.job.v1.Cluster.jobs:type_name -> rexxar.job.v1.Job
+	5,  // 22: rexxar.job.v1.JobService.ListJobs:input_type -> rexxar.job.v1.ListJobsRequest
+	7,  // 23: rexxar.job.v1.JobService.GetJob:input_type -> rexxar.job.v1.GetJobRequest
+	12, // 24: rexxar.job.v1.JobService.SetJobIgnored:input_type -> rexxar.job.v1.SetJobIgnoredRequest
+	14, // 25: rexxar.job.v1.JobService.SetJobWorkMode:input_type -> rexxar.job.v1.SetJobWorkModeRequest
+	20, // 26: rexxar.job.v1.JobService.SetJobStarred:input_type -> rexxar.job.v1.SetJobStarredRequest
+	22, // 27: rexxar.job.v1.JobService.ListSimilarJobs:input_type -> rexxar.job.v1.ListSimilarJobsRequest
+	25, // 28: rexxar.job.v1.JobService.ListClusters:input_type -> rexxar.job.v1.ListClustersRequest
+	16, // 29: rexxar.job.v1.JobService.DismissRedFlag:input_type -> rexxar.job.v1.DismissRedFlagRequest
+	18, // 30: rexxar.job.v1.JobService.UndismissRedFlag:input_type -> rexxar.job.v1.UndismissRedFlagRequest
+	6,  // 31: rexxar.job.v1.JobService.ListJobs:output_type -> rexxar.job.v1.ListJobsResponse
+	8,  // 32: rexxar.job.v1.JobService.GetJob:output_type -> rexxar.job.v1.GetJobResponse
+	13, // 33: rexxar.job.v1.JobService.SetJobIgnored:output_type -> rexxar.job.v1.SetJobIgnoredResponse
+	15, // 34: rexxar.job.v1.JobService.SetJobWorkMode:output_type -> rexxar.job.v1.SetJobWorkModeResponse
+	21, // 35: rexxar.job.v1.JobService.SetJobStarred:output_type -> rexxar.job.v1.SetJobStarredResponse
+	23, // 36: rexxar.job.v1.JobService.ListSimilarJobs:output_type -> rexxar.job.v1.ListSimilarJobsResponse
+	26, // 37: rexxar.job.v1.JobService.ListClusters:output_type -> rexxar.job.v1.ListClustersResponse
+	17, // 38: rexxar.job.v1.JobService.DismissRedFlag:output_type -> rexxar.job.v1.DismissRedFlagResponse
+	19, // 39: rexxar.job.v1.JobService.UndismissRedFlag:output_type -> rexxar.job.v1.UndismissRedFlagResponse
+	31, // [31:40] is the sub-list for method output_type
+	22, // [22:31] is the sub-list for method input_type
+	22, // [22:22] is the sub-list for extension type_name
+	22, // [22:22] is the sub-list for extension extendee
+	0,  // [0:22] is the sub-list for field type_name
 }
 
 func init() { file_rexxar_job_v1_job_proto_init() }
