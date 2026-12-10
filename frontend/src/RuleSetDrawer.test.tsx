@@ -178,12 +178,15 @@ test("previews an edited Rule only after the debounce", async () => {
 
 test("keeps the previous results while the preview loads", async () => {
   let release = () => {};
+  // Made before the request, because "Updating…" can show before the request
+  // reaches the backend. A release at that time must not be lost.
+  const hold = new Promise<void>((resolve) => {
+    release = resolve;
+  });
   renderApp({
     listJobs: async (request) => {
       if (request.ruleSet.case === "definition") {
-        await new Promise<void>((resolve) => {
-          release = resolve;
-        });
+        await hold;
         return { jobs: [{ id: 2n, title: "Preview Job" }], totalCount: 1 };
       }
       return { jobs: [{ id: 1n, title: "Saved Job" }], totalCount: 1, ruleSetId: 1n };
@@ -354,7 +357,8 @@ test("creates the first Rule Set from an unsaved one", async () => {
   click("Save");
 
   await screen.findByRole("option", { name: "First (default)" });
-  expect(location).toBe("?rules=9");
+  // The router applies a URL change in a transition, which can be later than the list.
+  await waitFor(() => expect(location).toBe("?rules=9"));
 });
 
 const two = () => [
@@ -385,8 +389,12 @@ test("deletes a Rule Set after a confirmation", async () => {
   confirm.mockReturnValue(true);
   click("Delete Rule Set");
 
-  await waitFor(() => expect(screen.queryByRole("option", { name: "Other" })).toBeNull());
-  expect(location).toBe("");
+  // The router applies a URL change in a transition. This backend answers with no
+  // network delay, so the new list can show before the new URL.
+  await waitFor(() => {
+    expect(screen.queryByRole("option", { name: "Other" })).toBeNull();
+    expect(location).toBe("");
+  });
 });
 
 test("shows a Rule Set that does not load, and deletes it", async () => {
