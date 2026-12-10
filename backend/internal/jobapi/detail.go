@@ -80,13 +80,11 @@ func (s *service) categories(ctx context.Context, job store.ListedJob, company s
 	if err != nil {
 		return nil, err
 	}
-	// The order of precedence among the sources.
+	// The candidates of a dimension come with the most trusted first.
 	best := func(dimension string) (value, source string) {
-		for _, from := range []string{"ats", "llm", "keyword"} {
-			for _, c := range candidates {
-				if c.Dimension == dimension && c.Source == from {
-					return c.Value, from
-				}
+		for _, c := range candidates {
+			if c.Dimension == dimension {
+				return c.Value, c.Source
 			}
 		}
 		return "unknown", ""

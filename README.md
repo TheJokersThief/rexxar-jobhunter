@@ -102,6 +102,8 @@ To use it:
 1. Open the Assess screen and write your Goals.
 2. Assess one Job from its page, or assess the Jobs that pass a Rule Set from the Assess screen.
 
+The work mode of an Assessment replaces the one that the server found from keywords only if the model is at least 80% sure, or if the keywords found none. The job board and your own choice always win.
+
 The server assesses only when you ask. A run does not queue more Jobs while the number of waiting Jobs is at `-llm-run-cap`. It skips Jobs that have a current Assessment.
 
 An Assessment is "out of date" if the model, the prompt, your Goals or the Job changed after the run. If a run fails five times, the Assessment shows the reason and a Retry button.

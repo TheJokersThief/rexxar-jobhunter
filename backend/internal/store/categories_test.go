@@ -47,9 +47,33 @@ func TestJobsByIDWorkModePrecedence(t *testing.T) {
 	if got := mode(); got != "remote" {
 		t.Errorf("keyword: %q", got)
 	}
-	save(candidate("keyword", "remote"), candidate("llm", "hybrid"))
+	assess := func(confidence float64) {
+		t.Helper()
+		a := store.Assessment{JobID: res.JobID, Fit: "ok", WorkMode: "hybrid", Confidence: confidence}
+		if err := s.SaveAssessment(t.Context(), a, nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	shown := func() string {
+		t.Helper()
+		got, err := s.JobCandidates(t.Context(), res.JobID)
+		if err != nil || len(got) == 0 {
+			t.Fatalf("candidates = %+v, %v", got, err)
+		}
+		return got[0].Source
+	}
+	assess(0.79)
+	if got := mode(); got != "remote" || shown() != "keyword" {
+		t.Errorf("unsure llm below keyword: %q from %q", got, shown())
+	}
+	save()
 	if got := mode(); got != "hybrid" {
-		t.Errorf("llm over keyword: %q", got)
+		t.Errorf("unsure llm alone: %q", got)
+	}
+	save(candidate("keyword", "remote"))
+	assess(0.8)
+	if got := mode(); got != "hybrid" || shown() != "llm" {
+		t.Errorf("sure llm over keyword: %q from %q", got, shown())
 	}
 	// The normalizer replaces its own sources and keeps the llm value.
 	save(candidate("keyword", "remote"), candidate("ats", "onsite"))
