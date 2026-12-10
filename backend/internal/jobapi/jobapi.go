@@ -128,6 +128,7 @@ func toProto(j store.ListedJob) *jobv1.Job {
 		Ignored:         j.Ignored,
 		CompanyDisabled: j.CompanyDisabled,
 		Starred:         j.Starred,
+		Fit:             j.Fit,
 	}
 }
 

@@ -10,6 +10,7 @@ import { InboxLink } from "./InboxLink";
 import { InboxRoute } from "./InboxPage";
 import { JobDetailPage } from "./JobDetailPage";
 import { JobsPage } from "./JobsPage";
+import { Mark } from "./marks";
 import { PipelinePage } from "./PipelinePage";
 import type { Draft } from "./RuleSetDrawer";
 import { ShortlistPage } from "./ShortlistPage";
@@ -38,6 +39,7 @@ export function App() {
       <header className="header">
         <h1 className="brand">
           <Anchor component={Link} to="/" inherit c="inherit" underline="never">
+            <Mark />
             Rexxar Jobhunter
           </Anchor>
         </h1>

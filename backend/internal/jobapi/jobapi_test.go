@@ -240,3 +240,18 @@ func TestListJobsWorkModeAndRedFlags(t *testing.T) {
 		t.Errorf("flag = %v", f)
 	}
 }
+
+func TestListJobsCarriesTheFit(t *testing.T) {
+	db := openStore(t)
+	c := addCompany(t, db, "Acme")
+	assessed := addJob(t, db, c, "Assessed", 2, 0)
+	addJob(t, db, c, "Not assessed", 1, 0)
+	err := db.SaveAssessment(t.Context(), store.Assessment{JobID: assessed, Fit: "strong", WorkMode: "unknown", AssessedAt: day(3)}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	jobs := list(t, newClient(t, db), 0, "").GetJobs()
+	if len(jobs) != 2 || jobs[0].GetFit() != "strong" || jobs[1].GetFit() != "" {
+		t.Errorf("jobs = %v", jobs)
+	}
+}

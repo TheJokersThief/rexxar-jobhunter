@@ -46,5 +46,5 @@ export function age(time: Timestamp) {
   return days === 1 ? "1 day ago" : `${days} days ago`;
 }
 
-// The badge colour of each Red Flag severity.
-export const severityColors: Record<string, string> = { high: "red", warn: "orange" };
+// The badge colour of each Red Flag severity. Red is only for real problems.
+export const severityColors: Record<string, string> = { high: "red" };

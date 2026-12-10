@@ -113,7 +113,7 @@ test("shows the work mode and the Red Flags on a card", async () => {
   const card = await screen.findByRole("article");
   expect(card.textContent).toContain("Hybrid");
   const flag = within(card).getByRole("listitem");
-  expect(flag.textContent).toBe("warn: Family talk a family");
+  expect(flag.textContent).toBe("warn: Family talk");
   expect(flag.className).toContain("flag-warn");
 });
 

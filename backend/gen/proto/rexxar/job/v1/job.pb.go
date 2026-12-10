@@ -171,8 +171,11 @@ type Job struct {
 	Ignored         bool `protobuf:"varint,20,opt,name=ignored,proto3" json:"ignored,omitempty"`
 	CompanyDisabled bool `protobuf:"varint,21,opt,name=company_disabled,json=companyDisabled,proto3" json:"company_disabled,omitempty"`
 	Starred         bool `protobuf:"varint,22,opt,name=starred,proto3" json:"starred,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// "strong", "ok", "weak" or "poor" from the stored Assessment. Empty when the
+	// Job has none.
+	Fit           string `protobuf:"bytes,23,opt,name=fit,proto3" json:"fit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Job) Reset() {
@@ -357,6 +360,13 @@ func (x *Job) GetStarred() bool {
 		return x.Starred
 	}
 	return false
+}
+
+func (x *Job) GetFit() string {
+	if x != nil {
+		return x.Fit
+	}
+	return ""
 }
 
 // RuleMatch is what one Rule found on one Job.
@@ -1895,7 +1905,7 @@ var File_rexxar_job_v1_job_proto protoreflect.FileDescriptor
 
 const file_rexxar_job_v1_job_proto_rawDesc = "" +
 	"\n" +
-	"\x17rexxar/job/v1/job.proto\x12\rrexxar.job.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1brexxar/rules/v1/rules.proto\"\xa5\x06\n" +
+	"\x17rexxar/job/v1/job.proto\x12\rrexxar.job.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1brexxar/rules/v1/rules.proto\"\xb7\x06\n" +
 	"\x03Job\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1d\n" +
 	"\n" +
@@ -1924,7 +1934,8 @@ const file_rexxar_job_v1_job_proto_rawDesc = "" +
 	"\x06closed\x18\x13 \x01(\bR\x06closed\x12\x18\n" +
 	"\aignored\x18\x14 \x01(\bR\aignored\x12)\n" +
 	"\x10company_disabled\x18\x15 \x01(\bR\x0fcompanyDisabled\x12\x18\n" +
-	"\astarred\x18\x16 \x01(\bR\astarredB\r\n" +
+	"\astarred\x18\x16 \x01(\bR\astarred\x12\x10\n" +
+	"\x03fit\x18\x17 \x01(\tR\x03fitB\r\n" +
 	"\v_salary_minB\r\n" +
 	"\v_salary_max\"s\n" +
 	"\tRuleMatch\x124\n" +

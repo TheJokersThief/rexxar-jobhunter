@@ -48,7 +48,7 @@ export function ShortlistPage() {
         <div>
           <Text fw={600}>Your Shortlist is empty</Text>
           <Text>
-            Choose "☆ Shortlist" on a Job to keep it here.{" "}
+            Seen one you like? Choose "☆ Shortlist" and it waits for you here.{" "}
             <Anchor component={Link} to="/jobs" inherit>
               Browse all Jobs
             </Anchor>

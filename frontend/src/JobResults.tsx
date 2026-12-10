@@ -42,8 +42,8 @@ export function Empty({ paged, filtered }: { paged: boolean; filtered: boolean }
         <Anchor component={Link} to="/companies" inherit>
           Add a Company
         </Anchor>{" "}
-        with a Greenhouse, Lever or Ashby job board. Its Jobs show here after the first Poll; reload
-        the page to see them.
+        with a Greenhouse, Lever or Ashby job board, and the hunt begins. Its Jobs show here after
+        the first Poll; reload the page to see them.
       </Text>
     </div>
   );

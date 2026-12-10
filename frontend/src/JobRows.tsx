@@ -21,6 +21,7 @@ export function JobRows({ jobs, rules, actions, onIgnore, onUnshortlist }: Props
           job={job}
           rules={rules}
           busy={actions.busy}
+          leaving={actions.leaving === job.id}
           error={actions.rowFailure?.id === job.id ? actions.rowFailure.message : undefined}
           onUnshortlist={() =>
             onUnshortlist?.({ id: job.id, title: job.title || "Untitled posting" })

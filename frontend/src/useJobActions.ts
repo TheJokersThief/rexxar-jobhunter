@@ -19,9 +19,12 @@ export function useJobActions(
   const action = useMutation({ mutationFn: (run: () => Promise<unknown>) => run() });
   // The Job of the last action, when it was on one Job. Its row shows the error.
   const [target, setTarget] = useState<bigint>();
+  // The Job that is being ignored.
+  const [leaving, setLeaving] = useState<bigint>();
   const [ignored, setIgnoredJob] = useState<{ id: bigint; title: string }>();
   const run = (call: () => Promise<unknown>) => {
     setTarget(undefined);
+    setLeaving(undefined);
     action.mutate(call);
   };
   const reloadJobs = () =>
@@ -43,6 +46,7 @@ export function useJobActions(
 
   return {
     busy: action.isPending,
+    leaving: action.isPending ? leaving : undefined,
     failure: action.error && target === undefined ? errorText(action.error) : undefined,
     rowFailure:
       action.error && target !== undefined
@@ -96,6 +100,7 @@ export function useJobActions(
     setIgnored: (job: { id: bigint; title: string }, value: boolean) => {
       const { id, title } = job;
       setTarget(id);
+      setLeaving(value ? id : undefined);
       return action
         .mutateAsync(async () => {
           await callUnaryMethod(transport, JobService.method.setJobIgnored, { id, ignored: value });

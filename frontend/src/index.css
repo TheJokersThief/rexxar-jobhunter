@@ -11,6 +11,74 @@
   margin: 0;
   font-size: var(--mantine-font-size-md);
 }
+.mark {
+  width: 20px;
+  height: 20px;
+  margin-right: 6px;
+  vertical-align: -5px;
+}
+.mark rect {
+  fill: var(--mantine-color-amber-8);
+}
+.mark path {
+  fill: var(--mantine-color-white);
+}
+.initial {
+  display: inline-block;
+  width: 18px;
+  margin-right: 4px;
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mantine-color-default-border);
+  color: var(--mantine-color-text);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+.bars {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  gap: 2px;
+}
+.bars span {
+  box-sizing: border-box;
+  width: 5px;
+  height: 4px;
+  border: 1px solid var(--mantine-color-dimmed);
+}
+.bars span:nth-child(2) {
+  height: 7px;
+}
+.bars span:nth-child(3) {
+  height: 10px;
+}
+.bars span.on {
+  border-color: currentcolor;
+  background: currentcolor;
+}
+.level-3 {
+  color: var(--mantine-color-anchor);
+}
+.all-done {
+  padding: 24px 0;
+}
+.all-done .mark {
+  width: 40px;
+  height: 40px;
+}
+/* A row that the user dismisses moves away. */
+@media (prefers-reduced-motion: no-preference) {
+  .job {
+    transition:
+      opacity 0.2s,
+      transform 0.2s;
+  }
+  .job.leaving {
+    opacity: 0.3;
+    transform: translateX(24px);
+  }
+}
 .nav {
   display: flex;
   flex-wrap: wrap;
@@ -424,4 +492,9 @@ ul.why > li.matched {
   .filters label {
     padding-block: 12px;
   }
+}
+/* The grey text is below 4.5:1 on the dark background of such a row. */
+[data-mantine-color-scheme="dark"] .job:hover,
+[data-mantine-color-scheme="dark"] .job[aria-current="true"] {
+  --mantine-color-dimmed: var(--mantine-color-dark-1);
 }
