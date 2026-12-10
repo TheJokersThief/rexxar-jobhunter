@@ -8,6 +8,7 @@ import { SystemService } from "./gen/rexxar/system/v1/system_pb";
 import { MutationError } from "./MutationError";
 import { QueryState } from "./QueryState";
 import { useRefresh } from "./useRefresh";
+import { useTitle } from "./useTitle";
 
 // The screen of a server without an LLM does not exist. The route waits for the
 // status, so that a reload with an LLM stays here.
@@ -100,6 +101,7 @@ function FailedRow({ failed }: { failed: FailedAssessment }) {
 }
 
 function AssessPage() {
+  useTitle("Assess");
   const query = useQuery(
     AssessService.method.getOverview,
     {},

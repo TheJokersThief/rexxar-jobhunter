@@ -39,12 +39,6 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--mantine-color-gray-5);
-}
-.dot.ok {
-  background: var(--mantine-color-green-6);
-}
-.dot.bad {
   background: var(--mantine-color-red-6);
 }
 .jobs {
@@ -119,6 +113,38 @@
   .job {
     grid-template-areas: "score body body" ". actions actions";
   }
+}
+
+.toast {
+  position: fixed;
+  z-index: 10;
+  right: 12px;
+  bottom: 12px;
+  max-width: calc(100vw - 24px);
+}
+.footer {
+  padding: 12px;
+  font-size: var(--mantine-font-size-xs);
+}
+.system {
+  color: var(--mantine-color-dimmed);
+}
+/* Out of sight until the keyboard reaches it. */
+.skip {
+  position: absolute;
+  left: -9999px;
+}
+.skip:focus {
+  position: static;
+  display: block;
+  padding: 4px 12px;
+  color: var(--mantine-color-anchor);
+}
+/* One ring for each control. The id wins over the Mantine rules, which give
+   selects and inputs only a thin border. */
+#root :focus-visible {
+  outline: 2px solid var(--mantine-color-anchor);
+  outline-offset: 2px;
 }
 
 /* The other screens. */

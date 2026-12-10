@@ -1,5 +1,6 @@
 import { useQuery } from "@connectrpc/connect-query";
 import { Anchor, Group, Stack, Text, Title } from "@mantine/core";
+import { useEffect } from "react";
 import { Link, useLocation, useParams } from "react-router";
 import { type GetJobResponse, type Job, JobService } from "./gen/rexxar/job/v1/job_pb";
 import { JobAssessment } from "./JobAssessment";
@@ -13,6 +14,7 @@ import { SnapshotTimeline } from "./SnapshotTimeline";
 import { StarButton } from "./StarButton";
 import { useAssessmentEnabled } from "./useAssessmentEnabled";
 import { useEmbeddings } from "./useEmbeddings";
+import { useTitle } from "./useTitle";
 
 function Detail({ job, detail }: { job: Job; detail: GetJobResponse }) {
   const title = job.title || "Untitled posting";
@@ -48,9 +50,14 @@ function Detail({ job, detail }: { job: Job; detail: GetJobResponse }) {
 function LoadedJob({ id }: { id: bigint }) {
   const query = useQuery(JobService.method.getJob, { id });
   const job = query.data?.job;
+  useTitle(job ? job.title || "Untitled posting" : "Job");
+  // The list can be scrolled far down, and a Job starts at its top.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
   return (
     <>
-      <QueryState what="the Job" query={query} />
+      <QueryState what="the Job" query={query} missing="This job no longer exists." />
       {job && query.data && <Detail job={job} detail={query.data} />}
     </>
   );
@@ -62,7 +69,7 @@ export function JobDetailPage() {
   const { search } = useLocation();
   return (
     <>
-      <Anchor component={Link} to={{ pathname: "/", search }} size="sm">
+      <Anchor component={Link} to={{ pathname: "/", search }} state={{ back: true }} size="sm">
         Back to Jobs
       </Anchor>
       {/^\d{1,18}$/.test(id) ? <LoadedJob key={id} id={BigInt(id)} /> : <Text>No such Job</Text>}

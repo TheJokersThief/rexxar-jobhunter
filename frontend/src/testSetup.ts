@@ -11,6 +11,10 @@ if (typeof window !== "undefined") {
     removeListener: () => {},
     dispatchEvent: () => false,
   });
+  // jsdom has no layout, so it cannot scroll.
+  // New browsers return a promise, which must not become the cleanup of an effect.
+  window.scrollTo = () => Promise.resolve() as unknown as undefined;
+  window.HTMLElement.prototype.scrollIntoView = () => {};
   window.ResizeObserver = class {
     observe() {}
     unobserve() {}
