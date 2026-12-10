@@ -94,7 +94,8 @@ export function useJobActions(url: JobsUrl, editor: RuleDraft, selected: SavedRu
       return action
         .mutateAsync(async () => {
           await callUnaryMethod(transport, JobService.method.setJobIgnored, { id, ignored: value });
-          setIgnoredJob(value ? { id, title } : undefined);
+          // An Un-ignore of another Job keeps the offer to undo.
+          setIgnoredJob((last) => (value ? { id, title } : last?.id === id ? undefined : last));
           await reloadJobs();
         })
         .catch(() => {});

@@ -18,7 +18,10 @@ export function useListPlace(list: RefObject<HTMLElement | null>, ready: boolean
   // "POP" is the back button of the browser.
   const returning = useNavigationType() === "POP" || state?.back === true;
   useLayoutEffect(() => {
-    if (!ready || !returning || place?.search !== search) return;
+    if (!ready) return;
+    // A list that is opened anew makes the kept place out of date.
+    if (!returning) place = undefined;
+    if (place?.search !== search) return;
     window.scrollTo(0, place.scroll);
     focusRow(list.current, [place.job]);
     place = undefined;

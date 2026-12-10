@@ -19,7 +19,7 @@ const job = (id: bigint, title: string, fields: MessageInitShape<typeof JobSchem
   create(JobSchema, { id, title, companyName: "Acme", ...fields });
 
 // A list of three Jobs that obeys Ignore.
-function backend(fail?: () => boolean, showIgnored = false) {
+function backend(fail?: () => boolean, showIgnored = false, hold?: Promise<void>) {
   const ignored = new Set<bigint>();
   const calls: [bigint, boolean][] = [];
   return {
@@ -33,7 +33,8 @@ function backend(fail?: () => boolean, showIgnored = false) {
             .map((j) => ({ ...j, ignored: ignored.has(j.id) })),
         }),
         getJob: ({ id }) => ({ job: job(id, "One") }),
-        setJobIgnored: (r) => {
+        setJobIgnored: async (r) => {
+          await hold;
           if (fail?.()) throw new ConnectError("database is busy", Code.Internal);
           calls.push([r.id, r.ignored]);
           if (r.ignored) ignored.add(r.id);
@@ -123,6 +124,39 @@ test("shows the error of an Ignore beside its row only", async () => {
   expect(screen.getAllByRole("alert")).toHaveLength(1);
 });
 
+test("keeps the Undo when another Job is un-ignored", async () => {
+  renderRoute("/?ignored=1", backend(undefined, true).routes);
+  await ignore("One");
+  await screen.findByRole("button", { name: "Un-ignore One" });
+  const two = screen.getByRole("button", { name: "Ignore Two" });
+  await waitFor(() => expect(two.hasAttribute("disabled")).toBe(false));
+  await ignore("Two");
+  const one = screen.getByRole("button", { name: "Un-ignore One" });
+  await waitFor(() => expect(one.hasAttribute("disabled")).toBe(false));
+
+  fireEvent.click(one);
+
+  await screen.findByRole("button", { name: "Ignore One" });
+  expect(document.querySelector(".toast")?.textContent).toContain('Ignored "Two".');
+});
+
+test("leaves the focus on another row that the user moved to", async () => {
+  let release = () => {};
+  const hold = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  renderRoute("/", backend(undefined, false, hold).routes);
+  await ignore("Two");
+  link("Three").focus();
+
+  release();
+
+  await waitFor(() => expect(screen.queryByRole("link", { name: "Two" })).toBeNull());
+  // The focus moves in a timeout after the new list.
+  await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+  expect(document.activeElement).toBe(link("Three"));
+});
+
 const pages = ({ service }: ConnectRouter) => {
   service(RuleSetService, { listRuleSets: () => ({}) });
   service(JobService, {
@@ -177,6 +211,36 @@ test("does not scroll a list that is opened from the header", async () => {
   fireEvent.click(await screen.findByRole("link", { name: "Two" }));
   await screen.findByRole("link", { name: "Back to Jobs" });
   fireEvent.click(link("Jobs"));
+  await screen.findByRole("link", { name: "Two" });
+
+  expect(scroll).not.toHaveBeenCalledWith(0, 1800);
+});
+
+test.each(["metaKey", "ctrlKey", "shiftKey"])(
+  "keeps no place for a Job opened in another tab (%s)",
+  async (key) => {
+    const scroll = vi.spyOn(window, "scrollTo");
+    vi.spyOn(window, "scrollY", "get").mockReturnValue(1800);
+    renderRoute("/", backend().routes);
+    fireEvent.click(await screen.findByRole("link", { name: "Two" }), { [key]: true });
+    fireEvent.click(link("Companies"));
+    act(() => browser.back());
+    await screen.findByRole("link", { name: "Two" });
+
+    expect(scroll).not.toHaveBeenCalledWith(0, 1800);
+  },
+);
+
+test("drops the kept place when the list is opened anew", async () => {
+  const scroll = vi.spyOn(window, "scrollTo");
+  vi.spyOn(window, "scrollY", "get").mockReturnValue(1800);
+  renderRoute("/", backend().routes);
+  fireEvent.click(await screen.findByRole("link", { name: "Two" }));
+  await screen.findByRole("link", { name: "Back to Jobs" });
+  fireEvent.click(link("Jobs"));
+  await screen.findByRole("link", { name: "Two" });
+  fireEvent.click(link("Companies"));
+  act(() => browser.back());
   await screen.findByRole("link", { name: "Two" });
 
   expect(scroll).not.toHaveBeenCalledWith(0, 1800);

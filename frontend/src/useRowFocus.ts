@@ -14,7 +14,8 @@ export function useRowFocus(
     const now = document.activeElement;
     // The user can be somewhere else by now.
     const lost = now === document.body;
-    if (lost || list.current?.contains(now) || toast.current?.contains(now)) {
+    const onRow = list.current?.contains(now) && now?.closest(`[data-job="${wanted[0]}"]`);
+    if (lost || onRow || toast.current?.contains(now)) {
       focusRow(list.current, wanted);
     }
   }, [wanted, list, toast]);

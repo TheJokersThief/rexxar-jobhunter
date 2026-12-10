@@ -48,7 +48,11 @@ export function JobCard({ job, rules, busy, error, onIgnore }: Props) {
               to={{ pathname: `/jobs/${job.id}`, search }}
               inherit
               c="inherit"
-              onClick={() => keepPlace({ search, scroll: window.scrollY, job: job.id })}
+              onClick={(event) => {
+                // These open the Job in another tab or window, and the list stays.
+                if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+                keepPlace({ search, scroll: window.scrollY, job: job.id });
+              }}
             >
               {title}
             </Anchor>
