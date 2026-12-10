@@ -4,6 +4,7 @@ package rulesetapi
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"time"
 
@@ -123,14 +124,37 @@ func (s *service) MarkRuleSetSeen(
 	if err := api.CheckID("id", id); err != nil {
 		return nil, err
 	}
-	if err := s.db.MarkRuleSetSeen(ctx, id, time.Now()); err != nil {
+	at := time.Now()
+	if asked := req.Msg.GetTime(); asked != nil {
+		if err := asked.CheckValid(); err != nil {
+			return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("time: %w", err))
+		}
+		if asked.AsTime().Before(at) {
+			at = asked.AsTime()
+		}
+	}
+	// The list gives the load errors too, so a broken Rule Set can still be marked.
+	var previous time.Time
+	all, err := s.db.ListRuleSets(ctx)
+	if err != nil {
+		return nil, storeError(ctx, "mark rule set seen", err)
+	}
+	for _, set := range all {
+		if set.ID == id {
+			previous = set.LastViewed
+		}
+	}
+	if err := s.db.MarkRuleSetSeen(ctx, id, at); err != nil {
 		return nil, storeError(ctx, "mark rule set seen", err)
 	}
 	set, err := s.read(ctx, id)
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&rulesetv1.MarkRuleSetSeenResponse{RuleSet: toProto(set)}), nil
+	return connect.NewResponse(&rulesetv1.MarkRuleSetSeenResponse{
+		RuleSet:            toProto(set),
+		PreviousViewedTime: timestamppb.New(previous),
+	}), nil
 }
 
 // read returns a Rule Set that loads.

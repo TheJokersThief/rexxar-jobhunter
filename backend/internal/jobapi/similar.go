@@ -29,13 +29,10 @@ func (s *service) SetJobStarred(
 	ctx context.Context,
 	req *connect.Request[jobv1.SetJobStarredRequest],
 ) (*connect.Response[jobv1.SetJobStarredResponse], error) {
-	if err := s.needsEmbeddings(); err != nil {
-		return nil, err
-	}
 	if err := s.checkJob(ctx, req.Msg.GetId()); err != nil {
 		return nil, err
 	}
-	if err := s.db.SetJobStarred(ctx, req.Msg.GetId(), req.Msg.GetStarred()); err != nil {
+	if err := s.db.SetJobStarred(ctx, req.Msg.GetId(), req.Msg.GetStarred(), s.now()); err != nil {
 		return nil, api.Internal(ctx, "set job starred", err)
 	}
 	return respond(&jobv1.SetJobStarredResponse{})

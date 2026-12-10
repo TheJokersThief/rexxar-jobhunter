@@ -84,12 +84,22 @@ type Result struct {
 // newest age basis, then highest id. now is the time that ages count from. It
 // returns an error when Validate rejects the Rule Set.
 func Evaluate(set *rulesv1.RuleSet, jobs []Job, now time.Time) ([]Result, error) {
+	return run(set, jobs, now, false)
+}
+
+// ScoreAll is Evaluate, but it also keeps the Jobs that a require or exclude
+// Rule would drop.
+func ScoreAll(set *rulesv1.RuleSet, jobs []Job, now time.Time) ([]Result, error) {
+	return run(set, jobs, now, true)
+}
+
+func run(set *rulesv1.RuleSet, jobs []Job, now time.Time, all bool) ([]Result, error) {
 	if err := Validate(set); err != nil {
 		return nil, err
 	}
 	var out []Result
 	for _, job := range jobs {
-		if r, kept := evaluate(set.GetRules(), job, now); kept {
+		if r, kept := evaluate(set.GetRules(), job, now); kept || all {
 			out = append(out, r)
 		}
 	}
@@ -105,18 +115,15 @@ func Evaluate(set *rulesv1.RuleSet, jobs []Job, now time.Time) ([]Result, error)
 
 func evaluate(list []*rulesv1.Rule, job Job, now time.Time) (Result, bool) {
 	res := Result{Job: job, Matches: make([]Match, len(list))}
+	kept := true
 	for i, rule := range list {
 		m := Match{Outcome: outcome(rule, job, now)}
 		m.Applied = m.Outcome == Matched || (m.Outcome == Unknown && rule.GetIncludeUnknown())
 		switch rule.GetKind() {
 		case rulesv1.RuleKind_RULE_KIND_REQUIRE:
-			if !m.Applied {
-				return Result{}, false
-			}
+			kept = kept && m.Applied
 		case rulesv1.RuleKind_RULE_KIND_EXCLUDE:
-			if m.Applied {
-				return Result{}, false
-			}
+			kept = kept && !m.Applied
 		case rulesv1.RuleKind_RULE_KIND_WEIGHT:
 			if m.Applied {
 				m.Points = int(rule.GetWeight())
@@ -125,7 +132,7 @@ func evaluate(list []*rulesv1.Rule, job Job, now time.Time) (Result, bool) {
 		}
 		res.Matches[i] = m
 	}
-	return res, true
+	return res, kept
 }
 
 // Validate has already rejected a Rule without a known criterion.

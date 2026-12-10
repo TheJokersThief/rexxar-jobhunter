@@ -143,7 +143,8 @@ type JobRedFlag struct {
 }
 
 type JobStar struct {
-	JobID int64
+	JobID     int64
+	StarredAt string
 }
 
 type RuleSet struct {

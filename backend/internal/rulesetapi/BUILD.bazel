@@ -27,6 +27,7 @@ go_test(
         "//backend/gen/proto/rexxar/ruleset/v1/rulesetv1connect",
         "//backend/internal/store",
         "@com_connectrpc_connect//:connect",
+        "@org_golang_google_protobuf//types/known/timestamppb",
         "@org_modernc_sqlite//:sqlite",
     ],
 )

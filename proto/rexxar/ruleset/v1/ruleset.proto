@@ -29,8 +29,8 @@ service RuleSetService {
     option idempotency_level = IDEMPOTENT;
   }
 
-  // MarkRuleSetSeen moves the "last viewed" time of a Rule Set to now. Jobs
-  // first seen before it are not New any more.
+  // MarkRuleSetSeen moves the "last viewed" time of a Rule Set. Jobs first seen
+  // before it are not New any more.
   rpc MarkRuleSetSeen(MarkRuleSetSeenRequest) returns (MarkRuleSetSeenResponse) {
     option idempotency_level = IDEMPOTENT;
   }
@@ -93,8 +93,13 @@ message SetDefaultRuleSetResponse {}
 
 message MarkRuleSetSeenRequest {
   int64 id = 1;
+  // Absent means now. A later time than now counts as now. Undo gives the
+  // previous_viewed_time of the call that it takes back.
+  google.protobuf.Timestamp time = 2;
 }
 
 message MarkRuleSetSeenResponse {
   SavedRuleSet rule_set = 1;
+  // The last viewed time before this call.
+  google.protobuf.Timestamp previous_viewed_time = 2;
 }

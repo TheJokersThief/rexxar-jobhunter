@@ -8,9 +8,11 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"time"
 
 	"connectrpc.com/connect"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/timestamppb"
 
 	jobv1 "github.com/TheJokersThief/rexxar-jobhunter/backend/gen/proto/rexxar/job/v1"
 	rulesv1 "github.com/TheJokersThief/rexxar-jobhunter/backend/gen/proto/rexxar/rules/v1"
@@ -20,6 +22,9 @@ import (
 )
 
 const appliedBit = 4
+
+// newFor says how long a Job is New when no Rule Set is saved.
+const newFor = 3 * 24 * time.Hour
 
 func (s *service) ListJobs(
 	ctx context.Context,
@@ -37,13 +42,35 @@ func (s *service) ListJobs(
 	if _, ok := jobv1.JobSort_name[int32(msg.GetSort())]; !ok {
 		return nil, api.Invalid("sort is not known")
 	}
+	if msg.GetSort() == jobv1.JobSort_JOB_SORT_STARRED && !msg.GetStarredOnly() {
+		return nil, api.Invalid("sort by star needs starred_only")
+	}
 	set, saved, err := s.ruleSet(ctx, msg)
 	if err != nil {
 		return nil, err
 	}
+	listed := s.now()
 	all, err := s.ranked(ctx, set, msg)
 	if err != nil {
 		return nil, err
+	}
+	isNew, err := s.newJobs(ctx, msg, saved, listed)
+	if err != nil {
+		return nil, api.Internal(ctx, "list jobs", err)
+	}
+	var newCount int
+	// all is shared with the cache, so the New Jobs go to a slice of their own.
+	var unseen []ranked
+	for _, r := range all {
+		if isNew[r.id] {
+			newCount++
+			if msg.GetNewOnly() {
+				unseen = append(unseen, r)
+			}
+		}
+	}
+	if msg.GetNewOnly() {
+		all = unseen
 	}
 
 	start := int(min(offset, int64(len(all))))
@@ -61,6 +88,8 @@ func (s *service) ListJobs(
 	res := &jobv1.ListJobsResponse{
 		TotalCount: int32(len(all)), //nolint:gosec // A database holds far fewer Jobs than an int32 counts.
 		RuleSetId:  saved.ID,
+		NewCount:   int32(newCount), //nolint:gosec // The same bound as TotalCount.
+		ListedTime: timestamppb.New(listed),
 	}
 	if start+size < len(all) {
 		res.NextPageToken = api.PageToken(int64(start + size))
@@ -69,13 +98,28 @@ func (s *service) ListJobs(
 		out := toProto(j)
 		r := byID[j.ID]
 		out.Score = int64(r.score)
-		out.IsNew = saved.ID != 0 && j.FirstSeen.After(saved.LastViewed)
+		out.IsNew = isNew[j.ID]
 		for i, m := range r.matches {
 			out.Matches = append(out.Matches, matchProto(set.GetRules()[i], m))
 		}
 		res.Jobs = append(res.Jobs, out)
 	}
 	return respond(res)
+}
+
+// newJobs returns the ids of the New Jobs. A definition has none, because it
+// was never seen.
+func (s *service) newJobs(
+	ctx context.Context, msg *jobv1.ListJobsRequest, saved store.StoredRuleSet, now time.Time,
+) (map[int64]bool, error) {
+	switch {
+	case msg.GetDefinition() != nil:
+		return nil, nil
+	case saved.ID != 0:
+		return s.db.JobsSeenAfter(ctx, saved.LastViewed)
+	default:
+		return s.db.JobsSeenAfter(ctx, now.Add(-newFor))
+	}
 }
 
 // ruleSet returns the Rule Set of a request. saved is zero unless the Rule Set
@@ -136,11 +180,16 @@ func (s *service) ranked(ctx context.Context, set *rulesv1.RuleSet, msg *jobv1.L
 		Ignored:           msg.GetShowIgnored(),
 		DisabledCompanies: msg.GetShowDisabledCompanies(),
 	}
+	// The user chose each Job of the Shortlist, so nothing hides one.
+	starredOnly := msg.GetStarredOnly()
+	if starredOnly {
+		filter = store.JobFilter{Closed: true, Ignored: true, DisabledCompanies: true}
+	}
 	order := msg.GetSort()
 	if order == jobv1.JobSort_JOB_SORT_UNSPECIFIED {
 		order = jobv1.JobSort_JOB_SORT_SCORE
 	}
-	key := fmt.Sprintf("%x:%v:%d", sha256.Sum256(content), filter, order)
+	key := fmt.Sprintf("%x:%v:%d:%t", sha256.Sum256(content), filter, order, starredOnly)
 
 	// The version is read first, so a write during the load makes the result out
 	// of date at the next request.
@@ -160,11 +209,28 @@ func (s *service) ranked(ctx context.Context, set *rulesv1.RuleSet, msg *jobv1.L
 	if err := s.addSimilarity(ctx, set, filter, loaded); err != nil {
 		return nil, api.Internal(ctx, "list jobs", err)
 	}
-	results, err := rules.Evaluate(set, loaded, now)
+	evaluate := rules.Evaluate
+	var stars map[int64]time.Time
+	if starredOnly {
+		evaluate = rules.ScoreAll
+		if stars, err = s.db.StarTimes(ctx); err != nil {
+			return nil, api.Internal(ctx, "list jobs", err)
+		}
+		loaded = slices.DeleteFunc(loaded, func(j rules.Job) bool {
+			_, ok := stars[j.ID]
+			return !ok
+		})
+	}
+	results, err := evaluate(set, loaded, now)
 	if err != nil {
 		return nil, api.Internal(ctx, "score jobs", err)
 	}
 	sortBy(order, results)
+	if order == jobv1.JobSort_JOB_SORT_STARRED {
+		slices.SortFunc(results, func(a, b rules.Result) int {
+			return cmp.Or(stars[b.Job.ID].Compare(stars[a.Job.ID]), cmp.Compare(b.Job.ID, a.Job.ID))
+		})
+	}
 
 	out := &result{key: key, version: version, made: now, jobs: make([]ranked, len(results))}
 	out.cells = len(results) * (len(set.GetRules()) + 1)

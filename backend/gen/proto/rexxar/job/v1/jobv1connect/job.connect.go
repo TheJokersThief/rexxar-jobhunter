@@ -67,8 +67,7 @@ type JobServiceClient interface {
 	// SetJobIgnored hides a Job from the list, or shows it again.
 	SetJobIgnored(context.Context, *connect.Request[v1.SetJobIgnoredRequest]) (*connect.Response[v1.SetJobIgnoredResponse], error)
 	SetJobWorkMode(context.Context, *connect.Request[v1.SetJobWorkModeRequest]) (*connect.Response[v1.SetJobWorkModeResponse], error)
-	// SetJobStarred marks a Job as interesting, or removes the mark. It needs
-	// embeddings.
+	// SetJobStarred puts a Job on the Shortlist, or removes it.
 	SetJobStarred(context.Context, *connect.Request[v1.SetJobStarredRequest]) (*connect.Response[v1.SetJobStarredResponse], error)
 	// ListSimilarJobs returns the Open Jobs nearest to one Job. It needs
 	// embeddings.
@@ -223,8 +222,7 @@ type JobServiceHandler interface {
 	// SetJobIgnored hides a Job from the list, or shows it again.
 	SetJobIgnored(context.Context, *connect.Request[v1.SetJobIgnoredRequest]) (*connect.Response[v1.SetJobIgnoredResponse], error)
 	SetJobWorkMode(context.Context, *connect.Request[v1.SetJobWorkModeRequest]) (*connect.Response[v1.SetJobWorkModeResponse], error)
-	// SetJobStarred marks a Job as interesting, or removes the mark. It needs
-	// embeddings.
+	// SetJobStarred puts a Job on the Shortlist, or removes it.
 	SetJobStarred(context.Context, *connect.Request[v1.SetJobStarredRequest]) (*connect.Response[v1.SetJobStarredResponse], error)
 	// ListSimilarJobs returns the Open Jobs nearest to one Job. It needs
 	// embeddings.

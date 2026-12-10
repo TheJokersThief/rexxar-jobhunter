@@ -113,17 +113,17 @@ func TestSimilarityRuleFollowsStars(t *testing.T) {
 	}
 }
 
-// With embeddings off, stars and similarity refuse, and a saved similarity Rule
+// With embeddings off, stars work, similarity refuses, and a saved similarity Rule
 // still loads: every Job is unknown to it.
 func TestEmbeddingsOff(t *testing.T) {
 	db := openStore(t)
 	client := newClient(t, db)
 	job := addJob(t, db, addCompany(t, db, "acme"), "one", 1, 0)
 
-	_, starErr := client.SetJobStarred(t.Context(), connect.NewRequest(&jobv1.SetJobStarredRequest{Id: job, Starred: true}))
+	star(t, client, job, true)
 	_, similarErr := client.ListSimilarJobs(t.Context(), connect.NewRequest(&jobv1.ListSimilarJobsRequest{Id: job}))
 	_, clusterErr := client.ListClusters(t.Context(), connect.NewRequest(&jobv1.ListClustersRequest{}))
-	for _, err := range []error{starErr, similarErr, clusterErr} {
+	for _, err := range []error{similarErr, clusterErr} {
 		if connect.CodeOf(err) != connect.CodeFailedPrecondition {
 			t.Errorf("error = %v, want failed precondition", err)
 		}

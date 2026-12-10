@@ -6,8 +6,10 @@ import (
 	"net/http/httptest"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"connectrpc.com/connect"
+	"google.golang.org/protobuf/types/known/timestamppb"
 	_ "modernc.org/sqlite"
 
 	rulesv1 "github.com/TheJokersThief/rexxar-jobhunter/backend/gen/proto/rexxar/rules/v1"
@@ -79,6 +81,25 @@ func TestRuleSetLifecycle(t *testing.T) {
 	if err != nil || seen.Msg.GetRuleSet().GetLastViewedTime() == nil {
 		t.Fatalf("MarkRuleSetSeen: %v %v", seen, err)
 	}
+	// Undo puts the earlier time back.
+	before := timestamppb.New(time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC))
+	undone, err := client.MarkRuleSetSeen(ctx, connect.NewRequest(&rulesetv1.MarkRuleSetSeenRequest{Id: b.GetId(), Time: before}))
+	if err != nil || !undone.Msg.GetRuleSet().GetLastViewedTime().AsTime().Equal(before.AsTime()) ||
+		!undone.Msg.GetPreviousViewedTime().AsTime().Equal(seen.Msg.GetRuleSet().GetLastViewedTime().AsTime()) {
+		t.Fatalf("undo: %v %v", undone, err)
+	}
+	// A time ahead of the server counts as now.
+	ahead, err := client.MarkRuleSetSeen(ctx, connect.NewRequest(&rulesetv1.MarkRuleSetSeenRequest{
+		Id: b.GetId(), Time: timestamppb.New(time.Now().Add(time.Hour)),
+	}))
+	if err != nil || ahead.Msg.GetRuleSet().GetLastViewedTime().AsTime().After(time.Now()) {
+		t.Fatalf("ahead: %v %v", ahead, err)
+	}
+	_, err = client.MarkRuleSetSeen(ctx, connect.NewRequest(&rulesetv1.MarkRuleSetSeenRequest{
+		Id: b.GetId(), Time: &timestamppb.Timestamp{Nanos: -1},
+	}))
+	code(t, err, connect.CodeInvalidArgument)
+
 	list, err := client.ListRuleSets(ctx, connect.NewRequest(&rulesetv1.ListRuleSetsRequest{}))
 	if err != nil || len(list.Msg.GetRuleSets()) != 1 || !list.Msg.GetRuleSets()[0].GetIsDefault() {
 		t.Fatalf("ListRuleSets: %v %v", list, err)

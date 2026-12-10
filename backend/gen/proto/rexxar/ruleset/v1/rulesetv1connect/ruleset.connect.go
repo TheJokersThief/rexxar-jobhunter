@@ -66,8 +66,8 @@ type RuleSetServiceClient interface {
 	// The default Rule Set cannot be deleted while others exist.
 	DeleteRuleSet(context.Context, *connect.Request[v1.DeleteRuleSetRequest]) (*connect.Response[v1.DeleteRuleSetResponse], error)
 	SetDefaultRuleSet(context.Context, *connect.Request[v1.SetDefaultRuleSetRequest]) (*connect.Response[v1.SetDefaultRuleSetResponse], error)
-	// MarkRuleSetSeen moves the "last viewed" time of a Rule Set to now. Jobs
-	// first seen before it are not New any more.
+	// MarkRuleSetSeen moves the "last viewed" time of a Rule Set. Jobs first seen
+	// before it are not New any more.
 	MarkRuleSetSeen(context.Context, *connect.Request[v1.MarkRuleSetSeenRequest]) (*connect.Response[v1.MarkRuleSetSeenResponse], error)
 }
 
@@ -188,8 +188,8 @@ type RuleSetServiceHandler interface {
 	// The default Rule Set cannot be deleted while others exist.
 	DeleteRuleSet(context.Context, *connect.Request[v1.DeleteRuleSetRequest]) (*connect.Response[v1.DeleteRuleSetResponse], error)
 	SetDefaultRuleSet(context.Context, *connect.Request[v1.SetDefaultRuleSetRequest]) (*connect.Response[v1.SetDefaultRuleSetResponse], error)
-	// MarkRuleSetSeen moves the "last viewed" time of a Rule Set to now. Jobs
-	// first seen before it are not New any more.
+	// MarkRuleSetSeen moves the "last viewed" time of a Rule Set. Jobs first seen
+	// before it are not New any more.
 	MarkRuleSetSeen(context.Context, *connect.Request[v1.MarkRuleSetSeenRequest]) (*connect.Response[v1.MarkRuleSetSeenResponse], error)
 }
 
