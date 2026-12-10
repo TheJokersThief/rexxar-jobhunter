@@ -3,12 +3,15 @@ package store
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"net/url"
 	"reflect"
+	"strings"
 	"time"
 	"unicode/utf8"
 
+	"modernc.org/libc"
 	"modernc.org/sqlite"
 	sqlite3 "modernc.org/sqlite/lib"
 )
@@ -19,6 +22,10 @@ const (
 	readOnlyMaxBytes    = 1 << 20
 	readOnlyMaxValueLen = 4 << 20
 	readOnlyTimeout     = 10 * time.Second
+	// With the value length, this bounds the memory of one row.
+	readOnlyMaxColumns = 100
+	// A LIKE or GLOB match cannot be interrupted, and a long pattern makes it slow.
+	readOnlyMaxPatternLen = 100
 )
 
 // QueryResult holds the rows of a read-only query. Truncated means that a limit
@@ -48,7 +55,11 @@ func (s *Store) QueryReadOnly(ctx context.Context, statement string) (QueryResul
 	var handle uintptr
 	if err := conn.Raw(func(driverConn any) error {
 		// The driver does not export the SQLite handle.
-		handle = uintptr(reflect.ValueOf(driverConn).Elem().FieldByName("db").Uint())
+		field := reflect.ValueOf(driverConn).Elem().FieldByName("db")
+		if field.Kind() != reflect.Uintptr {
+			return errors.New("the SQLite driver has no database handle")
+		}
+		handle = uintptr(field.Uint())
 		return nil
 	}); err != nil {
 		return QueryResult{}, fmt.Errorf("open database read-only: %w", err)
@@ -113,9 +124,11 @@ func interruptWhenDone(ctx context.Context, handle uintptr) func() {
 	done := make(chan struct{})
 	stop := context.AfterFunc(ctx, func() {
 		defer close(done)
-		// sqlite3_interrupt is safe from another goroutine. It only sets a flag
-		// and does not use the thread state, so it gets none.
-		sqlite3.Xsqlite3_interrupt(nil, handle)
+		// sqlite3_interrupt is safe from another goroutine, but the thread state
+		// of the connection is not, so this call gets its own.
+		tls := libc.NewTLS()
+		defer tls.Close()
+		sqlite3.Xsqlite3_interrupt(tls, handle)
 	})
 	return func() {
 		if !stop() {
@@ -168,11 +181,41 @@ func (s *Store) readOnlyConn(ctx context.Context) (*sql.Conn, func(), error) {
 	for limit, value := range map[int]int{
 		sqlite3.SQLITE_LIMIT_ATTACHED: 0,
 		sqlite3.SQLITE_LIMIT_LENGTH:   readOnlyMaxValueLen,
+		sqlite3.SQLITE_LIMIT_COLUMN:   readOnlyMaxColumns,
+
+		sqlite3.SQLITE_LIMIT_LIKE_PATTERN_LENGTH: readOnlyMaxPatternLen,
 	} {
 		if _, err := sqlite.Limit(conn, limit, value); err != nil {
 			closeConn()
 			return nil, nil, fmt.Errorf("limit read-only connection: %w", err)
 		}
 	}
+	// mode=ro and query_only do not stop all effects: a statement can turn
+	// query_only off and fill temporary tables, and a PRAGMA such as
+	// temp_store_directory changes all connections of the process.
+	if err := conn.Raw(func(driverConn any) error {
+		registerer, ok := driverConn.(sqlite.AuthorizerRegisterer)
+		if !ok {
+			return errors.New("the SQLite driver has no authorizer")
+		}
+		return registerer.RegisterAuthorizer(authorizeRead)
+	}); err != nil {
+		closeConn()
+		return nil, nil, fmt.Errorf("limit read-only connection: %w", err)
+	}
 	return conn, closeConn, nil
+}
+
+// authorizeRead allows reads, and the PRAGMAs that only describe the schema.
+func authorizeRead(action sqlite.AuthorizerActionCode, name, _, _, _ string) sqlite.AuthorizerReturnCode {
+	switch action {
+	case sqlite.AuthSelect, sqlite.AuthRead, sqlite.AuthFunction, sqlite.AuthRecursive:
+		return sqlite.AuthorizerOK
+	case sqlite.AuthPragma:
+		switch strings.ToLower(name) {
+		case "table_info", "table_xinfo", "index_list", "index_info", "index_xinfo", "foreign_key_list":
+			return sqlite.AuthorizerOK
+		}
+	}
+	return sqlite.AuthorizerDeny
 }

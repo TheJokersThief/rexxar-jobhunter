@@ -68,6 +68,36 @@ func TestQueryReadOnlyChangesNothing(t *testing.T) {
 	}
 }
 
+func TestQueryReadOnlyRefusesSideEffects(t *testing.T) {
+	s, dir := openReadOnlyTestStore(t)
+	for _, statement := range []string{
+		"PRAGMA temp_store_directory='" + dir + "'",
+		"PRAGMA hard_heap_limit=1000",
+		"PRAGMA soft_heap_limit=1000",
+		"PRAGMA temp_store=2",
+		"PRAGMA query_only=0; CREATE TEMP TABLE t(x); SELECT 1",
+		"CREATE TEMP VIEW v AS SELECT 1",
+		"BEGIN",
+		"SELECT 1 WHERE 'a' LIKE printf('%.*c', 101, '%')",
+		"SELECT " + strings.Repeat("1,", 100) + "1",
+	} {
+		if _, err := s.QueryReadOnly(t.Context(), statement); err == nil {
+			t.Errorf("%.80s: no error", statement)
+		}
+	}
+	for _, statement := range []string{
+		"PRAGMA table_info(app_metadata)",
+		"SELECT name FROM pragma_table_info('app_metadata')",
+		"SELECT value FROM json_each('[1]')",
+		series + "SELECT count(*) FROM (SELECT x FROM c LIMIT 3)",
+		"SELECT name FROM sqlite_master WHERE name LIKE 'app%'",
+	} {
+		if got, err := s.QueryReadOnly(t.Context(), statement); err != nil || len(got.Rows) == 0 {
+			t.Errorf("%s: %v, %v", statement, got.Rows, err)
+		}
+	}
+}
+
 func TestQueryReadOnlyLimits(t *testing.T) {
 	s, _ := openReadOnlyTestStore(t)
 	for _, tc := range []struct {
