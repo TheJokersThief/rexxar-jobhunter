@@ -1,0 +1,32 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "assess",
+    srcs = [
+        "anthropic.go",
+        "assess.go",
+        "http.go",
+        "openai.go",
+        "prompt.go",
+    ],
+    importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/internal/assess",
+    visibility = ["//backend:__subpackages__"],
+    deps = [
+        "//backend/internal/store",
+        "@com_github_anthropics_anthropic_sdk_go_v2//:anthropic-sdk-go",
+        "@com_github_anthropics_anthropic_sdk_go_v2//option",
+    ],
+)
+
+go_test(
+    name = "assess_test",
+    srcs = [
+        "assess_test.go",
+        "providers_test.go",
+    ],
+    deps = [
+        ":assess",
+        "//backend/internal/queue",
+        "//backend/internal/store",
+    ],
+)

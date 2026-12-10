@@ -87,7 +87,7 @@ func TestEveryCallNeedsTheToken(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = db.Close() })
-	handler := routes(config.Config{AccessToken: "s3cret"}, db, &ats.Client{BaseURL: "http://127.0.0.1:0"}, nil)
+	handler := routes(config.Config{AccessToken: "s3cret"}, db, &ats.Client{BaseURL: "http://127.0.0.1:0"}, nil, nil)
 
 	send := func(method, target, token string) (int, string) {
 		req := httptest.NewRequestWithContext(t.Context(), method, target, strings.NewReader("{}"))
@@ -132,8 +132,8 @@ func TestEveryCallNeedsTheToken(t *testing.T) {
 		}
 		return true
 	})
-	if services != 5 {
-		t.Errorf("tested %d services, want 5", services)
+	if services != 6 {
+		t.Errorf("tested %d services, want 6", services)
 	}
 }
 

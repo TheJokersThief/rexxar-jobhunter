@@ -1,6 +1,7 @@
 import { useQuery } from "@connectrpc/connect-query";
 import { Link, useLocation, useParams } from "react-router";
 import { type GetJobResponse, type Job, JobService } from "./gen/rexxar/job/v1/job_pb";
+import { JobAssessment } from "./JobAssessment";
 import { JobCategories } from "./JobCategories";
 import { JobFields } from "./JobFields";
 import { JobFlags } from "./JobFlags";
@@ -9,11 +10,13 @@ import { QueryState } from "./QueryState";
 import { SimilarJobs } from "./SimilarJobs";
 import { SnapshotTimeline } from "./SnapshotTimeline";
 import { StarButton } from "./StarButton";
+import { useAssessmentEnabled } from "./useAssessmentEnabled";
 import { useEmbeddings } from "./useEmbeddings";
 
 function Detail({ job, detail }: { job: Job; detail: GetJobResponse }) {
   const title = job.title || "Untitled posting";
   const embeddings = useEmbeddings();
+  const assessment = useAssessmentEnabled();
   return (
     <article>
       <h2>{title}</h2>
@@ -22,6 +25,7 @@ function Detail({ job, detail }: { job: Job; detail: GetJobResponse }) {
       <JobFields job={job} />
       <JobCategories job={job} categories={detail.categories} />
       <JobFlags jobId={job.id} flags={detail.redFlags} />
+      {assessment && <JobAssessment jobId={job.id} />}
       <SnapshotTimeline snapshots={detail.snapshots} />
       <section aria-label="Description">
         <h3>Description</h3>

@@ -13,6 +13,32 @@ type AppMetadatum struct {
 	Value string
 }
 
+type Assessment struct {
+	JobID        int64
+	Failed       int64
+	Error        string
+	Fit          string
+	Rationale    string
+	WorkMode     string
+	Confidence   float64
+	Model        string
+	Fingerprint  string
+	InputTokens  int64
+	OutputTokens int64
+	AssessedAt   string
+}
+
+type AssessmentGoal struct {
+	ID    int64
+	Goals string
+}
+
+type AssessmentUsage struct {
+	ID           int64
+	InputTokens  int64
+	OutputTokens int64
+}
+
 type Company struct {
 	ID                  int64
 	Name                string

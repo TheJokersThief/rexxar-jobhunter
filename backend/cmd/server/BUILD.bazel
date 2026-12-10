@@ -7,6 +7,8 @@ go_library(
     visibility = ["//visibility:private"],
     deps = [
         "//backend/internal/access",
+        "//backend/internal/assess",
+        "//backend/internal/assessapi",
         "//backend/internal/ats",
         "//backend/internal/backup",
         "//backend/internal/bge",
@@ -36,6 +38,7 @@ go_binary(
 go_test(
     name = "server_test",
     srcs = [
+        "assess_test.go",
         "embeddings_test.go",
         "main_test.go",
     ],

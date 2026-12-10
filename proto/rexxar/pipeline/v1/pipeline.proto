@@ -36,7 +36,7 @@ message GetPipelineStatusResponse {
 
 message WorkItem {
   int64 id = 1;
-  // "poll", "detail" or "normalize".
+  // "poll", "detail", "normalize", "embed" or "assess".
   string kind = 2;
   string payload = 3;
   int32 attempts = 4;

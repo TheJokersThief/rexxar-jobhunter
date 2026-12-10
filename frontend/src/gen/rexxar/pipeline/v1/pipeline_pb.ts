@@ -68,7 +68,7 @@ export type WorkItem = Message<"rexxar.pipeline.v1.WorkItem"> & {
   id: bigint;
 
   /**
-   * "poll", "detail" or "normalize".
+   * "poll", "detail", "normalize", "embed" or "assess".
    *
    * @generated from field: string kind = 2;
    */

@@ -123,7 +123,7 @@ func (x *GetPipelineStatusResponse) GetLastPollTime() *timestamppb.Timestamp {
 type WorkItem struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Id    int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	// "poll", "detail" or "normalize".
+	// "poll", "detail", "normalize", "embed" or "assess".
 	Kind     string `protobuf:"bytes,2,opt,name=kind,proto3" json:"kind,omitempty"`
 	Payload  string `protobuf:"bytes,3,opt,name=payload,proto3" json:"payload,omitempty"`
 	Attempts int32  `protobuf:"varint,4,opt,name=attempts,proto3" json:"attempts,omitempty"`

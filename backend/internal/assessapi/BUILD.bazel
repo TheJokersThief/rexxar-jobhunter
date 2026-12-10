@@ -1,0 +1,30 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "assessapi",
+    srcs = ["assessapi.go"],
+    importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/internal/assessapi",
+    visibility = ["//backend:__subpackages__"],
+    deps = [
+        "//backend/gen/proto/rexxar/assess/v1:assess",
+        "//backend/gen/proto/rexxar/assess/v1/assessv1connect",
+        "//backend/internal/api",
+        "//backend/internal/assess",
+        "//backend/internal/store",
+        "@com_connectrpc_connect//:connect",
+        "@org_golang_google_protobuf//types/known/timestamppb",
+    ],
+)
+
+go_test(
+    name = "assessapi_test",
+    srcs = ["assessapi_test.go"],
+    deps = [
+        ":assessapi",
+        "//backend/gen/proto/rexxar/assess/v1:assess",
+        "//backend/gen/proto/rexxar/assess/v1/assessv1connect",
+        "//backend/internal/assess",
+        "//backend/internal/store",
+        "@com_connectrpc_connect//:connect",
+    ],
+)
