@@ -11,8 +11,8 @@ import (
 const LeverEUPrefix = "eu:"
 
 // Jobs fetches all postings of one board. kind is "greenhouse", "lever",
-// "ashby", "personio", "workable" or "smartrecruiters". It returns an
-// error unless the response is complete.
+// "ashby", "personio", "workable", "smartrecruiters" or "teamtailor". It returns
+// an error unless the response is complete.
 func (c *Client) Jobs(ctx context.Context, kind, slug string) ([]Posting, error) {
 	switch kind {
 	case "greenhouse":
@@ -27,6 +27,8 @@ func (c *Client) Jobs(ctx context.Context, kind, slug string) ([]Posting, error)
 		return c.workableJobs(ctx, slug)
 	case "smartrecruiters":
 		return c.smartRecruitersJobs(ctx, slug)
+	case "teamtailor":
+		return c.teamtailorJobs(ctx, slug)
 	}
 	return nil, fmt.Errorf("ats: no fetcher for kind %s", kind)
 }
@@ -70,6 +72,9 @@ func Host(kind, slug string) string {
 		return "apply.workable.com"
 	case "smartrecruiters":
 		return "api.smartrecruiters.com"
+	case "teamtailor":
+		// One service serves every career site, whatever its domain.
+		return "teamtailor.com"
 	}
 	return ""
 }

@@ -26,7 +26,7 @@ The same list and Jobs fit a narrow screen. To reach your server from a phone, s
 
 ### Start with companies already there
 
-A new server starts with approximately 260 companies. Add more with the address of a Greenhouse, Ashby, Lever, Personio, Workable or SmartRecruiters job board, and disable the ones you do not want. See [Starting Companies](#starting-companies).
+A new server starts with approximately 260 companies. Add more with the address of a Greenhouse, Ashby, Lever, Personio, Workable, SmartRecruiters or Teamtailor job board, and disable the ones you do not want. See [Starting Companies](#starting-companies).
 
 ![The Companies screen, with a form to add a job board and the status of each Poll.](.github/screenshots/companies.png)
 
@@ -102,7 +102,7 @@ Select "☆ Shortlist" on a Job to keep it. The **Shortlist** also shows Jobs th
 
 ## Starting Companies
 
-A server that has no Companies adds a list of approximately 260 Companies when it starts, so that you have Jobs to see. Their job boards are on Greenhouse, Ashby, Lever, Personio, Workable and SmartRecruiters. The list is in [`seed.txt`](backend/internal/companyapi/seed.txt), and each release contains it. Disable the Companies that you do not want.
+A server that has no Companies adds a list of approximately 260 Companies when it starts, so that you have Jobs to see. Their job boards are on Greenhouse, Ashby, Lever, Personio, Workable, SmartRecruiters and Teamtailor. The list is in [`seed.txt`](backend/internal/companyapi/seed.txt), and each release contains it. Disable the Companies that you do not want.
 
 If the server has one Company or more, also a disabled one, it does not add the list. To turn the list off, start the server with `-seed-companies=false` or `REXXAR_SEED_COMPANIES=false`.
 
@@ -122,6 +122,21 @@ Workable limits requests strictly, so the server sends at most one request in 5 
 SmartRecruiters does not say if a name is unknown, so you can add its board only while the board has one Job or more.
 
 The server reads the description of a SmartRecruiters Job only when the Job is new or its entry in the list changed. A change of the description alone does not show. These two systems give no salary that the server reads.
+
+## Teamtailor job boards
+
+A Teamtailor career site is on `<name>.teamtailor.com` or on the domain of the Company. Add it with one of these. The slug is the host name of the site.
+
+| Career site | Address                            | Slug                    |
+| ----------- | ---------------------------------- | ----------------------- |
+| Teamtailor  | `https://<name>.teamtailor.com`    | `<name>.teamtailor.com` |
+| Own domain  | `https://careers.example.com/jobs` | `careers.example.com`   |
+
+On an own domain, the address must be the job list (`/jobs`) or one job.
+
+The server reads the public RSS feed of the site, `/jobs.rss`, and needs no key. Because you choose the host, the server connects only with HTTPS and only to public addresses, also after a redirect. It does not use a proxy for these sites.
+
+If the list changes while the server reads its pages, the Poll fails and closes no Job. The feed gives no salary and no employment type. It gives a Work Mode only for remote and hybrid Jobs.
 
 ## Personio job boards
 

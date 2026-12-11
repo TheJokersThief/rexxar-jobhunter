@@ -28,9 +28,10 @@ go_test(
     srcs = [
         "companyapi_test.go",
         "seed_test.go",
+        "teamtailor_test.go",
     ],
+    embed = [":companyapi"],
     deps = [
-        ":companyapi",
         "//backend/gen/proto/rexxar/company/v1:company",
         "//backend/gen/proto/rexxar/company/v1/companyv1connect",
         "//backend/internal/ats",

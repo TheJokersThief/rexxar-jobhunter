@@ -34,6 +34,7 @@ enum AtsKind {
   ATS_KIND_PERSONIO = 4;
   ATS_KIND_WORKABLE = 5;
   ATS_KIND_SMARTRECRUITERS = 6;
+  ATS_KIND_TEAMTAILOR = 7;
 }
 
 message Company {

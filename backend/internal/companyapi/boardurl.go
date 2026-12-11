@@ -11,10 +11,10 @@ import (
 )
 
 var (
-	errBoardURL = errors.New("enter a Greenhouse, Lever, Ashby, Personio, Workable or SmartRecruiters " +
+	errBoardURL = errors.New("enter a Greenhouse, Lever, Ashby, Personio, Workable, SmartRecruiters or Teamtailor " +
 		"job board address such as https://boards.greenhouse.io/acme, https://jobs.lever.co/acme, " +
-		"https://jobs.ashbyhq.com/acme, https://acme.jobs.personio.de, https://apply.workable.com/acme " +
-		"or https://jobs.smartrecruiters.com/acme")
+		"https://jobs.ashbyhq.com/acme, https://acme.jobs.personio.de, https://apply.workable.com/acme" +
+		", https://jobs.smartrecruiters.com/acme, https://acme.teamtailor.com or https://careers.acme.com/jobs")
 
 	errBoardSlug = errors.New("choose an ATS and enter the slug of its job board, such as acme, " +
 		"or give an address, not both")
@@ -53,6 +53,10 @@ func parseBoardURL(raw string) (boardRef, error) {
 			}
 			return board, nil
 		}
+	}
+
+	if board, ok := teamtailorBoard(host, path); ok {
+		return board, nil
 	}
 
 	var kind store.ATSKind
@@ -101,6 +105,26 @@ func parseBoardURL(raw string) (boardRef, error) {
 	return board, nil
 }
 
+// A Teamtailor career site is on a subdomain of teamtailor.com or on the
+// Company's own domain. Only the path shows the second kind.
+var teamtailorPage = regexp.MustCompile(`^(?:/[a-z]{2}(?:-[A-Z]{2})?)?/jobs(?:\.rss|\.json|/[0-9]+(?:-[A-Za-z0-9_%-]*)?)?$`)
+
+// The hosts of the other systems, which are never a career site of Teamtailor.
+var otherBoards = []string{"greenhouse.io", "lever.co", "ashbyhq.com", "personio.de", "personio.com", "workable.com", "smartrecruiters.com"}
+
+func teamtailorBoard(host, path string) (boardRef, bool) {
+	for _, other := range otherBoards {
+		if host == other || strings.HasSuffix(host, "."+other) {
+			return boardRef{}, false
+		}
+	}
+	own := strings.HasSuffix(host, ".teamtailor.com")
+	if !teamtailorPage.MatchString(path) && (!own || path != "") {
+		return boardRef{}, false
+	}
+	return newBoard(store.Teamtailor, host, false)
+}
+
 // parseBoardSlug reads a board that the user typed as a kind and a slug.
 func parseBoardSlug(kind store.ATSKind, slug string) (boardRef, error) {
 	token, eu := strings.TrimSpace(slug), false
@@ -127,12 +151,17 @@ func newBoard(kind store.ATSKind, token string, eu bool) (boardRef, bool) {
 	case store.Workable, store.SmartRecruiters:
 		// Both ignore case, so one board must not make two Companies.
 		token, valid = strings.ToLower(token), ats.AccountSlug
+	case store.Teamtailor:
+		// The slug is the host name of the career site.
+		token, valid = strings.ToLower(token), ats.CareerSite
 	}
 	if !valid(token) {
 		return boardRef{}, false
 	}
 	board := boardRef{kind: kind, slug: token, name: token}
 	switch {
+	case kind == store.Teamtailor:
+		board.name = strings.TrimSuffix(token, ".teamtailor.com")
 	case kind == store.Ashby:
 		// Ashby ignores case, so one board must not make two Companies.
 		board.slug = strings.ToLower(token)
