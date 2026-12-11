@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"log/slog"
 
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/telemetry"
+
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/ats"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/queue"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/store"
@@ -74,9 +76,11 @@ func (p *Poller) HandleDetail(ctx context.Context, item store.WorkItem) error {
 		return err
 	}
 
-	data, err := p.ATS.Detail(ctx, string(company.ATSKind), company.Slug, job.ExternalID)
+	boardCtx, op := telemetry.Start(ctx, "poll detail", "rexxar.poll.detail.duration", boardAttributes(company))
+	data, err := p.ATS.Detail(boardCtx, string(company.ATSKind), company.Slug, job.ExternalID)
+	op.Done(boardCtx, err)
 	if errors.Is(err, ats.ErrNotFound) {
-		slog.Info("detail: job gone from board", "job_id", pl.JobID, "external_id", job.ExternalID)
+		slog.InfoContext(ctx, "detail: job gone from board", "job_id", pl.JobID, "external_id", job.ExternalID)
 		return nil
 	}
 	var rl *ats.RateLimitedError

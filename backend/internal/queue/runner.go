@@ -7,6 +7,11 @@ import (
 	"sync"
 	"time"
 
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/trace"
+
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/telemetry"
+
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/store"
 )
 
@@ -103,12 +108,27 @@ func (r *Runner) RunOnce(ctx context.Context) (bool, error) {
 	reg := r.handlers[item.Kind]
 	r.mu.RUnlock()
 
+	options := []trace.SpanStartOption{trace.WithSpanKind(trace.SpanKindConsumer)}
+	// The link leads to what queued the item.
+	if link := r.store.EnqueuedBy(item); link.IsValid() {
+		options = append(options, trace.WithLinks(trace.Link{SpanContext: link}))
+	}
+	ctx, op := telemetry.Start(ctx, "process "+item.Kind, "messaging.process.duration", []attribute.KeyValue{
+		attribute.String("messaging.system", "rexxar"),
+		attribute.String("messaging.operation.name", "process"),
+		attribute.String("messaging.operation.type", "process"),
+		attribute.String("messaging.destination.name", item.Kind),
+	}, options...)
+	op.SetAttributes(attribute.Int64("messaging.message.id", item.ID), attribute.Int64("rexxar.queue.attempt", item.Attempts))
+
 	herr := r.invoke(ctx, reg, item)
+	defer op.Done(ctx, herr)
 
 	// Record the outcome even when ctx is cancelled, or the item would sit
 	// leased until the lease expires.
 	fin := context.WithoutCancel(ctx)
 	if herr == nil {
+		r.store.ForgetLink(item)
 		return true, r.store.CompleteWorkItem(fin, item.ID)
 	}
 	retryAt := r.cfg.Now().Add(Backoff(int(item.Attempts), r.cfg.BackoffBase, r.cfg.BackoffMax))
@@ -116,8 +136,12 @@ func (r *Runner) RunOnce(ctx context.Context) (bool, error) {
 	if errors.As(herr, &ra) {
 		retryAt = r.cfg.Now().Add(ra.After)
 	}
-	if _, err := r.store.FailWorkItem(fin, item.ID, herr.Error(), retryAt); err != nil {
+	dead, err := r.store.FailWorkItem(fin, item.ID, herr.Error(), retryAt)
+	if err != nil {
 		return true, err
+	}
+	if dead {
+		r.store.ForgetLink(item)
 	}
 	return true, nil
 }

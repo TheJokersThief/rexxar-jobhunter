@@ -14,6 +14,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/telemetry"
+
 	"google.golang.org/protobuf/proto"
 
 	rulesv1 "github.com/TheJokersThief/rexxar-jobhunter/backend/gen/proto/rexxar/rules/v1"
@@ -166,7 +168,9 @@ func (s *Service) Refresh(ctx context.Context) error {
 		return nil
 	}
 	started := time.Now()
+	ctx, op := telemetry.Start(ctx, "cluster jobs", "rexxar.cluster.duration", nil)
 	next, err := s.compute(ctx)
+	op.Done(ctx, err)
 	if err != nil {
 		return err
 	}

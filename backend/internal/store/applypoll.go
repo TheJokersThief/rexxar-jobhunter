@@ -45,13 +45,15 @@ func (s *Store) ApplyPoll(ctx context.Context, companyID int64, jobs []FetchedJo
 	for _, res := range out.Results {
 		if queueDetail && res.NewSnapshot {
 			// Raw SQL on the tx, like Enqueue, so the item commits with the poll.
+			payload := fmt.Sprintf(`{"job_id":%d,"snapshot_id":%d}`, res.JobID, res.SnapshotID)
 			if _, err := tx.ExecContext(ctx,
 				`INSERT INTO work_items (kind, payload, run_after, dedupe_key, created_at)
 				 VALUES ('detail', ?, ?, ?, ?) ON CONFLICT (dedupe_key) DO NOTHING`,
-				fmt.Sprintf(`{"job_id":%d,"snapshot_id":%d}`, res.JobID, res.SnapshotID),
+				payload,
 				nowText, fmt.Sprintf("detail:%d", res.SnapshotID), nowText); err != nil {
 				return PollResult{}, fmt.Errorf("queue detail: %w", err)
 			}
+			s.links.remember(ctx, "detail", payload)
 		}
 	}
 
@@ -69,6 +71,12 @@ func (s *Store) ApplyPoll(ctx context.Context, companyID int64, jobs []FetchedJo
 			return PollResult{}, fmt.Errorf("close missing jobs: %w", err)
 		}
 		out.Closed = int(n)
+	}
+
+	for _, res := range out.Results {
+		if res.NewSnapshot {
+			s.links.remember(ctx, "normalize", fmt.Sprintf(`{"snapshot_id":%d}`, res.SnapshotID))
+		}
 	}
 
 	if err := tx.Commit(); err != nil {

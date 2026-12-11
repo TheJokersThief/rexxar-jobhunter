@@ -9,6 +9,10 @@ import (
 	"sync"
 	"time"
 
+	"go.opentelemetry.io/otel/attribute"
+
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/telemetry"
+
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/categorise"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/store"
 )
@@ -82,7 +86,11 @@ func (n *Normalizer) normalize(ctx context.Context, snapshotID int64) error {
 		return nil
 	}
 
+	ctx, op := telemetry.Start(ctx, "normalize", "rexxar.normalize.duration", []attribute.KeyValue{
+		attribute.Bool("rexxar.normalize.detail", detail.Payload != nil),
+	})
 	job, err := n.fields(ctx, snap, detail.Payload)
+	op.Done(ctx, err)
 	if err != nil {
 		return err
 	}

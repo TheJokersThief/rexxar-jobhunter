@@ -5,13 +5,17 @@ go_library(
     srcs = [
         "describe.go",
         "mcpapi.go",
+        "observe.go",
         "tools.go",
     ],
     importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/internal/mcpapi",
     visibility = ["//backend:__subpackages__"],
     deps = [
         "//backend/internal/store",
+        "//backend/internal/telemetry",
         "@com_github_modelcontextprotocol_go_sdk//mcp",
+        "@io_opentelemetry_go_otel//attribute",
+        "@io_opentelemetry_go_otel_trace//:trace",
     ],
 )
 

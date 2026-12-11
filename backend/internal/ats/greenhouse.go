@@ -14,6 +14,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/telemetry"
+
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/useragent"
 )
 
@@ -174,7 +176,9 @@ func (c *Client) getWith(ctx context.Context, hc *http.Client, target string) ([
 		return nil, err
 	}
 	req.Header.Set("User-Agent", useragent.Value)
-	resp, err := hc.Do(req)
+	observed := *hc
+	observed.Transport = telemetry.Transport(hc.Transport)
+	resp, err := observed.Do(req)
 	if err != nil {
 		return nil, err
 	}

@@ -237,7 +237,7 @@ func (s *Service) assess(ctx context.Context, jobID int64) error {
 
 	callCtx, cancel := context.WithTimeout(ctx, callTimeout)
 	defer cancel()
-	out, err := s.Provider.Assess(callCtx, Input{JobText: text, Goals: goals})
+	out, err := s.call(callCtx, Input{JobText: text, Goals: goals})
 	// The tokens are spent, whatever became of the answer.
 	usage := store.Usage{InputTokens: out.InputTokens, OutputTokens: out.OutputTokens}
 	if uerr := s.Store.AddAssessmentUsage(context.WithoutCancel(ctx), usage); uerr != nil {

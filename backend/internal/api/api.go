@@ -11,6 +11,8 @@ import (
 	"strconv"
 	"time"
 
+	"connectrpc.com/otelconnect"
+
 	"connectrpc.com/connect"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
@@ -23,8 +25,16 @@ const (
 	maxErrorRunes   = 500
 )
 
-// ReadLimit caps the size of a request.
-func ReadLimit() connect.HandlerOption { return connect.WithReadMaxBytes(maxRequestBytes) }
+// Options are what every service has: a cap on the size of a request, and
+// traces and metrics of the calls.
+func Options() connect.HandlerOption {
+	options := []connect.HandlerOption{connect.WithReadMaxBytes(maxRequestBytes)}
+	// The only errors are of instruments that cannot be made.
+	if observe, err := otelconnect.NewInterceptor(); err == nil {
+		options = append(options, connect.WithInterceptors(observe))
+	}
+	return connect.WithHandlerOptions(options...)
+}
 
 // Internal logs the cause and keeps it from the caller.
 func Internal(ctx context.Context, doing string, err error) error {

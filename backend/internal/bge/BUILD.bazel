@@ -10,6 +10,7 @@ go_library(
     importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/internal/bge",
     visibility = ["//backend:__subpackages__"],
     deps = [
+        "//backend/internal/telemetry",
         "//backend/internal/useragent",
         "@com_github_gomlx_compute//:compute",
         "@com_github_gomlx_compute//gobackend",

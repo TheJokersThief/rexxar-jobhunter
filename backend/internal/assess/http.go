@@ -4,6 +4,8 @@ import (
 	"errors"
 	"io"
 	"net/http"
+
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/telemetry"
 )
 
 const (
@@ -32,7 +34,7 @@ func httpClient(transport http.RoundTripper) *http.Client {
 		transport = http.DefaultTransport
 	}
 	return &http.Client{
-		Transport:     limited{transport},
+		Transport:     limited{telemetry.Transport(transport)},
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
 }

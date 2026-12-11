@@ -55,6 +55,7 @@ func (s *Store) Enqueue(ctx context.Context, kind, payload, dedupeKey string, ru
 	if n == 0 {
 		return 0, nil
 	}
+	s.links.remember(ctx, kind, payload)
 	id, err := res.LastInsertId()
 	if err != nil {
 		return 0, fmt.Errorf("enqueue work item: %w", err)

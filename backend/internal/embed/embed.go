@@ -13,6 +13,10 @@ import (
 	"strings"
 	"time"
 
+	"go.opentelemetry.io/otel/attribute"
+
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/telemetry"
+
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/queue"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/store"
 )
@@ -153,7 +157,13 @@ func (s *Service) embed(ctx context.Context, embedder Embedder, jobID int64) err
 		return err
 	}
 	text := strings.Join([]string{in.Title, in.Department, withoutRepeated(in.Description, others)}, "\n")
-	vector, err := embedder.Embed(ctx, text)
+	embedCtx, op := telemetry.Start(ctx, "embeddings", "gen_ai.client.operation.duration", []attribute.KeyValue{
+		attribute.String("gen_ai.operation.name", "embeddings"),
+		attribute.String("gen_ai.provider.name", "local"),
+		attribute.String("gen_ai.request.model", s.Model),
+	})
+	vector, err := embedder.Embed(embedCtx, text)
+	op.Done(embedCtx, err)
 	if err != nil {
 		return fmt.Errorf("embed job %d: %w", jobID, err)
 	}

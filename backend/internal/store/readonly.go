@@ -11,6 +11,10 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"go.opentelemetry.io/otel/attribute"
+
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/telemetry"
+
 	"modernc.org/libc"
 	"modernc.org/sqlite"
 	sqlite3 "modernc.org/sqlite/lib"
@@ -43,7 +47,11 @@ type TableSchema struct {
 
 // QueryReadOnly runs a statement that comes from outside the application. It
 // cannot change the database or make a file, and its time and size are limited.
-func (s *Store) QueryReadOnly(ctx context.Context, statement string) (QueryResult, error) {
+func (s *Store) QueryReadOnly(ctx context.Context, statement string) (_ QueryResult, err error) {
+	// The statement comes from outside and can hold any text, so it is not traced.
+	ctx, op := telemetry.Start(ctx, "sqlite read-only query", "db.client.operation.duration",
+		[]attribute.KeyValue{attribute.String("db.system.name", "sqlite"), attribute.String("db.operation.name", "readonly")})
+	defer func() { op.Done(ctx, err) }()
 	ctx, cancel := context.WithTimeout(ctx, readOnlyTimeout)
 	defer cancel()
 	conn, closeConn, err := s.readOnlyConn(ctx)

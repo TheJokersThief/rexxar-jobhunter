@@ -51,6 +51,7 @@ Set these with a flag or an environment variable. A variable overrides its flag.
 | `-llm-base-url`       | `REXXAR_LLM_BASE_URL`       |                  | The base URL of the LLM API. Necessary for `openai`.                             |
 | `-llm-run-cap`        | `REXXAR_LLM_RUN_CAP`        | `20`             | The largest number of Jobs that one run can have waiting, from 1 to 500.         |
 | `-mcp`                | `REXXAR_MCP`                | `false`          | Enables the [MCP endpoint](operations.md#connect-an-ai-client-mcp).              |
+| `-telemetry`          | `REXXAR_TELEMETRY`          | `false`          | Enables [OpenTelemetry](telemetry.md).                                           |
 
 Write a boolean flag as `-embeddings` or `-embeddings=false`.
 

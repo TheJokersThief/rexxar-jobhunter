@@ -19,6 +19,8 @@ go_library(
     deps = [
         "//backend/internal/categorise",
         "//backend/internal/store",
+        "//backend/internal/telemetry",
+        "@io_opentelemetry_go_otel//attribute",
     ],
 )
 

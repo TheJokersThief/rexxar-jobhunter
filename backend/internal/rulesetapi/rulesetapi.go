@@ -21,7 +21,7 @@ import (
 
 // Handler returns the route prefix and HTTP handler for RuleSetService.
 func Handler(db *store.Store) (string, http.Handler) {
-	return rulesetv1connect.NewRuleSetServiceHandler(&service{db: db}, api.ReadLimit())
+	return rulesetv1connect.NewRuleSetServiceHandler(&service{db: db}, api.Options())
 }
 
 type service struct {

@@ -7,6 +7,7 @@ go_library(
     visibility = ["//backend:__subpackages__"],
     deps = [
         "@com_connectrpc_connect//:connect",
+        "@com_connectrpc_otelconnect//:otelconnect",
         "@org_golang_google_protobuf//types/known/timestamppb",
     ],
 )

@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/telemetry"
+
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/store"
 )
 
@@ -43,6 +45,12 @@ func (sc *Scheduler) Tick(ctx context.Context) (int, error) {
 	due, err := sc.s.ListCompaniesDue(ctx, now, sc.cfg.DefaultInterval)
 	if err != nil {
 		return 0, err
+	}
+	if len(due) > 0 {
+		var op *telemetry.Operation
+		// The Polls that this queues link to this span.
+		ctx, op = telemetry.Start(ctx, "schedule polls", "", nil)
+		defer op.End()
 	}
 	queued := 0
 	for _, c := range due {

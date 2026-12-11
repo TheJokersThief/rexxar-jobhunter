@@ -10,6 +10,8 @@ import (
 	"os"
 	"strings"
 
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/telemetry"
+
 	"github.com/gomlx/go-huggingface/tokenizers/api"
 	"github.com/gomlx/go-huggingface/tokenizers/hftokenizer"
 	"github.com/knights-analytics/hugot"
@@ -36,7 +38,7 @@ type Model struct {
 
 // Load downloads what dir lacks, checks every file and loads the model.
 func Load(ctx context.Context, dir string) (*Model, error) {
-	if err := download(ctx, http.DefaultClient, baseURL, dir, files); err != nil {
+	if err := download(ctx, &http.Client{Transport: telemetry.Transport(nil)}, baseURL, dir, files); err != nil {
 		return nil, err
 	}
 	return open(ctx, dir)
