@@ -308,3 +308,24 @@ func TestAssessmentNeedsAProviderAndAModel(t *testing.T) {
 		t.Errorf("provider and model: %v, %v", c.Assessment(), err)
 	}
 }
+
+func TestClaudeCLINeedsAModelAndTakesNoKeyOrURL(t *testing.T) {
+	flags := []string{"-llm-provider", "claude-cli", "-llm-model", "m"}
+	got, err := load(nil, flags...)
+	if err != nil || !got.Assessment() {
+		t.Fatalf("Load = %+v, %v", got.Assessment(), err)
+	}
+	for name, test := range map[string]struct {
+		env  map[string]string
+		args []string
+		want string
+	}{
+		"no model": {args: []string{"-llm-provider", "claude-cli"}, want: "llm-model"},
+		"URL":      {args: append([]string{"-llm-base-url", "http://localhost:1"}, flags...), want: "llm-base-url"},
+		"key":      {env: map[string]string{"REXXAR_LLM_API_KEY": "k"}, args: flags, want: "REXXAR_LLM_API_KEY"},
+	} {
+		if _, err := load(test.env, test.args...); err == nil || !strings.Contains(err.Error(), test.want) {
+			t.Errorf("%s: err = %v, want %q", name, err, test.want)
+		}
+	}
+}

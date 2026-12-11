@@ -12,6 +12,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 )
@@ -75,7 +76,7 @@ func Load(args []string, lookup func(string) (string, bool), output io.Writer) (
 	flags.BoolVar(&c.MCP, "mcp", false, "serve MCP at /mcp (off by default)")
 	flags.Float64Var(&c.ClusterSimilarity, "cluster-similarity", 0.8, "mean similarity that joins Jobs into a cluster, above 0 and up to 1 (needs embeddings)")
 	flags.IntVar(&c.ClusterMinSize, "cluster-min-size", 3, "smallest number of Jobs in a cluster (needs embeddings)")
-	flags.StringVar(&c.LLMProvider, "llm-provider", "", `LLM that assesses Jobs: "anthropic" or "openai" (off by default; needs -llm-model)`)
+	flags.StringVar(&c.LLMProvider, "llm-provider", "", `LLM that assesses Jobs: "anthropic", "openai" or "claude-cli" (off by default; needs -llm-model)`)
 	flags.StringVar(&c.LLMModel, "llm-model", "", "model of the LLM provider")
 	flags.StringVar(&c.LLMBaseURL, "llm-base-url", "", `base URL of the LLM API (needed for "openai", for example http://localhost:11434/v1)`)
 	flags.IntVar(&c.LLMRunCap, "llm-run-cap", 20, "largest number of Jobs that one assessment run can have waiting")
@@ -193,14 +194,19 @@ func (c Config) validateLLM() error {
 		}
 		return nil
 	}
-	if c.LLMProvider != "anthropic" && c.LLMProvider != "openai" {
-		return errors.New(`llm-provider: must be "anthropic" or "openai"`)
+	if !slices.Contains([]string{"anthropic", "openai", "claude-cli"}, c.LLMProvider) {
+		return errors.New(`llm-provider: must be "anthropic", "openai" or "claude-cli"`)
 	}
 	if c.LLMModel == "" {
 		return errors.New("llm-provider needs llm-model")
 	}
 	if c.LLMProvider == "openai" && c.LLMBaseURL == "" {
 		return errors.New(`llm-provider "openai" needs llm-base-url`)
+	}
+	// claude signs in by itself, so a key or a URL here is a mistake about who
+	// pays.
+	if c.LLMProvider == "claude-cli" && (c.LLMBaseURL != "" || c.LLMAPIKey != "") {
+		return errors.New(`llm-provider "claude-cli" takes no llm-base-url and no ` + envPrefix + "LLM_API_KEY")
 	}
 	// Another endpoint can have its own way to sign in.
 	if c.LLMProvider == "anthropic" && c.LLMBaseURL == "" && c.LLMAPIKey == "" {

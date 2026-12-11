@@ -5,6 +5,7 @@ go_library(
     srcs = [
         "anthropic.go",
         "assess.go",
+        "claudecli.go",
         "http.go",
         "openai.go",
         "prompt.go",
@@ -22,6 +23,7 @@ go_test(
     name = "assess_test",
     srcs = [
         "assess_test.go",
+        "claudecli_test.go",
         "providers_test.go",
     ],
     deps = [
