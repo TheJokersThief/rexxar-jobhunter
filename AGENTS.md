@@ -47,4 +47,5 @@ This file gives coding agents project-specific context. Keep it short and update
 - Do not edit: `backend/gen/`, `frontend/src/gen/`, lock files.
 - Always ask before: you add a dependency that runs an install script (`allowBuilds`).
 - Preferred style: write documentation in Simplified Technical English.
+- A change to a setting, a job board or a feature updates its page in `docs/` in the same pull request.
 - Fallow analyzes TypeScript only. `.fallowrc.json` configures it. Use `just lint` and `just test` for Go.

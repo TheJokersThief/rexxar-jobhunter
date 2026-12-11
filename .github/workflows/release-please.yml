@@ -71,8 +71,11 @@ jobs:
           for dir in out/*; do
             tar -czf "dist/rexxar-server_$(basename "$dir").tar.gz" -C "$dir" rexxar-server
           done
-          (cd dist && sha256sum -- *.tar.gz > checksums.txt)
-      - name: Add the binaries to the release
+          cp install.sh dist/
+          cp .agents/skills/rexxar-setup/SKILL.md dist/rexxar-setup-SKILL.md
+          (cd dist && sha256sum -- * > ../checksums.txt)
+          mv checksums.txt dist/
+      - name: Add the files to the release
         env:
           TAG: ${{ needs.release-please.outputs.tag_name }}
           GH_TOKEN: ${{ github.token }}
