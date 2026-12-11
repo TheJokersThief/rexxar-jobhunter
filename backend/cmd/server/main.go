@@ -48,7 +48,7 @@ import (
 const telemetryBytes = 128 << 20
 
 // release-please rewrites this line, which keeps it in step with version.txt.
-var version = "0.5.0" // x-release-please-version
+var version = "0.6.0" // x-release-please-version
 
 func main() {
 	// This also formats what the standard log package writes.

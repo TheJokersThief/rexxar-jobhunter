@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.6.0](https://github.com/TheJokersThief/rexxar-jobhunter/compare/v0.5.0...v0.6.0) (2026-12-11)
+
+
+### Features
+
+* add a telemetry view with local traces and health charts ([#106](https://github.com/TheJokersThief/rexxar-jobhunter/issues/106)) ([cc75e00](https://github.com/TheJokersThief/rexxar-jobhunter/commit/cc75e00b7fe8efc4323b7b2347ad0d296246c90e4ca58ffddedfc246ca53d7f3))
+* add an optional Docker Compose telemetry stack with a Grafana dashboard ([#105](https://github.com/TheJokersThief/rexxar-jobhunter/issues/105)) ([5491e91](https://github.com/TheJokersThief/rexxar-jobhunter/commit/5491e9132917a8d062724b466029633876c3cbf495136629d98f4c300c137184))
+* add OpenTelemetry traces, metrics and logs ([#103](https://github.com/TheJokersThief/rexxar-jobhunter/issues/103)) ([6e7cfc9](https://github.com/TheJokersThief/rexxar-jobhunter/commit/6e7cfc97edcc1e858a1765ecd03e396974f91d7fee5bf723d5799693de2d198c))
+
 ## [0.5.0](https://github.com/TheJokersThief/rexxar-jobhunter/compare/v0.4.0...v0.5.0) (2026-12-11)
 
 
