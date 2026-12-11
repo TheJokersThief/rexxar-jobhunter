@@ -206,6 +206,10 @@ func (s *Store) EnqueueAssess(ctx context.Context, jobID int64, limit int, now t
 	if err != nil {
 		return false, fmt.Errorf("queue assessment: %w", err)
 	}
+	if n > 0 {
+		// The payload is as json_object writes it.
+		s.links.remember(ctx, AssessKind, fmt.Sprintf(`{"job_id":%d}`, jobID))
+	}
 	return n > 0, nil
 }
 

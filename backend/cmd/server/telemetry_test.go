@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
@@ -189,6 +190,8 @@ func TestNoPrivateTextIsExported(t *testing.T) {
 	slog.ErrorContext(logged, "poll: record failure", "err", fmt.Errorf("secret %s", jobText), "path", query)
 	op.End()
 	otel.Handle(fmt.Errorf("collector said %s", header))
+	// A library, such as net/http after a panic, logs with the log package.
+	log.Printf("http: panic serving: %s", panicked)
 
 	var metrics metricdata.ResourceMetrics
 	if err := reader.Collect(t.Context(), &metrics); err != nil {
@@ -208,6 +211,9 @@ func TestNoPrivateTextIsExported(t *testing.T) {
 	var links int
 	for _, s := range spans.GetSpans() {
 		names[s.Name] = true
+		if s.Name == "process assess" && len(s.Links) == 0 {
+			t.Error("the Assessment does not link to the call that queued it")
+		}
 		links += len(s.Links)
 		fmt.Fprintf(&all, "\nspan %s %q", s.Name, s.Status.Description)
 		for _, a := range s.Attributes {
