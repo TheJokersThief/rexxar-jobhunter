@@ -2,6 +2,7 @@ import { Alert, Anchor, Button, Group, Text } from "@mantine/core";
 import type { MouseEvent, RefObject } from "react";
 import { Link } from "react-router";
 import { loadFailure, unreachable } from "./errors";
+import type { SavedRuleSet } from "./gen/rexxar/ruleset/v1/ruleset_pb";
 import { JobRows } from "./JobRows";
 import { type JobsUrl, pageSearch } from "./jobsUrl";
 import { LoadError } from "./LoadError";
@@ -14,7 +15,7 @@ export function RuleSetError({
   jobs,
 }: {
   sets: RuleSetChoice["sets"];
-  jobs: JobList["jobs"];
+  jobs: Pick<JobList["jobs"], "data" | "error">;
 }) {
   if (!sets.error) return null;
   // A server that is down also fails the Jobs, whose error says it once.
@@ -49,25 +50,38 @@ export function Empty({ paged, filtered }: { paged: boolean; filtered: boolean }
   );
 }
 
+// A Rule Set that the server cannot read can only be deleted.
+export function BrokenRuleSet({
+  set,
+  reason,
+  actions,
+}: {
+  set: SavedRuleSet;
+  reason: string;
+  actions: JobActions;
+}) {
+  return (
+    <Alert color="red">
+      <Text size="sm" mb="sm">
+        The Rule Set "{set.name}" does not load: {reason}
+      </Text>
+      <Button
+        size="compact-sm"
+        color="red"
+        disabled={actions.busy}
+        onClick={() => actions.remove(set)}
+      >
+        Delete Rule Set
+      </Button>
+    </Alert>
+  );
+}
+
 export function JobResults({ url, choice, list, actions, onIgnore }: Props) {
   const { selected, broken } = choice;
   const { jobs, response, scored, rules } = list;
   if (broken && selected) {
-    return (
-      <Alert color="red">
-        <Text size="sm" mb="sm">
-          The Rule Set "{selected.name}" does not load: {broken}
-        </Text>
-        <Button
-          size="compact-sm"
-          color="red"
-          disabled={actions.busy}
-          onClick={() => actions.remove(selected)}
-        >
-          Delete Rule Set
-        </Button>
-      </Alert>
-    );
+    return <BrokenRuleSet set={selected} reason={broken} actions={actions} />;
   }
   if (jobs.error) {
     return (

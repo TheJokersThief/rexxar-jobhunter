@@ -16,7 +16,7 @@ export function InboxLink() {
     <NavLink to={{ pathname: "/", search: chosen ? `?rules=${rules}` : "" }} end>
       Inbox
       {!!count && (
-        <Badge size="xs" ml={4}>
+        <Badge size="xs" ml={4} className="nav-count">
           {count}
           <VisuallyHidden> new</VisuallyHidden>
         </Badge>
