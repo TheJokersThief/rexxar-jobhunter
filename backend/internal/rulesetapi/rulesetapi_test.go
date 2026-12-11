@@ -57,7 +57,8 @@ func TestRuleSetLifecycle(t *testing.T) {
 		return res.Msg.GetRuleSet()
 	}
 	a, b := create("a"), create("b")
-	if !a.GetIsDefault() || b.GetIsDefault() || a.GetLastViewedTime() == nil {
+	// The first one was never seen, so every Job is New for it.
+	if !a.GetIsDefault() || b.GetIsDefault() || a.GetLastViewedTime() != nil || b.GetLastViewedTime() == nil {
 		t.Errorf("created = %v %v", a, b)
 	}
 
@@ -80,6 +81,16 @@ func TestRuleSetLifecycle(t *testing.T) {
 	seen, err := client.MarkRuleSetSeen(ctx, connect.NewRequest(&rulesetv1.MarkRuleSetSeenRequest{Id: b.GetId()}))
 	if err != nil || seen.Msg.GetRuleSet().GetLastViewedTime() == nil {
 		t.Fatalf("MarkRuleSetSeen: %v %v", seen, err)
+	}
+	never, err := client.MarkRuleSetSeen(ctx, connect.NewRequest(&rulesetv1.MarkRuleSetSeenRequest{
+		Id: b.GetId(), Time: timestamppb.New(time.Time{}),
+	}))
+	if err != nil || never.Msg.GetRuleSet().GetLastViewedTime() != nil {
+		t.Fatalf("never seen: %v %v", never, err)
+	}
+	seen, err = client.MarkRuleSetSeen(ctx, connect.NewRequest(&rulesetv1.MarkRuleSetSeenRequest{Id: b.GetId()}))
+	if err != nil || !seen.Msg.GetPreviousViewedTime().AsTime().IsZero() {
+		t.Fatalf("done after never seen: %v %v", seen, err)
 	}
 	// Undo puts the earlier time back.
 	before := timestamppb.New(time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC))

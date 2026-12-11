@@ -19,7 +19,7 @@ var tableNotes = map[string]string{
 	"job_details":             "Raw detail payload from the job board.",
 	"snapshots":               "Raw payloads of a Job over time. A new row means that the content changed.",
 	"work_items":              "Pipeline queue. status is queued, leased, done or dead.",
-	"rule_sets":               "Saved Rule Sets; document is the protojson of a RuleSet. Jobs first seen after last_viewed_at are New. Scores are not stored: use list_jobs.",
+	"rule_sets":               "Saved Rule Sets; document is the protojson of a RuleSet. Jobs first seen after last_viewed_at are New; the first Rule Set starts with a time before all Jobs. Scores are not stored: use list_jobs.",
 	"data_version":            "Internal change counter.",
 	"job_embeddings":          "Vectors of Jobs, for similarity.",
 	"job_stars":               "The Shortlist: Jobs that the user starred. starred_at is empty for an old star.",
@@ -46,7 +46,7 @@ Assessment: the stored result of one LLM run on a Job: Red Flags, Categories and
 Fit: the LLM's rating of how well a Job matches the Goals.
 Override: a value the user sets by hand. It always wins over computed values.
 Work Item: one unit of queued pipeline work.
-Inbox: the New Jobs that are Open and not ignored, best Score first. New means first seen after the Rule Set was last marked as seen, or in the last 3 days without a Rule Set.
+Inbox: the New Jobs that are Open and not ignored, best Score first. New means first seen after the Rule Set was last marked as seen (all Jobs for the first Rule Set until then), or in the last 3 days without a Rule Set.
 Shortlist: the Jobs that the user starred.`
 
 const historyLimits = `Reopen history, Score history and the poll success rate are not kept.

@@ -154,11 +154,7 @@ Show the person: the Rules in plain words, `totalCount` and the top Jobs, the Go
   call ruleset.v1.RuleSetService/UpdateRuleSet '{"id":1,"rule_set":{"name":"My search","schema_version":1,"rules":[...]}}'
   ```
 
-- **Inbox**: a new Rule Set counts only later Jobs as New. After `CreateRuleSet`, mark it as seen at an old time, so that the Inbox shows the Jobs that are there now. There is no MCP tool for this, so use `curl`:
-
-  ```sh
-  call ruleset.v1.RuleSetService/MarkRuleSetSeen '{"id":1,"time":"2000-01-01T00:00:00Z"}'
-  ```
+- **Inbox**: the first Rule Set shows the Jobs that are there now as New. A later Rule Set counts only later Jobs as New.
 
 - **Goals**: `SetGoals` replaces the text. Show the old text first.
 

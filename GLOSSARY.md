@@ -69,7 +69,7 @@ One unit of queued pipeline work, either a poll of one Company or the normalizat
 _Avoid_: Task, Message, Event
 
 **Inbox**:
-The New Jobs that are Open and not ignored, best Score first. A Job is New when it was first seen after the Rule Set was last marked as seen, or in the last 3 days when no Rule Set is saved.
+The New Jobs that are Open and not ignored, best Score first. A Job is New when it was first seen after the Rule Set was last marked as seen, or in the last 3 days when no Rule Set is saved. For the first Rule Set, every Job is New until it is marked as seen.
 _Avoid_: Feed, Queue, Unread
 
 **Shortlist**:
