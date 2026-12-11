@@ -81,8 +81,10 @@ ashby      doppler                Doppler
 greenhouse doximity               Doximity
 greenhouse dremio                 Dremio
 greenhouse dropbox                Dropbox
+greenhouse duolingo               Duolingo
 greenhouse elastic                Elastic
 lever      emburse                Emburse
+greenhouse emnify                 Emnify
 greenhouse endorlabs              Endor Labs
 lever      envato-2               Envato
 ashby      envoy                  Envoy
@@ -124,6 +126,7 @@ lever      kinsta                 Kinsta
 greenhouse klaviyo                Klaviyo
 greenhouse knowbe4                KnowBe4
 ashby      kong                   Kong
+ashby      krakentech             Kraken
 greenhouse labelbox               Labelbox
 ashby      lambda                 Lambda
 greenhouse launchdarkly           LaunchDarkly
@@ -155,6 +158,7 @@ greenhouse mozilla                Mozilla
 greenhouse muckrack               Muck Rack
 ashby      mux                    Mux
 ashby      n8n                    n8n
+ashby      nabucasa               Nabu Casa
 smartrecruiters nagarro1               Nagarro
 smartrecruiters nclouds                nClouds
 greenhouse nearform               Nearform
@@ -166,6 +170,7 @@ ashby      notion                 Notion
 smartrecruiters numberly               Numberly
 greenhouse octopusdeploy          Octopus Deploy
 greenhouse oddball                Oddball
+ashby      openhomefoundation     Open Home Foundation
 greenhouse opentable              OpenTable
 ashby      opslevel               OpsLevel
 greenhouse orcasecurity           Orca Security
