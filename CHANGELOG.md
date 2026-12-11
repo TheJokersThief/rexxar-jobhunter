@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.3.0](https://github.com/TheJokersThief/rexxar-jobhunter/compare/v0.2.0...v0.3.0) (2026-12-11)
+
+
+### Features
+
+* add a starting list of Companies on an empty server ([#82](https://github.com/TheJokersThief/rexxar-jobhunter/issues/82)) ([8883b42](https://github.com/TheJokersThief/rexxar-jobhunter/commit/8883b42bd39bc92c861207640bc4a3d7f778940f3cf4f42474cebb4c9d74ea90))
+* add an MCP server to query job data and change settings ([#72](https://github.com/TheJokersThief/rexxar-jobhunter/issues/72)) ([7375bdc](https://github.com/TheJokersThief/rexxar-jobhunter/commit/7375bdcafdd8d2c2f041dc17006a8847aeb97d74899f4603aa9a998bd99b6fb8))
+* add the rexxar-setup agent skill ([#84](https://github.com/TheJokersThief/rexxar-jobhunter/issues/84)) ([e4377f6](https://github.com/TheJokersThief/rexxar-jobhunter/commit/e4377f647a05a91d3877ad344dda9720563332f6e8655ce4c3e3efc648e2e3a9))
+* format Job descriptions and fold them to the part about the role ([#81](https://github.com/TheJokersThief/rexxar-jobhunter/issues/81)) ([bf213d5](https://github.com/TheJokersThief/rexxar-jobhunter/commit/bf213d5c389ea0d004349aabbc505546a0261d94d985891aa8a5cee766a272ec))
+* **frontend:** add undo and keep your place while you triage ([#75](https://github.com/TheJokersThief/rexxar-jobhunter/issues/75)) ([e101c63](https://github.com/TheJokersThief/rexxar-jobhunter/commit/e101c635e6047b8fb8ec66e9e44bd073e9ccfd1f606ad21160e86d1387d0010d))
+* **frontend:** give the app a compact Mantine look with dark mode ([#74](https://github.com/TheJokersThief/rexxar-jobhunter/issues/74)) ([85c9b06](https://github.com/TheJokersThief/rexxar-jobhunter/commit/85c9b066a5e99ba76f5a2be62d3403489a8caa499998d12ca6a155712c889e66))
+* land on an Inbox of New Jobs and add a Shortlist ([#76](https://github.com/TheJokersThief/rexxar-jobhunter/issues/76)) ([bce5d56](https://github.com/TheJokersThief/rexxar-jobhunter/commit/bce5d569d6c88d37413c62113caad08fb3d34d6293e16ab108d8d3c0f4e9db56))
+* read and triage Jobs side by side on desktop and as cards on a phone ([#77](https://github.com/TheJokersThief/rexxar-jobhunter/issues/77)) ([48a5e1b](https://github.com/TheJokersThief/rexxar-jobhunter/commit/48a5e1b7e71a1977addffc509d044aa0b68e51e92d21665593f9425afbede0d8))
+* show Fit, quiet the Red Flags and give the app a warmer look ([#79](https://github.com/TheJokersThief/rexxar-jobhunter/issues/79)) ([2ac4df2](https://github.com/TheJokersThief/rexxar-jobhunter/commit/2ac4df2cf3032f6c09d41ea8b3453aaa7d655a0f54099041b088309ed7b0017f))
+
+
+### Bug Fixes
+
+* open a Job from anywhere on its row ([#80](https://github.com/TheJokersThief/rexxar-jobhunter/issues/80)) ([ceb349a](https://github.com/TheJokersThief/rexxar-jobhunter/commit/ceb349aa81fb69d8b1c66cb6065f915bce5acbdd3789284c78ee39421c41a3c8))
+
 ## [0.2.0](https://github.com/TheJokersThief/rexxar-jobhunter/compare/v0.1.0...v0.2.0) (2026-12-10)
 
 
