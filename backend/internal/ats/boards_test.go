@@ -34,6 +34,7 @@ func TestHost(t *testing.T) {
 		{"lever", "a", "api.lever.co"},
 		{"lever", "eu:a", "api.eu.lever.co"},
 		{"ashby", "a", "api.ashbyhq.com"},
+		{"personio", "a", "jobs.personio.de"},
 		{"other", "a", ""},
 	} {
 		if got := ats.Host(tt.kind, tt.slug); got != tt.want {

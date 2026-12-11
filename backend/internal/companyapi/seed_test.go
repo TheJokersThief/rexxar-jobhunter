@@ -58,6 +58,7 @@ func TestSeedFillsAnEmptyServer(t *testing.T) {
 	for board, want := range map[string]string{
 		"greenhouse/gitlab": "GitLab", "greenhouse/mongodb": "MongoDB", "ashby/1password": "1Password",
 		"ashby/goteleport": "Teleport", "ashby/incident": "incident.io", "lever/envato-2": "Envato",
+		"personio/cardmarket": "Cardmarket",
 	} {
 		if names[board] != want {
 			t.Errorf("%s = %q, want %q", board, names[board], want)

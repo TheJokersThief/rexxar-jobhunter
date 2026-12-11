@@ -19,6 +19,7 @@ const (
 	Greenhouse ATSKind = "greenhouse"
 	Lever      ATSKind = "lever"
 	Ashby      ATSKind = "ashby"
+	Personio   ATSKind = "personio"
 )
 
 // Company is a job board that the service polls.

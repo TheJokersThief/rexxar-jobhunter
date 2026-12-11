@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<workzag-jobs>
+
+<position>
+    <id>2897997</id>
+    <office>Berlin - Berliner Straße 80, 13189 Berlin</office>
+    <department>Games</department>
+    <recruitingCategory>Standard Process</recruitingCategory>
+    <name>One Piece and Bandai Games Specialist (all genders)</name>
+    <jobDescriptions>
+        <jobDescription>
+            <name>Your Responsibilities</name>
+            <value>
+                <![CDATA[<ul><li style="font-size:15px;"><p>Managing our TCG product catalogue</p></li><li><p>Assisting Support</p></li></ul>]]>
+            </value>
+        </jobDescription>
+    </jobDescriptions>
+    <employmentType>permanent</employmentType>
+    <seniority>experienced</seniority>
+    <schedule>full-time</schedule>
+    <yearsOfExperience>1-2</yearsOfExperience>
+    <occupation>other</occupation>
+    <occupationCategory>other</occupationCategory>
+    <createdAt>2026-11-20T10:14:51+00:00</createdAt>
+    <salaryInformation>
+        <min>33000.00</min>
+        <max>38000.00</max>
+        <currencySymbol>€</currencySymbol>
+        <currencyCode>EUR</currencyCode>
+        <type>yearly</type>
+    </salaryInformation>
+    <applyUrl>https://cardmarket.jobs.personio.de/job/2897997</applyUrl>
+</position>
+
+<position>
+    <id>2879351</id>
+    <office>Berlin - Berliner Straße 80, 13189 Berlin</office>
+    <department>Administration</department>
+    <recruitingCategory>Standard Process</recruitingCategory>
+    <name>People Operations Specialist (all genders)</name>
+    <jobDescriptions>
+        <jobDescription>
+            <name>Your Responsibilities</name>
+            <value>
+                <![CDATA[<ul><li style="font-size:15px;"><p>Managing our TCG product catalogue</p></li><li><p>Assisting Support</p></li></ul>]]>
+            </value>
+        </jobDescription>
+    </jobDescriptions>
+    <employmentType>permanent</employmentType>
+    <seniority>experienced</seniority>
+    <schedule>full-time</schedule>
+    <yearsOfExperience>2-5</yearsOfExperience>
+    <occupation>general_and_other_human_resources</occupation>
+    <occupationCategory>human_resources</occupationCategory>
+    <createdAt>2026-11-06T14:42:47+00:00</createdAt>
+    <salaryInformation>
+        <min>39000.00</min>
+        <max>45000.00</max>
+        <currencySymbol>€</currencySymbol>
+        <currencyCode>EUR</currencyCode>
+        <type>yearly</type>
+    </salaryInformation>
+    <applyUrl>https://cardmarket.jobs.personio.de/job/2879351</applyUrl>
+</position>
+
+</workzag-jobs>

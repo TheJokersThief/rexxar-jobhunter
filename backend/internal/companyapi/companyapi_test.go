@@ -40,6 +40,13 @@ func (b *board) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case "/v1/boards/busy/jobs":
 		w.WriteHeader(http.StatusTooManyRequests)
 	default:
+		if strings.HasSuffix(r.URL.Path, "/xml") {
+			_, _ = w.Write([]byte(`<workzag-jobs>` +
+				`<position><id>1</id><jobDescriptions><jobDescription><value>a</value></jobDescription></jobDescriptions></position>` +
+				`<position><id>2</id><jobDescriptions><jobDescription><value>b</value></jobDescription></jobDescriptions></position>` +
+				`</workzag-jobs>`))
+			return
+		}
 		if strings.HasPrefix(r.URL.Path, "/v0/postings/") {
 			_, _ = w.Write([]byte(`[{"id":"1"},{"id":"2"}]`))
 			return
@@ -72,6 +79,7 @@ func setup(t *testing.T) (companyv1connect.CompanyServiceClient, *store.Store, *
 	mux := http.NewServeMux()
 	mux.Handle(companyapi.Handler(db, &ats.Client{
 		BaseURL: boardServer.URL, LeverURL: boardServer.URL, LeverEUURL: boardServer.URL, AshbyURL: boardServer.URL,
+		PersonioURL: boardServer.URL + "/{slug}",
 	}))
 	server := httptest.NewServer(mux)
 	t.Cleanup(server.Close)
@@ -164,6 +172,29 @@ func TestAddCompanyAcceptsLeverAndAshbyURLs(t *testing.T) {
 	}
 }
 
+func TestAddCompanyAcceptsPersonio(t *testing.T) {
+	const kind = companyv1.AtsKind_ATS_KIND_PERSONIO
+	for _, in := range []*companyv1.AddCompanyRequest{
+		{Url: "https://acme-gmbh.jobs.personio.de"},
+		{Url: "https://Acme-GmbH.jobs.personio.com/"},
+		{Url: "https://acme-gmbh.jobs.personio.de/xml?language=de"},
+		{AtsKind: kind, Slug: " Acme-GmbH "},
+	} {
+		client, _, b := setup(t)
+		res, err := client.AddCompany(t.Context(), connect.NewRequest(in))
+		if err != nil {
+			t.Fatalf("AddCompany(%v): %v", in, err)
+		}
+		got := res.Msg.GetCompany()
+		if got.GetSlug() != "acme-gmbh" || got.GetName() != "acme-gmbh" || got.GetAtsKind() != kind {
+			t.Errorf("company = %v", got)
+		}
+		if paths := b.requests(); len(paths) != 1 || paths[0] != "/acme-gmbh/xml" {
+			t.Errorf("board requests = %q", paths)
+		}
+	}
+}
+
 func TestAddCompanyRejectsURLs(t *testing.T) {
 	urls := []string{
 		"",
@@ -216,6 +247,18 @@ func TestAddCompanyRejectsURLs(t *testing.T) {
 		"https://jobs.ashbyhq.com@evil.com/acme",
 		"https://api.ashbyhq.com/acme",
 		"https://api.ashbyhq.com/posting-api/job-board/../acme",
+		"https://jobs.personio.de",
+		"https://.jobs.personio.de",
+		"https://a.b.jobs.personio.de",
+		"https://a_b.jobs.personio.de",
+		"https://-a.jobs.personio.de",
+		"https://acme.jobs.personio.de.evil.com",
+		"https://acme.jobs.personio.de:8443",
+		"https://acme.jobs.personio.de@evil.com",
+		"https://evil.com%2f.jobs.personio.de",
+		"http://acme.jobs.personio.de",
+		"https://acme.jobs.personio.de/job/1",
+		"https://acme.jobs.personio.at",
 		"https://127.0.0.1/acme",
 		"https://boards.greenhouse.io/%zz",
 	}

@@ -1,5 +1,5 @@
 // Package ats fetches job postings from applicant tracking systems.
-// It only does HTTP and JSON; it knows nothing about storage or queues.
+// It only does HTTP and decoding; it knows nothing about storage or queues.
 package ats
 
 import (
@@ -29,7 +29,7 @@ var (
 	ErrNotFound = errors.New("ats: not found")
 )
 
-// Posting is one job from a board. Payload is the raw JSON of the job
+// Posting is one job from a board. Payload is the raw JSON or XML of the job
 // element, byte for byte, so its content hash is stable.
 type Posting struct {
 	ExternalID string
@@ -53,7 +53,10 @@ type Client struct {
 	LeverURL   string       // for example https://api.lever.co
 	LeverEUURL string       // for example https://api.eu.lever.co
 	AshbyURL   string       // for example https://api.ashbyhq.com
-	MaxBytes   int64        // zero means 32 MiB
+	// PersonioURL has "{slug}" where the slug goes, for example
+	// https://{slug}.jobs.personio.de
+	PersonioURL string
+	MaxBytes    int64 // zero means 32 MiB
 }
 
 // GreenhouseJobs fetches all postings of one board. It returns an error

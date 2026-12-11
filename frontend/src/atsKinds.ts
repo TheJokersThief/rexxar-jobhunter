@@ -5,4 +5,5 @@ export const atsKinds: Record<AtsKind, string> = {
   [AtsKind.GREENHOUSE]: "Greenhouse",
   [AtsKind.LEVER]: "Lever",
   [AtsKind.ASHBY]: "Ashby",
+  [AtsKind.PERSONIO]: "Personio",
 };
