@@ -279,3 +279,38 @@ func TestPaceSpacesRequests(t *testing.T) {
 		t.Errorf("3 requests took %s", d)
 	}
 }
+
+// A challenge or a limit must not be met with more requests, from this board or
+// from another one of the same kind.
+func TestWorkdayStopsAfterAChallenge(t *testing.T) {
+	for name, answer := range map[string]func(http.ResponseWriter){
+		"429": func(w http.ResponseWriter) { w.WriteHeader(http.StatusTooManyRequests) },
+		"429 with a short wait": func(w http.ResponseWriter) {
+			w.Header().Set("Retry-After", "1")
+			w.WriteHeader(http.StatusTooManyRequests)
+		},
+		// https://developers.cloudflare.com/cloudflare-challenges/challenge-types/challenge-pages/detect-response/
+		"403 challenge": func(w http.ResponseWriter) {
+			w.Header().Set("Cf-Mitigated", "challenge")
+			w.WriteHeader(http.StatusForbidden)
+		},
+	} {
+		requests := 0
+		c := serve(t, func(w http.ResponseWriter, _ *http.Request) {
+			requests++
+			answer(w)
+		})
+		c.WorkdayURL = c.BaseURL
+		_, listErr := c.Jobs(context.Background(), "workday", "acme/wd5/x")
+		_, detailErr := c.Detail(context.Background(), "workday", "other/wd1/y", "/job/a/b")
+		for _, err := range []error{listErr, detailErr} {
+			var limited *ats.RateLimitedError
+			if !errors.As(err, &limited) || limited.After < 5*time.Hour {
+				t.Errorf("%s: err %v", name, err)
+			}
+		}
+		if requests != 1 {
+			t.Errorf("%s: %d requests", name, requests)
+		}
+	}
+}

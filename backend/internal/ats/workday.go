@@ -3,11 +3,13 @@ package ats
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
 	"regexp"
 	"strings"
+	"time"
 )
 
 const (
@@ -64,6 +66,34 @@ func (c *Client) workdayBase(slug string) (site, api string, err error) {
 		base + "/wday/cxs/" + b.Tenant + "/" + b.Site, nil
 }
 
+// workdayDo sends one request, at the Workday pace. After a challenge or a limit
+// it sends nothing to any Workday board for a long time: all of them are one
+// service, and a first read has a request waiting for each Job.
+func (c *Client) workdayDo(ctx context.Context, method, target string, body []byte) ([]byte, error) {
+	if err := c.pace(ctx, "workday"); err != nil {
+		return nil, err
+	}
+	// This comes after the wait, so that a request which waited sees a limit.
+	c.paceMu.Lock()
+	wait := time.Until(c.blocked["workday"])
+	c.paceMu.Unlock()
+	if wait > 0 {
+		return nil, &RateLimitedError{After: wait}
+	}
+	data, err := c.do(ctx, method, target, body)
+	var limited *RateLimitedError
+	if errors.As(err, &limited) {
+		limited.After = max(limited.After, challengeBackoff)
+		c.paceMu.Lock()
+		if c.blocked == nil {
+			c.blocked = map[string]time.Time{}
+		}
+		c.blocked["workday"] = time.Now().Add(limited.After)
+		c.paceMu.Unlock()
+	}
+	return data, err
+}
+
 // workdayJobs reads every page of the list that the careers site itself uses.
 // The payload has only the fields that stay the same: the list also says how
 // many days ago each posting was made.
@@ -77,11 +107,8 @@ func (c *Client) workdayJobs(ctx context.Context, slug string) ([]Posting, error
 	seen := map[string]bool{}
 	total, listed := 0, 0
 	for offset := 0; offset == 0 || offset < total; offset += workdayPage {
-		if err := c.pace(ctx, "workday"); err != nil {
-			return nil, err
-		}
 		body := fmt.Appendf(nil, `{"appliedFacets":{},"limit":%d,"offset":%d,"searchText":""}`, workdayPage, offset)
-		data, err := c.do(ctx, http.MethodPost, api+"/jobs", body)
+		data, err := c.workdayDo(ctx, http.MethodPost, api+"/jobs", body)
 		if err != nil {
 			return nil, err
 		}
@@ -140,10 +167,7 @@ func (c *Client) workdayDetail(ctx context.Context, slug, path string) ([]byte, 
 	if !workdayPath(path) {
 		return nil, fmt.Errorf("ats: %q is not a Workday posting", path)
 	}
-	if err := c.pace(ctx, "workday"); err != nil {
-		return nil, err
-	}
-	data, err := c.get(ctx, api+path)
+	data, err := c.workdayDo(ctx, http.MethodGet, api+path, nil)
 	if err != nil {
 		return nil, err
 	}

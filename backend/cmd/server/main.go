@@ -120,7 +120,7 @@ func run(cfg config.Config) error {
 		Pace: map[string]time.Duration{
 			"workable":        5 * time.Second,
 			"smartrecruiters": 500 * time.Millisecond,
-			"workday":         500 * time.Millisecond,
+			"workday":         2 * time.Second,
 		},
 	}
 	startWorkers(workCtx, &workers, cfg, db, atsClient)

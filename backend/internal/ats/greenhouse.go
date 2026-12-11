@@ -22,6 +22,8 @@ const (
 	defaultMaxBytes   = 32 << 20
 	defaultRetryAfter = 60 * time.Second
 	defaultTimeout    = 30 * time.Second
+	// A bot challenge is not a short limit. More requests soon make it worse.
+	challengeBackoff = 6 * time.Hour
 )
 
 var (
@@ -72,6 +74,8 @@ type Client struct {
 
 	paceMu sync.Mutex
 	next   map[string]time.Time
+	// blocked is when requests to a kind of board can start again.
+	blocked map[string]time.Time
 }
 
 // GreenhouseJobs fetches all postings of one board. It returns an error
@@ -185,6 +189,10 @@ func (c *Client) do(ctx context.Context, method, target string, body []byte) ([]
 		return nil, err
 	}
 	defer func() { _ = resp.Body.Close() }()
+	// https://developers.cloudflare.com/cloudflare-challenges/challenge-types/challenge-pages/detect-response/
+	if resp.Header.Get("Cf-Mitigated") == "challenge" {
+		return nil, &RateLimitedError{After: challengeBackoff}
+	}
 	if resp.StatusCode == http.StatusTooManyRequests {
 		after := defaultRetryAfter
 		if s, err := strconv.Atoi(resp.Header.Get("Retry-After")); err == nil && s > 0 {
