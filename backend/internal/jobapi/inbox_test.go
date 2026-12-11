@@ -61,6 +61,37 @@ func TestListJobsNewFollowsTheSeenTime(t *testing.T) {
 	}
 }
 
+func TestListJobsFirstRuleSetCountsExistingJobsAsNew(t *testing.T) {
+	db := openStore(t)
+	client := newClient(t, db)
+	acme := addCompany(t, db, "acme")
+	addJob(t, db, acme, "collected", 3, 0)
+	inbox := func(id int64) []string {
+		t.Helper()
+		return titles(listReq(t, client, &jobv1.ListJobsRequest{
+			NewOnly: true, RuleSet: &jobv1.ListJobsRequest_RuleSetId{RuleSetId: id},
+		}).GetJobs())
+	}
+
+	first := saveSet(t, db, "first")
+	if got := inbox(first); !slices.Equal(got, []string{"collected"}) {
+		t.Errorf("first = %q", got)
+	}
+	second := saveSet(t, db, "second")
+	if got := inbox(second); len(got) != 0 {
+		t.Errorf("second = %q", got)
+	}
+	// With no Rule Set left, the next one is a first one again.
+	for _, id := range []int64{second, first} {
+		if err := db.DeleteRuleSet(t.Context(), id); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got := inbox(saveSet(t, db, "again")); !slices.Equal(got, []string{"collected"}) {
+		t.Errorf("again = %q", got)
+	}
+}
+
 // A Poll stamps its Jobs before it commits them.
 func TestListJobsLaterCommitStaysNew(t *testing.T) {
 	db := openStore(t)

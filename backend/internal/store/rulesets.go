@@ -32,12 +32,13 @@ type StoredRuleSet struct {
 	// ListRuleSets returns such an entry.
 	Err error
 	// LastViewed is when the user last marked the Rule Set as seen. It starts
-	// at the time that the Rule Set was created.
+	// at the time that the Rule Set was created. It is zero, which is never, for
+	// a Rule Set that was created when no other was saved.
 	LastViewed time.Time
 }
 
-// CreateRuleSet saves a new Rule Set. The first one becomes the default. It
-// returns ErrDuplicate when the name is taken, without regard to case.
+// CreateRuleSet saves a new Rule Set. The first one becomes the default, and
+// every Job is New for it, so that the Inbox does not start empty. It returns ErrDuplicate when the name is taken, without regard to case.
 func (s *Store) CreateRuleSet(ctx context.Context, set *rulesv1.RuleSet) (StoredRuleSet, error) {
 	doc, err := marshalRuleSet(set)
 	if err != nil {
@@ -45,18 +46,23 @@ func (s *Store) CreateRuleSet(ctx context.Context, set *rulesv1.RuleSet) (Stored
 	}
 	// Stored times have whole seconds.
 	now := time.Now().UTC().Truncate(time.Second)
-	out := StoredRuleSet{RuleSet: set, Name: set.GetName(), LastViewed: now}
-	// One statement, so that two first Rule Sets cannot both be the default.
+	out := StoredRuleSet{RuleSet: set, Name: set.GetName()}
+	var viewed string
+	// One statement, so that two first Rule Sets cannot both be the first.
 	err = s.conn.QueryRowContext(ctx,
 		`INSERT INTO rule_sets (name, document, last_viewed_at, is_default)
-		 VALUES (?, ?, ?, NOT EXISTS (SELECT 1 FROM rule_sets))
-		 RETURNING id, is_default`,
-		set.GetName(), doc, formatTime(now)).Scan(&out.ID, &out.IsDefault)
+		 SELECT ?, ?, CASE WHEN first THEN ? ELSE ? END, first
+		 FROM (SELECT NOT EXISTS (SELECT 1 FROM rule_sets) AS first)
+		 RETURNING id, is_default, last_viewed_at`,
+		set.GetName(), doc, formatTime(time.Time{}), formatTime(now)).Scan(&out.ID, &out.IsDefault, &viewed)
 	if err != nil {
 		if isUniqueViolation(err) {
 			return StoredRuleSet{}, ErrDuplicate
 		}
 		return StoredRuleSet{}, fmt.Errorf("create rule set: %w", err)
+	}
+	if out.LastViewed, err = parseTime(viewed); err != nil {
+		return StoredRuleSet{}, err
 	}
 	return out, nil
 }

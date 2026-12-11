@@ -28,8 +28,6 @@ Open <http://127.0.0.1:8080>.
 
 ### 3. Make a Rule Set
 
-Do this before many Jobs arrive. A Job is New only if it arrived after you made the Rule Set.
-
 1. Select **Rule Sets**, then **Create a Rule Set**.
 2. Enter a name, for example `My search`.
 3. Select **Add Rule**. Select the mode `require` and the type `title`. Enter one title word on each line, for example `engineer`.
@@ -69,6 +67,6 @@ Select **Companies**. Add the ones that you want and disable the ones that you d
 
 The server reads each job board at intervals (see `-poll-interval` in [Configuration](configuration.md)). A **Poll** that succeeds marks a Job that is no longer on the board as **Closed**. A Poll that fails closes no Job.
 
-The navigation shows the number of Jobs in the Inbox. A Job is New when it arrived after you last selected "I'm done for now" for the Rule Set. Without a saved Rule Set, a Job is New for 3 days.
+The navigation shows the number of Jobs in the Inbox. A Job is New when it arrived after you last selected "I'm done for now" for the Rule Set. Your first Rule Set starts with all Jobs as New. A Rule Set that you make later starts with no New Jobs. Without a saved Rule Set, a Job is New for 3 days.
 
 [`GLOSSARY.md`](../GLOSSARY.md) gives the meaning of each term.

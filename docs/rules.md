@@ -146,7 +146,7 @@ The server applies the Rule Set each time that you look at a list. It does not s
 
 The Shortlist shows all its Jobs with their Scores, also the ones that a Rule would remove. On All Jobs, you can also sort by date or by title.
 
-**New** Jobs: each Rule Set records when you last selected "I'm done for now". This time starts when you make the Rule Set. The Inbox shows the Jobs that the server first saw after that time.
+**New** Jobs: each Rule Set records when you last selected "I'm done for now". For your first Rule Set, all Jobs are New until you select it. For a Rule Set that you make later, this time starts when you make it. The Inbox shows the Jobs that the server first saw after that time.
 
 Your own choice of a work mode wins over all other sources. Then comes the job board, then an Assessment that is at least 80% sure, then the words of the posting.
 
