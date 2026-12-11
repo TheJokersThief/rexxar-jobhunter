@@ -1,6 +1,42 @@
 # rexxar-jobhunter
 
-A job hunting service. The backend is in Go. The frontend is in TypeScript with React.
+Stop checking dozens of career pages. Rexxar Jobhunter watches the job boards of the companies that interest you and puts the new roles that fit you at the top of one list. You run it on your own computer, so your search stays yours.
+
+The backend is in Go. The frontend is in TypeScript with React.
+
+## Features
+
+### Read the best new Jobs first
+
+Write your own Rules: require remote work, exclude managers, give points for a listed salary or "senior" in the title. The Inbox shows each new Job with its Score, best first. When you finish, select "I'm done for now". Next time, you see only what is new.
+
+![The Inbox: a list of Jobs with their Scores, and the selected Job in a reading pane.](.github/screenshots/inbox.png)
+
+### Know why a Job is there
+
+Each Job shows which Rules matched and what each one added. The posting is formatted and folded, so you can decide quickly and open the rest if you want it. Keep a Job on your Shortlist, or mark it "Not for me".
+
+![A Job page with "Why this Score" above the formatted job description.](.github/screenshots/job.png)
+
+### Triage on your phone
+
+The same list and Jobs fit a narrow screen. To reach your server from a phone, see [Access](#access).
+
+![Two phone screens: the Inbox as cards, and one Job with its decision buttons.](.github/screenshots/phone.png)
+
+### Start with companies already there
+
+A new server starts with approximately 230 companies. Add more with the address of a Greenhouse, Ashby or Lever job board, and disable the ones you do not want. See [Starting Companies](#starting-companies).
+
+![The Companies screen, with a form to add a job board and the status of each Poll.](.github/screenshots/companies.png)
+
+### Add more if you want it
+
+All of these are optional and off by default:
+
+- [Embeddings](#embeddings): "Similar Jobs" and groups of similar Jobs. The model runs on your computer.
+- [Assessment](#assessment): an LLM compares a Job with your Goals and quotes the Red Flags from the posting.
+- [MCP](#mcp): ask your AI client about your job data.
 
 ## Set up
 
@@ -74,7 +110,7 @@ The server queues the first Polls over the first 10 minutes. The server sends on
 
 ## Embeddings
 
-Embeddings compare Jobs by their text. They add "More like this" on a Job, the "similar to shortlisted" Rule, and the Clusters screen. They are off by default.
+Embeddings compare Jobs by their text. They add "Similar Jobs" on a Job, the "similar to shortlisted" Rule, and the Clusters screen. They are off by default.
 
 Only this setting turns them on. Start the server with the flag or the variable:
 
