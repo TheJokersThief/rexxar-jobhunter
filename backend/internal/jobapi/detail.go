@@ -11,6 +11,7 @@ import (
 	jobv1 "github.com/TheJokersThief/rexxar-jobhunter/backend/gen/proto/rexxar/job/v1"
 	rulesv1 "github.com/TheJokersThief/rexxar-jobhunter/backend/gen/proto/rexxar/rules/v1"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/api"
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/cluster"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/normalize"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/rules"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/store"
@@ -59,6 +60,10 @@ func (s *service) detail(ctx context.Context, id int64) (*jobv1.GetJobResponse, 
 	if err != nil {
 		return nil, err
 	}
+	postings, err := s.db.CompanyDescriptions(ctx, job.CompanyID)
+	if err != nil {
+		return nil, err
+	}
 	categories, err := s.categories(ctx, job, company)
 	if err != nil {
 		return nil, err
@@ -73,7 +78,8 @@ func (s *service) detail(ctx context.Context, id int64) (*jobv1.GetJobResponse, 
 	}
 	return &jobv1.GetJobResponse{
 		Job:         toProto(job),
-		Description: normalized.Description,
+		Description: cmp.Or(normalized.Markup, normalized.Description),
+		IntroLines:  cluster.IntroLines(normalized.Description, postings),
 		Categories:  categories,
 		RedFlags:    flags,
 		Snapshots:   history,

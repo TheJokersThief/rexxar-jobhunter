@@ -23,6 +23,7 @@ go_test(
     srcs = [
         "cluster_test.go",
         "group_test.go",
+        "intro_test.go",
     ],
     embed = [":cluster"],
     deps = [

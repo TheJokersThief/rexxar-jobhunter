@@ -58,11 +58,13 @@ func Ashby(snapshot []byte) (store.NormalizedJob, error) {
 	if src.WorkplaceType == "" && src.IsRemote {
 		src.WorkplaceType = "remote"
 	}
+	description, markup := htmlText(src.Description)
 	n := store.NormalizedJob{
 		Title:          src.Title,
 		Department:     src.Department,
 		Team:           src.Team,
-		Description:    htmlText(src.Description),
+		Description:    description,
+		Markup:         markup,
 		EmploymentType: "unknown",
 		BoardCreatedAt: boardTime(src.PublishedAt),
 		Candidates:     workModeCandidate(src.WorkplaceType),

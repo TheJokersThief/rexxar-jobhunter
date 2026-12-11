@@ -2,6 +2,7 @@
 // then what the user needs less often.
 import { Badge, Group, Stack, Text, Title } from "@mantine/core";
 import { type ReactNode, type Ref, useEffect, useState } from "react";
+import { Description } from "./Description";
 import { age, salary, workModes } from "./format";
 import type { GetJobResponse, Job } from "./gen/rexxar/job/v1/job_pb";
 import { JobAssessment } from "./JobAssessment";
@@ -96,7 +97,12 @@ export function JobView({ job, detail, actions, unsaved, headingRef }: Props) {
         <Title order={3} mb="xs">
           Description
         </Title>
-        <Text className="description">{detail.description || "No description"}</Text>
+        <Description
+          key={String(job.id)}
+          text={detail.description}
+          introLines={detail.introLines}
+          company={job.companyName}
+        />
       </section>
       <div>
         {embeddings && <Similar id={job.id} />}

@@ -87,6 +87,7 @@ type Job struct {
 	EmploymentType    string
 	NormalizerVersion int64
 	NormalizedInput   string
+	DescriptionMarkup string
 }
 
 type JobAttribute struct {

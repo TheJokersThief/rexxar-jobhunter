@@ -7,6 +7,7 @@ go_library(
         "changes.go",
         "greenhouse.go",
         "lever.go",
+        "markup.go",
         "normalizer.go",
     ],
     importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/internal/normalize",
@@ -23,6 +24,7 @@ go_test(
         "boards_test.go",
         "categorise_test.go",
         "greenhouse_test.go",
+        "markup_test.go",
         "normalizer_test.go",
     ],
     deps = [

@@ -50,11 +50,13 @@ func Lever(snapshot []byte) (store.NormalizedJob, error) {
 	}
 	content += "<div>" + src.Additional + "</div><div>" + src.SalaryDescription + "</div>"
 
+	description, markup := htmlText(content)
 	n := store.NormalizedJob{
 		Title:          src.Title,
 		Department:     src.Categories.Department,
 		Team:           src.Categories.Team,
-		Description:    htmlText(content),
+		Description:    description,
+		Markup:         markup,
 		EmploymentType: commitment(src.Categories.Commitment),
 		Candidates:     workModeCandidate(src.WorkplaceType),
 	}

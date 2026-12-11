@@ -178,6 +178,8 @@ message GetJobRequest {
 
 message GetJobResponse {
   Job job = 1;
+  // Plain text with one block on each line. A heading starts with "## ", a
+  // bullet with "- " and a numbered item with its number, such as "1. ".
   string description = 2;
   // One for each dimension.
   repeated Category categories = 3;
@@ -189,6 +191,9 @@ message GetJobResponse {
   int64 rule_set_id = 6;
   // The Rules of that Rule Set, in the order of job.matches.
   repeated rexxar.rules.v1.Rule rules = 7;
+  // The number of lines at the start of the description that most Jobs of the
+  // Company have: the text of the Company about itself.
+  int32 intro_lines = 8;
 }
 
 // Category is the effective value of a Job on one dimension.

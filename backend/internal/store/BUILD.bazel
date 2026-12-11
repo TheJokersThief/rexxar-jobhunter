@@ -34,6 +34,7 @@ go_library(
         "migrations/00008_embeddings.sql",
         "migrations/00009_assessments.sql",
         "migrations/00010_star_time.sql",
+        "migrations/00011_description_markup.sql",
     ],
     importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/internal/store",
     visibility = ["//backend:__subpackages__"],

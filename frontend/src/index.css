@@ -236,10 +236,6 @@
 .fields dd {
   margin: 0;
 }
-.description {
-  max-width: 90ch;
-  white-space: pre-wrap;
-}
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr));
@@ -316,7 +312,56 @@
 .detail .description {
   max-width: 70ch;
   font-size: var(--mantine-font-size-lg);
-  line-height: 1.55;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.description p,
+.description ul,
+.description ol {
+  margin: 0 0 0.8em;
+}
+.description ul,
+.description ol {
+  padding-left: 1.5em;
+}
+.description li + li {
+  margin-top: 0.3em;
+}
+.description h4 {
+  margin: 1.4em 0 0.5em;
+  font-size: 1em;
+  line-height: 1.35;
+}
+.description > h4:first-child {
+  margin-top: 0;
+}
+.description details {
+  margin-bottom: 0.8em;
+  color: var(--mantine-color-dimmed);
+}
+.more {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mantine-color-anchor);
+  font: inherit;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.more::before,
+.more::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+.more[aria-expanded="true"] svg {
+  transform: rotate(180deg);
 }
 .decide,
 .thumbbar {

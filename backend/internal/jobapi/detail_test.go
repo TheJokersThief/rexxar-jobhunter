@@ -29,7 +29,7 @@ func TestGetJobAndOverrides(t *testing.T) {
 		id = res.JobID
 	}
 	err := db.SaveNormalized(ctx, id, 1, "in", store.NormalizedJob{
-		Title: "Senior Engineer", Description: "Build things", EmploymentType: "unknown",
+		Title: "Senior Engineer", Description: "Build things", Markup: "## Build things", EmploymentType: "unknown",
 		Candidates: []store.Candidate{{Dimension: "work_mode", Source: "keyword", Value: "remote"}},
 		RedFlags:   []store.RedFlag{{ID: "f", Severity: "high", Reason: "why", Evidence: "text"}},
 	})
@@ -56,7 +56,7 @@ func TestGetJobAndOverrides(t *testing.T) {
 	maturity := rulesv1.CategoryDimension_CATEGORY_DIMENSION_MATURITY
 
 	res := get()
-	if res.GetDescription() != "Build things" || res.GetJob().GetTitle() != "Senior Engineer" {
+	if res.GetDescription() != "## Build things" || res.GetIntroLines() != 0 || res.GetJob().GetTitle() != "Senior Engineer" {
 		t.Errorf("job = %v", res)
 	}
 	if got := category(res, workMode); got != "remote/keyword" {
