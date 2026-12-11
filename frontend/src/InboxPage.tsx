@@ -129,8 +129,8 @@ function WithoutRuleSet() {
   return (
     <Text size="sm" c="dimmed" mb="sm">
       A Job is New for 3 days.{" "}
-      <Anchor component={Link} to="/jobs?rules=new" inherit>
-        Save a Rule Set
+      <Anchor component={Link} to="/rule-sets" inherit>
+        Create a Rule Set
       </Anchor>{" "}
       to mark Jobs as seen yourself.
     </Text>

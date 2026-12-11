@@ -270,6 +270,11 @@
   /* Room for the focus ring, which the scroll container would clip. */
   padding: 2px 4px 2px 12px;
 }
+.rule-sets > * {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+  overflow-wrap: anywhere;
+}
 .preview {
   background: var(--mantine-color-default-hover);
 }
@@ -440,17 +445,24 @@ ul.why > li.matched {
     inset: auto 0 0;
     justify-content: space-around;
     flex-wrap: nowrap;
+    gap: 0;
     padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
     background: var(--mantine-color-body);
     border-top: 1px solid var(--mantine-color-default-border);
   }
   .nav a {
     display: flex;
-    flex: 1;
+    /* Each item is as narrow as its longest word, then they share the rest. */
+    flex: 1 0 auto;
+    width: min-content;
+    /* The count goes under "Inbox", so that all the items fit 360 px. */
+    flex-direction: column;
     align-items: center;
     justify-content: center;
     min-height: 48px;
     padding: 0 2px;
+    min-width: 44px;
+    font-size: var(--mantine-font-size-xs);
     text-align: center;
   }
   /* The Job page has its own bar there. */
@@ -532,8 +544,20 @@ ul.why > li.matched {
     display: list-item;
     padding-block: 12px;
   }
+  .rule-sets a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+  }
   .filters label {
     padding-block: 12px;
+  }
+  /* A Badge cuts its text off when its box is narrow. The count shows in full. */
+  .nav-count {
+    flex: none;
+    width: max-content;
+    margin: 0;
   }
 }
 /* The grey text is below 4.5:1 on the dark background of such a row. */

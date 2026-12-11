@@ -13,6 +13,7 @@ import { JobsPage } from "./JobsPage";
 import { Mark } from "./marks";
 import { PipelinePage } from "./PipelinePage";
 import type { Draft } from "./RuleSetDrawer";
+import { RuleSetsPage } from "./RuleSetsPage";
 import { ShortlistPage } from "./ShortlistPage";
 import { useAssessmentEnabled } from "./useAssessmentEnabled";
 import { useEmbeddings } from "./useEmbeddings";
@@ -49,6 +50,7 @@ export function App() {
           <NavLink to="/jobs" end>
             All Jobs
           </NavLink>
+          <NavLink to="/rule-sets">Rule Sets</NavLink>
           {embeddings && <NavLink to="/clusters">Clusters</NavLink>}
           {assessment && <NavLink to="/assess">Assess</NavLink>}
           <NavLink to="/companies">Companies</NavLink>
@@ -62,6 +64,7 @@ export function App() {
         <Routes>
           <Route path="/" element={<InboxRoute />} />
           <Route path="/jobs" element={<JobsPage drafts={drafts} />} />
+          <Route path="/rule-sets" element={<RuleSetsPage drafts={drafts} />} />
           <Route path="/shortlist" element={<ShortlistPage />} />
           <Route path="/jobs/:id" element={<JobDetailPage />} />
           <Route path="/clusters" element={<ClustersRoute />} />
