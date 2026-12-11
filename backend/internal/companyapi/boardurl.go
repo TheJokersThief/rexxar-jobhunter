@@ -11,9 +11,10 @@ import (
 )
 
 var (
-	errBoardURL = errors.New("enter a Greenhouse, Lever, Ashby or Personio job board address such as " +
-		"https://boards.greenhouse.io/acme, https://jobs.lever.co/acme, https://jobs.ashbyhq.com/acme " +
-		"or https://acme.jobs.personio.de")
+	errBoardURL = errors.New("enter a Greenhouse, Lever, Ashby, Personio, Workable or SmartRecruiters " +
+		"job board address such as https://boards.greenhouse.io/acme, https://jobs.lever.co/acme, " +
+		"https://jobs.ashbyhq.com/acme, https://acme.jobs.personio.de, https://apply.workable.com/acme " +
+		"or https://jobs.smartrecruiters.com/acme")
 
 	errBoardSlug = errors.New("choose an ATS and enter the slug of its job board, such as acme, " +
 		"or give an address, not both")
@@ -70,6 +71,16 @@ func parseBoardURL(raw string) (boardRef, error) {
 		kind, prefix = store.Ashby, "/"
 	case "api.ashbyhq.com":
 		kind, prefix = store.Ashby, "/posting-api/job-board/"
+	case "apply.workable.com":
+		kind, prefix = store.Workable, "/"
+		if rest, ok := strings.CutPrefix(path, "/api/v1/widget/accounts/"); ok {
+			path = "/" + rest
+		}
+	case "jobs.smartrecruiters.com", "careers.smartrecruiters.com":
+		kind, prefix = store.SmartRecruiters, "/"
+	case "api.smartrecruiters.com":
+		kind, prefix = store.SmartRecruiters, "/v1/companies/"
+		path = strings.TrimSuffix(path, "/postings")
 	default:
 		return boardRef{}, errBoardURL
 	}
@@ -113,6 +124,9 @@ func newBoard(kind store.ATSKind, token string, eu bool) (boardRef, bool) {
 	case store.Personio:
 		// The slug is a part of a host name, which ignores case.
 		token, valid = strings.ToLower(token), ats.PersonioSlug
+	case store.Workable, store.SmartRecruiters:
+		// Both ignore case, so one board must not make two Companies.
+		token, valid = strings.ToLower(token), ats.AccountSlug
 	}
 	if !valid(token) {
 		return boardRef{}, false

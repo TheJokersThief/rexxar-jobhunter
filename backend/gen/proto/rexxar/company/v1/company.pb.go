@@ -25,11 +25,13 @@ const (
 type AtsKind int32
 
 const (
-	AtsKind_ATS_KIND_UNSPECIFIED AtsKind = 0
-	AtsKind_ATS_KIND_GREENHOUSE  AtsKind = 1
-	AtsKind_ATS_KIND_LEVER       AtsKind = 2
-	AtsKind_ATS_KIND_ASHBY       AtsKind = 3
-	AtsKind_ATS_KIND_PERSONIO    AtsKind = 4
+	AtsKind_ATS_KIND_UNSPECIFIED     AtsKind = 0
+	AtsKind_ATS_KIND_GREENHOUSE      AtsKind = 1
+	AtsKind_ATS_KIND_LEVER           AtsKind = 2
+	AtsKind_ATS_KIND_ASHBY           AtsKind = 3
+	AtsKind_ATS_KIND_PERSONIO        AtsKind = 4
+	AtsKind_ATS_KIND_WORKABLE        AtsKind = 5
+	AtsKind_ATS_KIND_SMARTRECRUITERS AtsKind = 6
 )
 
 // Enum value maps for AtsKind.
@@ -40,13 +42,17 @@ var (
 		2: "ATS_KIND_LEVER",
 		3: "ATS_KIND_ASHBY",
 		4: "ATS_KIND_PERSONIO",
+		5: "ATS_KIND_WORKABLE",
+		6: "ATS_KIND_SMARTRECRUITERS",
 	}
 	AtsKind_value = map[string]int32{
-		"ATS_KIND_UNSPECIFIED": 0,
-		"ATS_KIND_GREENHOUSE":  1,
-		"ATS_KIND_LEVER":       2,
-		"ATS_KIND_ASHBY":       3,
-		"ATS_KIND_PERSONIO":    4,
+		"ATS_KIND_UNSPECIFIED":     0,
+		"ATS_KIND_GREENHOUSE":      1,
+		"ATS_KIND_LEVER":           2,
+		"ATS_KIND_ASHBY":           3,
+		"ATS_KIND_PERSONIO":        4,
+		"ATS_KIND_WORKABLE":        5,
+		"ATS_KIND_SMARTRECRUITERS": 6,
 	}
 )
 
@@ -258,7 +264,8 @@ func (x *PollStatus) GetLastJobCount() int32 {
 // Give url, or ats_kind and slug.
 type PreviewCompanyRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Address of the job board: a Greenhouse, Lever, Ashby or Personio board.
+	// Address of the job board: a Greenhouse, Lever, Ashby, Personio,
+	// Workable or SmartRecruiters board.
 	Url     string  `protobuf:"bytes,1,opt,name=url,proto3" json:"url,omitempty"`
 	AtsKind AtsKind `protobuf:"varint,2,opt,name=ats_kind,json=atsKind,proto3,enum=rexxar.company.v1.AtsKind" json:"ats_kind,omitempty"`
 	// As in Company.
@@ -398,7 +405,8 @@ func (x *PreviewCompanyResponse) GetAlreadyExists() bool {
 // Give url, or ats_kind and slug.
 type AddCompanyRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Address of the job board: a Greenhouse, Lever, Ashby or Personio board.
+	// Address of the job board: a Greenhouse, Lever, Ashby, Personio,
+	// Workable or SmartRecruiters board.
 	Url string `protobuf:"bytes,1,opt,name=url,proto3" json:"url,omitempty"`
 	// Empty means that the slug is the name.
 	Name    string  `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
@@ -845,13 +853,15 @@ const file_rexxar_company_v1_company_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1a\n" +
 	"\bmaturity\x18\x02 \x01(\tR\bmaturity\"R\n" +
 	"\x1aSetCompanyMaturityResponse\x124\n" +
-	"\acompany\x18\x01 \x01(\v2\x1a.rexxar.company.v1.CompanyR\acompany*{\n" +
+	"\acompany\x18\x01 \x01(\v2\x1a.rexxar.company.v1.CompanyR\acompany*\xb0\x01\n" +
 	"\aAtsKind\x12\x18\n" +
 	"\x14ATS_KIND_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13ATS_KIND_GREENHOUSE\x10\x01\x12\x12\n" +
 	"\x0eATS_KIND_LEVER\x10\x02\x12\x12\n" +
 	"\x0eATS_KIND_ASHBY\x10\x03\x12\x15\n" +
-	"\x11ATS_KIND_PERSONIO\x10\x042\xa8\x04\n" +
+	"\x11ATS_KIND_PERSONIO\x10\x04\x12\x15\n" +
+	"\x11ATS_KIND_WORKABLE\x10\x05\x12\x1c\n" +
+	"\x18ATS_KIND_SMARTRECRUITERS\x10\x062\xa8\x04\n" +
 	"\x0eCompanyService\x12e\n" +
 	"\x0ePreviewCompany\x12(.rexxar.company.v1.PreviewCompanyRequest\x1a).rexxar.company.v1.PreviewCompanyResponse\x12Y\n" +
 	"\n" +

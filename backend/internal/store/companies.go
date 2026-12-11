@@ -16,10 +16,12 @@ type ATSKind string
 
 // The ATS kinds that the service can poll.
 const (
-	Greenhouse ATSKind = "greenhouse"
-	Lever      ATSKind = "lever"
-	Ashby      ATSKind = "ashby"
-	Personio   ATSKind = "personio"
+	Greenhouse      ATSKind = "greenhouse"
+	Lever           ATSKind = "lever"
+	Ashby           ATSKind = "ashby"
+	Personio        ATSKind = "personio"
+	Workable        ATSKind = "workable"
+	SmartRecruiters ATSKind = "smartrecruiters"
 )
 
 // Company is a job board that the service polls.

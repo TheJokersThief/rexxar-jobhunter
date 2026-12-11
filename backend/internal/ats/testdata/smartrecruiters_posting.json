@@ -1,0 +1,76 @@
+{
+  "id": "744000166420699",
+  "name": "Supply Chain Manager",
+  "uuid": "97fbceff-72e8-407e-8acf-b7fa6ab00c46",
+  "jobId": "682554b7-c85a-4c34-b74c-8a2b7be418a1",
+  "jobAdId": "5f8ac9ca-6395-4ad8-918d-29e8a0da04e9",
+  "defaultJobAd": true,
+  "refNumber": "REF3569X",
+  "company": {
+    "name": "Arista Networks",
+    "identifier": "AristaNetworks"
+  },
+  "location": {
+    "city": "Chennai",
+    "region": "TN",
+    "country": "in",
+    "remote": true,
+    "hybrid": false,
+    "latitude": "13.0843007",
+    "longitude": "80.2704622",
+    "fullLocation": "Chennai, TN, India"
+  },
+  "releasedDate": "2026-12-10T10:58:08.129Z",
+  "creator": {
+    "name": "Example Person"
+  },
+  "postingUrl": "https://jobs.smartrecruiters.com/AristaNetworks/744000166420699-supply-chain-manager",
+  "applyUrl": "https://jobs.smartrecruiters.com/AristaNetworks/744000166420699-supply-chain-manager?oga=true",
+  "jobAd": {
+    "sections": {
+      "companyDescription": {
+        "title": "Company Description",
+        "text": "<p>Arista builds networks.</p>"
+      },
+      "jobDescription": {
+        "title": "Job Description",
+        "text": "<p>Plan the supply chain.</p>"
+      },
+      "qualifications": {
+        "title": "Qualifications",
+        "text": "<ul><li>Five years of experience</li></ul>"
+      },
+      "additionalInformation": {
+        "title": "Additional Information",
+        "text": "<p>All is equal.</p>"
+      }
+    }
+  },
+  "active": true,
+  "visibility": "PUBLIC",
+  "industry": {
+    "id": "computer_networking",
+    "label": "Computer Networking"
+  },
+  "function": {
+    "id": "manufacturing",
+    "label": "Manufacturing"
+  },
+  "department": {
+    "id": 1455207,
+    "label": "Manufacturing"
+  },
+  "experienceLevel": {
+    "id": "mid_senior_level",
+    "label": "Mid-Senior Level"
+  },
+  "typeOfEmployment": {
+    "id": "permanent",
+    "label": "Full-time"
+  },
+  "language": {
+    "code": "en",
+    "label": "English",
+    "labelNative": "English (US)"
+  }
+}

@@ -14,11 +14,14 @@ lever      anomali                Anomali
 ashby      anyscale               Anyscale
 greenhouse apartmenttherapymedia  Apartment Therapy Media
 greenhouse appinio                Appinio
+smartrecruiters applaudostudios        Applaudo Studios
 ashby      aptible                Aptible
+smartrecruiters aristanetworks         Arista Networks
 lever      articulate             Articulate
 greenhouse asana                  Asana
 ashby      astronomer             Astronomer
 greenhouse auviknetworks          Auvik Networks
+workable   awesomemotive          Awesome Motive
 greenhouse axios                  Axios
 ashby      baseten                Baseten
 lever      bazaarvoice            Bazaarvoice
@@ -70,6 +73,7 @@ greenhouse datacamp               DataCamp
 greenhouse datadog                Datadog
 ashby      depot                  Depot
 greenhouse descope                Descope
+smartrecruiters devoteam               Devoteam
 greenhouse digitalocean98         DigitalOcean
 greenhouse discord                Discord
 ashby      docker                 Docker
@@ -85,11 +89,13 @@ ashby      envoy                  Envoy
 greenhouse epicgames              Epic Games
 greenhouse ergeon                 Ergeon
 greenhouse fastly                 Fastly
+workable   fenergocareers         Fenergo
 greenhouse fingerprint            Fingerprint
 ashby      fireworks              Fireworks AI
 greenhouse fivetran               Fivetran
 greenhouse flipdish               Flipdish
 lever      fly                    Fly.io
+workable   fmx                    FMX
 greenhouse generalassembly        General Assembly
 greenhouse gitlab                 GitLab
 greenhouse godaddy                GoDaddy
@@ -104,10 +110,13 @@ ashby      helpscout              Help Scout
 ashby      hex                    Hex
 greenhouse honeycomb              Honeycomb
 ashby      hopper                 Hopper
+workable   humanmade              Human Made
 ashby      incident               incident.io
 ashby      infisical              Infisical
 ashby      instructure            Instructure
 greenhouse intercom               Intercom
+smartrecruiters intevity               Intevity
+workable   imachines              Intuition Machines
 greenhouse jetbrains              Jetbrains
 lever      justwatch              JustWatch
 greenhouse keepersecurity         Keeper Security
@@ -118,6 +127,7 @@ ashby      kong                   Kong
 greenhouse labelbox               Labelbox
 ashby      lambda                 Lambda
 greenhouse launchdarkly           LaunchDarkly
+workable   learnosity             Learnosity
 greenhouse learnupon              LearnUpon
 ashby      lifen                  Lifen
 greenhouse lightrun               Lightrun
@@ -131,6 +141,7 @@ lever      logz                   Logz.io
 ashby      mapbox                 Mapbox
 ashby      materialize            Materialize
 greenhouse mattermost             Mattermost
+workable   mercari                Mercari
 ashby      meridianlink           MeridianLink
 greenhouse metalab                MetaLab
 ashby      mintlify               Mintlify
@@ -144,12 +155,15 @@ greenhouse mozilla                Mozilla
 greenhouse muckrack               Muck Rack
 ashby      mux                    Mux
 ashby      n8n                    n8n
+smartrecruiters nagarro1               Nagarro
+smartrecruiters nclouds                nClouds
 greenhouse nearform               Nearform
 ashby      nerdwallet             NerdWallet
 greenhouse netlify                Netlify
 greenhouse netskope               Netskope
 greenhouse newrelic               New Relic
 ashby      notion                 Notion
+smartrecruiters numberly               Numberly
 greenhouse octopusdeploy          Octopus Deploy
 greenhouse oddball                Oddball
 greenhouse opentable              OpenTable
@@ -180,6 +194,7 @@ lever      scaleway               Scaleway
 greenhouse seatgeek               SeatGeek
 ashby      semgrep                Semgrep
 ashby      sentry                 Sentry
+smartrecruiters servicenow             ServiceNow
 ashby      signoz                 SigNoz
 greenhouse singlestore            SingleStore
 ashby      snyk                   Snyk
@@ -190,6 +205,7 @@ greenhouse sourcegraph91          Sourcegraph
 ashby      speakeasy              Speakeasy
 ashby      spruce                 Spruce
 greenhouse squarespace            Squarespace
+workable   stackbuilders          Stack Builders
 greenhouse stackblitz             StackBlitz
 greenhouse starburst              Starburst
 ashby      stickermule            Sticker Mule
@@ -220,15 +236,20 @@ greenhouse trustpilot             Trustpilot
 greenhouse twilio                 Twilio
 lever      twingate               Twingate
 greenhouse twitch                 Twitch
+smartrecruiters twitter2               Twitter
+workable   tyk-technologies       Tyk
+smartrecruiters ubisoft2               Ubisoft
 greenhouse udacity                Udacity
 greenhouse upbound                Upbound
 ashby      vantage                Vantage
 greenhouse vercel                 Vercel
+smartrecruiters version1               Version 1
 ashby      virtahealth            Virta Health
 greenhouse voxmedia               Vox Media
 ashby      vultr                  Vultr
 ashby      wayflyer               Wayflyer
 ashby      weaviate               Weaviate
+smartrecruiters westerndigital         Western Digital
 greenhouse wikimedia              Wikimedia
 greenhouse wizinc                 Wiz
 ashby      workos                 WorkOS
@@ -237,3 +258,4 @@ greenhouse yugabyte               Yugabyte
 ashby      zapier                 Zapier
 lever      zerotier               ZeroTier
 lever      zilliz                 Zilliz
+workable   zyte                   Zyte

@@ -69,9 +69,7 @@ func (p *Poller) HandlePoll(ctx context.Context, item store.WorkItem) error {
 	// request would hide the New badge of a Job that arrived while the user
 	// marked a Rule Set as seen.
 	now = p.Now()
-	// Only Greenhouse needs a request for each Job. The others send all of it in
-	// the list.
-	detail := company.ATSKind == store.Greenhouse
+	detail := ats.NeedsDetail(string(company.ATSKind))
 	if _, err := p.Store.ApplyPoll(ctx, company.ID, jobs, now, true, detail); err != nil {
 		return err
 	}

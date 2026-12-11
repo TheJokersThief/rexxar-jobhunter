@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"sync"
 	"time"
 )
 
@@ -55,8 +56,16 @@ type Client struct {
 	AshbyURL   string       // for example https://api.ashbyhq.com
 	// PersonioURL has "{slug}" where the slug goes, for example
 	// https://{slug}.jobs.personio.de
-	PersonioURL string
-	MaxBytes    int64 // zero means 32 MiB
+	PersonioURL        string
+	WorkableURL        string // for example https://apply.workable.com
+	SmartRecruitersURL string // for example https://api.smartrecruiters.com
+	// Pace is the shortest time between the starts of two requests to a board
+	// of one kind. A kind that is not in it has no wait.
+	Pace     map[string]time.Duration
+	MaxBytes int64 // zero means 32 MiB
+
+	paceMu sync.Mutex
+	next   map[string]time.Time
 }
 
 // GreenhouseJobs fetches all postings of one board. It returns an error
@@ -112,15 +121,45 @@ func (c *Client) GreenhouseJobDetail(ctx context.Context, token string, external
 	return data, nil
 }
 
+// pace waits for the turn of a request to a board of this kind.
+func (c *Client) pace(ctx context.Context, kind string) error {
+	every := c.Pace[kind]
+	if every <= 0 {
+		return nil
+	}
+	c.paceMu.Lock()
+	at := time.Now()
+	if c.next[kind].After(at) {
+		at = c.next[kind]
+	}
+	if c.next == nil {
+		c.next = map[string]time.Time{}
+	}
+	c.next[kind] = at.Add(every)
+	c.paceMu.Unlock()
+	timer := time.NewTimer(time.Until(at))
+	defer timer.Stop()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-timer.C:
+		return nil
+	}
+}
+
+func (c *Client) maxBytes() int64 {
+	if c.MaxBytes <= 0 {
+		return defaultMaxBytes
+	}
+	return c.MaxBytes
+}
+
 func (c *Client) get(ctx context.Context, target string) ([]byte, error) {
 	hc := c.HTTP
 	if hc == nil {
 		hc = &http.Client{Timeout: defaultTimeout}
 	}
-	maxBytes := c.MaxBytes
-	if maxBytes <= 0 {
-		maxBytes = defaultMaxBytes
-	}
+	maxBytes := c.maxBytes()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, target, nil)
 	if err != nil {
 		return nil, err

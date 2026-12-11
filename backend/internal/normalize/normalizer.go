@@ -100,9 +100,12 @@ func (n *Normalizer) fields(ctx context.Context, snap store.Snapshot, detail []b
 		return store.NormalizedJob{}, err
 	}
 	var out store.NormalizedJob
-	if company.ATSKind == store.Greenhouse {
+	switch company.ATSKind {
+	case store.Greenhouse:
 		out, err = Greenhouse(snap.Payload, detail)
-	} else {
+	case store.SmartRecruiters:
+		out, err = SmartRecruiters(snap.Payload, detail)
+	default:
 		out, err = fromPayload(company.ATSKind, snap.Payload)
 	}
 	if err != nil {
@@ -123,6 +126,10 @@ func fromPayload(kind store.ATSKind, payload []byte) (store.NormalizedJob, error
 		return Ashby(payload)
 	case store.Personio:
 		return Personio(payload)
+	case store.Workable:
+		return Workable(payload)
+	case store.SmartRecruiters:
+		return SmartRecruiters(payload, nil)
 	}
 	return store.NormalizedJob{}, fmt.Errorf("no normalizer for kind %s", kind)
 }

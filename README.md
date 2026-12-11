@@ -26,7 +26,7 @@ The same list and Jobs fit a narrow screen. To reach your server from a phone, s
 
 ### Start with companies already there
 
-A new server starts with approximately 230 companies. Add more with the address of a Greenhouse, Ashby, Lever or Personio job board, and disable the ones you do not want. See [Starting Companies](#starting-companies).
+A new server starts with approximately 260 companies. Add more with the address of a Greenhouse, Ashby, Lever, Personio, Workable or SmartRecruiters job board, and disable the ones you do not want. See [Starting Companies](#starting-companies).
 
 ![The Companies screen, with a form to add a job board and the status of each Poll.](.github/screenshots/companies.png)
 
@@ -102,11 +102,26 @@ Select "☆ Shortlist" on a Job to keep it. The **Shortlist** also shows Jobs th
 
 ## Starting Companies
 
-A server that has no Companies adds a list of approximately 230 Companies when it starts, so that you have Jobs to see. Their job boards are on Greenhouse, Ashby, Lever and Personio. The list is in [`seed.txt`](backend/internal/companyapi/seed.txt), and each release contains it. Disable the Companies that you do not want.
+A server that has no Companies adds a list of approximately 260 Companies when it starts, so that you have Jobs to see. Their job boards are on Greenhouse, Ashby, Lever, Personio, Workable and SmartRecruiters. The list is in [`seed.txt`](backend/internal/companyapi/seed.txt), and each release contains it. Disable the Companies that you do not want.
 
 If the server has one Company or more, also a disabled one, it does not add the list. To turn the list off, start the server with `-seed-companies=false` or `REXXAR_SEED_COMPANIES=false`.
 
-The server queues the first Polls over the first 10 minutes. The server sends one request at a time to each job board host (see `-per-host-limit`). Greenhouse needs one request for each Job, so the Jobs of those Companies take longer to be complete.
+The server queues the first Polls over the first 10 minutes. The server sends one request at a time to each job board host (see `-per-host-limit`). Greenhouse and SmartRecruiters need one request for each Job, so the Jobs of those Companies take longer to be complete.
+
+## Workable and SmartRecruiters job boards
+
+Add a Company with the address of its job board, or with the ATS and the slug.
+
+| ATS             | Address                                   | Slug     |
+| --------------- | ----------------------------------------- | -------- |
+| Workable        | `https://apply.workable.com/<slug>`       | `<slug>` |
+| SmartRecruiters | `https://jobs.smartrecruiters.com/<slug>` | `<slug>` |
+
+Workable limits requests strictly, so the server sends at most one request in 5 seconds to it. For SmartRecruiters, the server sends at most two requests in a second.
+
+SmartRecruiters does not say if a name is unknown, so you can add its board only while the board has one Job or more.
+
+The server reads the description of a SmartRecruiters Job only when the Job is new or its entry in the list changed. A change of the description alone does not show. These two systems give no salary that the server reads.
 
 ## Personio job boards
 

@@ -39,7 +39,17 @@ func (b *board) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "boom", http.StatusInternalServerError)
 	case "/v1/boards/busy/jobs":
 		w.WriteHeader(http.StatusTooManyRequests)
+	case "/v1/companies/nobody/postings":
+		_, _ = w.Write([]byte(`{"totalFound":0,"content":[]}`))
 	default:
+		if strings.HasPrefix(r.URL.Path, "/api/v1/widget/") {
+			_, _ = w.Write([]byte(`{"jobs":[{"shortcode":"A"},{"shortcode":"B"}]}`))
+			return
+		}
+		if strings.HasPrefix(r.URL.Path, "/v1/companies/") {
+			_, _ = w.Write([]byte(`{"totalFound":2,"content":[{"id":"1"},{"id":"2"}]}`))
+			return
+		}
 		if strings.HasSuffix(r.URL.Path, "/xml") {
 			_, _ = w.Write([]byte(`<workzag-jobs>` +
 				`<position><id>1</id><jobDescriptions><jobDescription><value>a</value></jobDescription></jobDescriptions></position>` +
@@ -79,7 +89,7 @@ func setup(t *testing.T) (companyv1connect.CompanyServiceClient, *store.Store, *
 	mux := http.NewServeMux()
 	mux.Handle(companyapi.Handler(db, &ats.Client{
 		BaseURL: boardServer.URL, LeverURL: boardServer.URL, LeverEUURL: boardServer.URL, AshbyURL: boardServer.URL,
-		PersonioURL: boardServer.URL + "/{slug}",
+		PersonioURL: boardServer.URL + "/{slug}", WorkableURL: boardServer.URL, SmartRecruitersURL: boardServer.URL,
 	}))
 	server := httptest.NewServer(mux)
 	t.Cleanup(server.Close)
@@ -195,6 +205,45 @@ func TestAddCompanyAcceptsPersonio(t *testing.T) {
 	}
 }
 
+func TestAddCompanyAcceptsMoreBoards(t *testing.T) {
+	const (
+		workable = companyv1.AtsKind_ATS_KIND_WORKABLE
+		smart    = companyv1.AtsKind_ATS_KIND_SMARTRECRUITERS
+	)
+	for _, tt := range []struct {
+		in         *companyv1.AddCompanyRequest
+		kind       companyv1.AtsKind
+		slug, name string
+	}{
+		{&companyv1.AddCompanyRequest{Url: "https://apply.workable.com/Acme-1/"}, workable, "acme-1", "acme-1"},
+		{&companyv1.AddCompanyRequest{Url: "https://apply.workable.com/api/v1/widget/accounts/acme"}, workable, "acme", "acme"},
+		{&companyv1.AddCompanyRequest{AtsKind: workable, Slug: "Acme"}, workable, "acme", "acme"},
+		{&companyv1.AddCompanyRequest{Url: "https://jobs.smartrecruiters.com/Acme1"}, smart, "acme1", "acme1"},
+		{&companyv1.AddCompanyRequest{Url: "https://careers.smartrecruiters.com/acme"}, smart, "acme", "acme"},
+		{&companyv1.AddCompanyRequest{Url: "https://api.smartrecruiters.com/v1/companies/acme/postings"}, smart, "acme", "acme"},
+	} {
+		client, _, _ := setup(t)
+		res, err := client.AddCompany(t.Context(), connect.NewRequest(tt.in))
+		if err != nil {
+			t.Fatalf("AddCompany(%v): %v", tt.in, err)
+		}
+		got := res.Msg.GetCompany()
+		if got.GetSlug() != tt.slug || got.GetName() != tt.name || got.GetAtsKind() != tt.kind || res.Msg.GetPostingsFound() != 2 {
+			t.Errorf("%v: company = %v", tt.in, got)
+		}
+	}
+}
+
+func TestAddCompanyRefusesAnEmptySmartRecruitersBoard(t *testing.T) {
+	client, _, _ := setup(t)
+	_, err := client.AddCompany(t.Context(), connect.NewRequest(&companyv1.AddCompanyRequest{
+		Url: "https://jobs.smartrecruiters.com/nobody",
+	}))
+	if connect.CodeOf(err) != connect.CodeNotFound {
+		t.Errorf("err = %v", err)
+	}
+}
+
 func TestAddCompanyRejectsURLs(t *testing.T) {
 	urls := []string{
 		"",
@@ -259,6 +308,11 @@ func TestAddCompanyRejectsURLs(t *testing.T) {
 		"http://acme.jobs.personio.de",
 		"https://acme.jobs.personio.de/job/1",
 		"https://acme.jobs.personio.at",
+		"https://apply.workable.com",
+		"https://apply.workable.com/a/b",
+		"https://apply.workable.com/..",
+		"https://jobs.smartrecruiters.com/a.b",
+		"https://jobs.smartrecruiters.com/acme/744000166420699",
 		"https://127.0.0.1/acme",
 		"https://boards.greenhouse.io/%zz",
 	}

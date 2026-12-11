@@ -35,22 +35,6 @@ func (p *Poller) HandleDetail(ctx context.Context, item store.WorkItem) error {
 	if snap.ID != pl.SnapshotID {
 		return nil
 	}
-	var src struct {
-		UpdatedAt string `json:"updated_at"`
-	}
-	if err := json.Unmarshal(snap.Payload, &src); err != nil {
-		return fmt.Errorf("detail snapshot payload: %w", err)
-	}
-
-	have, err := p.Store.GetJobDetail(ctx, pl.JobID)
-	if err == nil && have.SourceUpdatedAt == src.UpdatedAt {
-		// A retry after a failed Enqueue ends here.
-		return p.queueNormalize(ctx, pl.SnapshotID)
-	}
-	if err != nil && !errors.Is(err, store.ErrNotFound) {
-		return err
-	}
-
 	job, err := p.Store.GetJob(ctx, pl.JobID)
 	if errors.Is(err, store.ErrNotFound) {
 		return nil
@@ -65,11 +49,32 @@ func (p *Poller) HandleDetail(ctx context.Context, item store.WorkItem) error {
 	if err != nil {
 		return err
 	}
-	if company.ATSKind != store.Greenhouse {
+	if !ats.NeedsDetail(string(company.ATSKind)) {
 		return fmt.Errorf("no fetcher for kind %s", company.ATSKind)
 	}
 
-	data, err := p.ATS.GreenhouseJobDetail(ctx, company.Slug, job.ExternalID)
+	// The detail is current while its source is the same. Only Greenhouse says
+	// when a Job changed, so the others use the content of the Snapshot.
+	source := snap.Hash
+	if company.ATSKind == store.Greenhouse {
+		var src struct {
+			UpdatedAt string `json:"updated_at"`
+		}
+		if err := json.Unmarshal(snap.Payload, &src); err != nil {
+			return fmt.Errorf("detail snapshot payload: %w", err)
+		}
+		source = src.UpdatedAt
+	}
+	have, err := p.Store.GetJobDetail(ctx, pl.JobID)
+	if err == nil && have.SourceUpdatedAt == source {
+		// A retry after a failed Enqueue ends here.
+		return p.queueNormalize(ctx, pl.SnapshotID)
+	}
+	if err != nil && !errors.Is(err, store.ErrNotFound) {
+		return err
+	}
+
+	data, err := p.ATS.Detail(ctx, string(company.ATSKind), company.Slug, job.ExternalID)
 	if errors.Is(err, ats.ErrNotFound) {
 		slog.Info("detail: job gone from board", "job_id", pl.JobID, "external_id", job.ExternalID)
 		return nil
@@ -81,7 +86,7 @@ func (p *Poller) HandleDetail(ctx context.Context, item store.WorkItem) error {
 	if err != nil {
 		return err
 	}
-	if err := p.Store.SaveJobDetail(ctx, pl.JobID, src.UpdatedAt, data, p.Now()); err != nil {
+	if err := p.Store.SaveJobDetail(ctx, pl.JobID, source, data, p.Now()); err != nil {
 		return err
 	}
 	return p.queueNormalize(ctx, pl.SnapshotID)
