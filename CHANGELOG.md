@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.4.0](https://github.com/TheJokersThief/rexxar-jobhunter/compare/v0.3.0...v0.4.0) (2026-12-11)
+
+
+### Features
+
+* add Fly.io to the starting list and explain the Assessment key ([#86](https://github.com/TheJokersThief/rexxar-jobhunter/issues/86)) ([0529d9b](https://github.com/TheJokersThief/rexxar-jobhunter/commit/0529d9b374b685d0e496b3b88936e6be49a5bc0e9b7c021eeda1d327151a4d5b))
+* add Personio job boards ([#90](https://github.com/TheJokersThief/rexxar-jobhunter/issues/90)) ([261dcd0](https://github.com/TheJokersThief/rexxar-jobhunter/commit/261dcd0945b6115e8e2cb0697bbf0ad41ed9769fcfd14697b053a40da72b2546))
+* add the claude-cli provider for Assessments ([#91](https://github.com/TheJokersThief/rexxar-jobhunter/issues/91)) ([e078eac](https://github.com/TheJokersThief/rexxar-jobhunter/commit/e078eacba36bef38236393c10b158c3ac8e4468d33c2cebb24e781547deb52e9))
+* add Workable and SmartRecruiters job boards ([#92](https://github.com/TheJokersThief/rexxar-jobhunter/issues/92)) ([5013922](https://github.com/TheJokersThief/rexxar-jobhunter/commit/5013922e0f1f42185a4c8394c2efb84fe618256bee8d4f9567d49884d8cdcfd7))
+* **frontend:** add a Rule Sets page to the main navigation ([#85](https://github.com/TheJokersThief/rexxar-jobhunter/issues/85)) ([e390489](https://github.com/TheJokersThief/rexxar-jobhunter/commit/e39048906a404d9b0857191ca543d44da6d0e62a77f5c914bea413a00f77239f))
+* **frontend:** resize the Rule editor, name Rules and collapse them to one line ([#94](https://github.com/TheJokersThief/rexxar-jobhunter/issues/94)) ([63dad7c](https://github.com/TheJokersThief/rexxar-jobhunter/commit/63dad7c28501afaa08d58a1bfec38c33dd8fc88d7fcae68f67c6a3fdf5b82115))
+* identify the app in outgoing requests with one User-Agent ([#95](https://github.com/TheJokersThief/rexxar-jobhunter/issues/95)) ([853bcbf](https://github.com/TheJokersThief/rexxar-jobhunter/commit/853bcbfc6d12406f0c6bebedf8749fb250280329cadbec2fb1bcd7d3879cbe8e))
+
+
+### Bug Fixes
+
+* merge Workable jobs that repeat once for each location ([#96](https://github.com/TheJokersThief/rexxar-jobhunter/issues/96)) ([955faa0](https://github.com/TheJokersThief/rexxar-jobhunter/commit/955faa0dcc119dd272446f1c37ee20175ab467c22391ae0c6b211127da6f48de))
+
+
+### Performance Improvements
+
+* embed Jobs with SIMD on at most 3 cores ([#89](https://github.com/TheJokersThief/rexxar-jobhunter/issues/89)) ([d3dec47](https://github.com/TheJokersThief/rexxar-jobhunter/commit/d3dec47d28f75e4c1a72adcb53349ad8013d42b1eaa381c9bfce577ec2e6e54d))
+
 ## [0.3.0](https://github.com/TheJokersThief/rexxar-jobhunter/compare/v0.2.0...v0.3.0) (2026-12-11)
 
 
