@@ -133,6 +133,9 @@ var apiTools = []apiTool{
 	{"set_company_maturity", "company.v1.CompanyService/SetCompanyMaturity", "Set the maturity of a Company.", changes,
 		object(props{"id": integer(""), "maturity": enum("", "startup", "scale-up", "established", "old-school")}, "id", "maturity")},
 
+	{"poll_company", "company.v1.CompanyService/PollCompany", "Poll the job board of an enabled Company now.", changes, byID},
+	{"poll_all_companies", "company.v1.CompanyService/PollAllCompanies", "Poll the job boards of all enabled Companies. They start over some minutes.", changes, none},
+
 	{"get_pipeline_status", "pipeline.v1.PipelineService/GetPipelineStatus", "Queue depth, dead item count and last Poll time.", reads, none},
 	{"list_dead_work_items", "pipeline.v1.PipelineService/ListDeadWorkItems", "List the Work Items that failed too often.", reads,
 		object(props{"page_size": integer("0 means 50, at most 200"), "page_token": str("")})},

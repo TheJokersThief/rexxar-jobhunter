@@ -1,9 +1,11 @@
-import { useQuery } from "@connectrpc/connect-query";
-import { Table, Text, Title } from "@mantine/core";
+import { useMutation, useQuery } from "@connectrpc/connect-query";
+import { Button, Group, Table, Text, Title } from "@mantine/core";
 import { AddCompanyForm } from "./AddCompanyForm";
 import { CompanyRow } from "./CompanyRow";
 import { type Company, CompanyService } from "./gen/rexxar/company/v1/company_pb";
+import { MutationError } from "./MutationError";
 import { QueryState } from "./QueryState";
+import { useRefresh } from "./useRefresh";
 import { useTitle } from "./useTitle";
 
 // Polls run in the background, so their status changes without an action here.
@@ -33,14 +35,37 @@ function Companies({ companies }: { companies: Company[] }) {
   );
 }
 
+function queuedText(queued: number) {
+  const text = `Queued ${queued} ${queued === 1 ? "Poll" : "Polls"}`;
+  return queued === 0 ? `${text}: all are already due or running` : text;
+}
+
+function PollAll() {
+  const poll = useMutation(CompanyService.method.pollAllCompanies, { onSuccess: useRefresh() });
+  return (
+    <Group gap="xs">
+      <Button variant="default" size="xs" loading={poll.isPending} onClick={() => poll.mutate({})}>
+        Poll all now
+      </Button>
+      {poll.data && (
+        <Text role="status" size="xs">
+          {queuedText(poll.data.queued)}
+        </Text>
+      )}
+      <MutationError error={poll.error} />
+    </Group>
+  );
+}
+
 export function CompaniesPage() {
   useTitle("Companies");
   const query = useQuery(CompanyService.method.listCompanies, {}, { refetchInterval: REFRESH_MS });
   return (
     <>
-      <Title order={2} mb="sm">
-        Companies
-      </Title>
+      <Group justify="space-between" mb="sm">
+        <Title order={2}>Companies</Title>
+        <PollAll />
+      </Group>
       <AddCompanyForm />
       <QueryState what="Companies" query={query} />
       {query.data && <Companies companies={query.data.companies} />}

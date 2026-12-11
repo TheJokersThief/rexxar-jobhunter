@@ -13,15 +13,26 @@ type Options = {
   previewFailure?: ConnectError;
   empty?: boolean;
   exists?: boolean;
+  disabled?: boolean;
+  queued?: number;
+  gate?: Promise<void>;
 };
 
-function renderApp({ failure, previewFailure, empty, exists }: Options = {}) {
+function renderApp({
+  failure,
+  previewFailure,
+  empty,
+  exists,
+  disabled,
+  queued = 1,
+  gate,
+}: Options = {}) {
   const acme = {
     id: 3n,
     name: "Acme",
     atsKind: AtsKind.LEVER,
     slug: "acme",
-    enabled: true,
+    enabled: !disabled,
     maturity: "",
     pollStatus: {
       lastPollTime: timestampNow(),
@@ -60,6 +71,16 @@ function renderApp({ failure, previewFailure, empty, exists }: Options = {}) {
         acme.enabled = r.enabled;
         return {};
       },
+      pollCompany: async (r) => {
+        write(r);
+        await gate;
+        return { queued };
+      },
+      pollAllCompanies: async (r) => {
+        write(r);
+        await gate;
+        return { queued };
+      },
       setCompanyMaturity: (r) => {
         write(r);
         acme.maturity = r.maturity;
@@ -68,6 +89,15 @@ function renderApp({ failure, previewFailure, empty, exists }: Options = {}) {
     });
   });
   return calls;
+}
+
+// A server answer that waits until open is called.
+function held() {
+  let open = () => {};
+  const gate = new Promise<void>((resolve) => {
+    open = resolve;
+  });
+  return { gate, open };
 }
 
 const enabled = () => screen.getByLabelText<HTMLInputElement>("Enabled: Acme");
@@ -179,6 +209,8 @@ test("disables a Company and sets its maturity", async () => {
 test.each([
   ["add", add],
   ["disable", () => fireEvent.click(enabled())],
+  ["poll one", () => fireEvent.click(button("Poll now: Acme"))],
+  ["poll all", () => fireEvent.click(button("Poll all now"))],
   ["maturity", () => fireEvent.change(maturity(), { target: { value: "startup" } })],
 ])("says why %s fails", async (_, change) => {
   renderApp({ failure: new ConnectError("this job board was added before", Code.AlreadyExists) });
@@ -187,6 +219,48 @@ test.each([
   change();
 
   expect((await screen.findByRole("alert")).textContent).toContain("added before");
+});
+
+test.each([
+  [0, "Queued 0 Polls: all are already due or running"],
+  [1, "Queued 1 Poll"],
+  [12, "Queued 12 Polls"],
+])("says that it queued %i Polls of all Companies", async (queued, text) => {
+  const { gate, open } = held();
+  const calls = renderApp({ queued, gate });
+  await screen.findByRole("row", { name: /^Acme/ });
+
+  fireEvent.click(button("Poll all now"));
+  await waitFor(() => expect(button("Poll all now").disabled).toBe(true));
+  fireEvent.click(button("Poll all now"));
+  open();
+
+  expect(await screen.findByText(text)).toBeDefined();
+  expect(calls).toHaveLength(1);
+});
+
+test.each([
+  [1, "Poll queued"],
+  [0, "A Poll is already due or running"],
+])("polls one Company once (%i queued)", async (queued, text) => {
+  const { gate, open } = held();
+  const calls = renderApp({ queued, gate });
+  await screen.findByRole("row", { name: /^Acme/ });
+
+  fireEvent.click(button("Poll now: Acme"));
+  await waitFor(() => expect(button("Poll now: Acme").disabled).toBe(true));
+  fireEvent.click(button("Poll now: Acme"));
+  open();
+
+  expect(await screen.findByText(text)).toBeDefined();
+  expect(calls).toMatchObject([{ id: 3n }]);
+});
+
+test("does not offer to poll a disabled Company", async () => {
+  renderApp({ disabled: true });
+  await screen.findByRole("row", { name: /^Acme/ });
+
+  expect(screen.queryByRole("button", { name: "Poll now: Acme" })).toBeNull();
 });
 
 test("shows why Companies do not load", async () => {

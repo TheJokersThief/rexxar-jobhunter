@@ -207,6 +207,64 @@ func (s *service) SetCompanyMaturity(
 	return connect.NewResponse(&companyv1.SetCompanyMaturityResponse{Company: company}), nil
 }
 
+// The Polls of all Companies start over this time, so that they do not all
+// wait for the job board hosts at once.
+const pollSpread = 3 * time.Minute
+
+func (s *service) PollCompany(
+	ctx context.Context,
+	req *connect.Request[companyv1.PollCompanyRequest],
+) (*connect.Response[companyv1.PollCompanyResponse], error) {
+	id := req.Msg.GetId()
+	if err := api.CheckID("id", id); err != nil {
+		return nil, err
+	}
+	company, err := s.db.GetCompany(ctx, id)
+	if errors.Is(err, store.ErrNotFound) {
+		return nil, connect.NewError(connect.CodeNotFound, errors.New("no company has this id"))
+	}
+	if err != nil {
+		return nil, api.Internal(ctx, "poll company", err)
+	}
+	if !company.Enabled {
+		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("this company is disabled"))
+	}
+	now := time.Now()
+	added, err := queue.PollNow(ctx, s.db, id, now, now)
+	if err != nil {
+		return nil, api.Internal(ctx, "poll company", err)
+	}
+	res := &companyv1.PollCompanyResponse{}
+	if added {
+		res.Queued = 1
+	}
+	return connect.NewResponse(res), nil
+}
+
+func (s *service) PollAllCompanies(
+	ctx context.Context,
+	_ *connect.Request[companyv1.PollAllCompaniesRequest],
+) (*connect.Response[companyv1.PollAllCompaniesResponse], error) {
+	companies, err := s.db.ListCompanies(ctx)
+	if err != nil {
+		return nil, api.Internal(ctx, "poll all companies", err)
+	}
+	companies = slices.DeleteFunc(companies, func(c store.Company) bool { return !c.Enabled })
+	now := time.Now()
+	res := &companyv1.PollAllCompaniesResponse{}
+	for i, c := range companies {
+		runAfter := now.Add(pollSpread * time.Duration(i) / time.Duration(len(companies)))
+		added, err := queue.PollNow(ctx, s.db, c.ID, runAfter, now)
+		if err != nil {
+			return nil, api.Internal(ctx, "poll all companies", err)
+		}
+		if added {
+			res.Queued++
+		}
+	}
+	return connect.NewResponse(res), nil
+}
+
 // changed reads back a Company after a write that returned writeErr.
 func (s *service) changed(ctx context.Context, doing string, id int64, writeErr error) (*companyv1.Company, error) {
 	if errors.Is(writeErr, store.ErrNotFound) {

@@ -90,6 +90,7 @@ func TestToolsAreListedWithHints(t *testing.T) {
 	for name, readOnly := range map[string]bool{
 		"describe_data": true, "query": true, "list_jobs": true, "list_rule_sets": true,
 		"create_rule_set": false, "assess_job": false, "assess_rule_set": false, "retry_work_item": false,
+		"poll_company": false, "poll_all_companies": false,
 	} {
 		tool := listed[name]
 		if tool == nil {

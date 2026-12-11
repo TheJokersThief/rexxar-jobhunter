@@ -24,6 +24,14 @@ service CompanyService {
   rpc SetCompanyMaturity(SetCompanyMaturityRequest) returns (SetCompanyMaturityResponse) {
     option idempotency_level = IDEMPOTENT;
   }
+
+  // PollCompany queues a Poll of an enabled Company that runs at once. It makes
+  // the server call another host, so it has no idempotency level.
+  rpc PollCompany(PollCompanyRequest) returns (PollCompanyResponse);
+
+  // PollAllCompanies queues a Poll of each enabled Company. The Polls start over
+  // some minutes.
+  rpc PollAllCompanies(PollAllCompaniesRequest) returns (PollAllCompaniesResponse);
 }
 
 enum AtsKind {
@@ -125,4 +133,20 @@ message SetCompanyMaturityRequest {
 
 message SetCompanyMaturityResponse {
   Company company = 1;
+}
+
+message PollCompanyRequest {
+  int64 id = 1;
+}
+
+message PollCompanyResponse {
+  // 1, or 0 when a Poll of the Company was already due or running.
+  int32 queued = 1;
+}
+
+message PollAllCompaniesRequest {}
+
+message PollAllCompaniesResponse {
+  // Number of Polls that were added or brought forward.
+  int32 queued = 1;
 }

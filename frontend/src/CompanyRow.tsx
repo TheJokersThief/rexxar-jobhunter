@@ -1,5 +1,5 @@
 import { useMutation } from "@connectrpc/connect-query";
-import { Checkbox, Table, Text } from "@mantine/core";
+import { Button, Checkbox, Group, Table, Text } from "@mantine/core";
 import { atsKinds } from "./atsKinds";
 import { when } from "./format";
 import { type Company, CompanyService, type PollStatus } from "./gen/rexxar/company/v1/company_pb";
@@ -38,6 +38,29 @@ function Enabled({ company }: { company: Company }) {
   );
 }
 
+function PollNow({ company }: { company: Company }) {
+  const poll = useMutation(CompanyService.method.pollCompany, { onSuccess: useRefresh() });
+  return (
+    <Group gap="xs" mt={4}>
+      <Button
+        variant="default"
+        size="compact-xs"
+        aria-label={`Poll now: ${company.name}`}
+        loading={poll.isPending}
+        onClick={() => poll.mutate({ id: company.id })}
+      >
+        Poll now
+      </Button>
+      {poll.data && (
+        <Text role="status" size="xs">
+          {poll.data.queued ? "Poll queued" : "A Poll is already due or running"}
+        </Text>
+      )}
+      <MutationError error={poll.error} />
+    </Group>
+  );
+}
+
 export function CompanyRow({ company }: { company: Company }) {
   return (
     <Table.Tr>
@@ -57,6 +80,7 @@ export function CompanyRow({ company }: { company: Company }) {
       </Table.Td>
       <Table.Td fz="xs">
         <Poll status={company.pollStatus} />
+        {company.enabled && <PollNow company={company} />}
       </Table.Td>
     </Table.Tr>
   );
