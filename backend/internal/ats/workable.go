@@ -1,9 +1,12 @@
 package ats
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"maps"
 	"regexp"
 )
 
@@ -40,7 +43,8 @@ func (c *Client) workableJobs(ctx context.Context, slug string) ([]Posting, erro
 		return nil, fmt.Errorf("%w: no jobs array", ErrIncomplete)
 	}
 	out := make([]Posting, 0, len(resp.Jobs))
-	seen := map[string]bool{}
+	// The widget repeats a job once for each of its locations.
+	repeats := map[string][]json.RawMessage{}
 	for _, raw := range resp.Jobs {
 		var j struct {
 			Code  string `json:"shortcode"`
@@ -49,12 +53,82 @@ func (c *Client) workableJobs(ctx context.Context, slug string) ([]Posting, erro
 		if err := json.Unmarshal(raw, &j); err != nil {
 			return nil, fmt.Errorf("%w: decode job: %w", ErrIncomplete, err)
 		}
-		if !shortcode.MatchString(j.Code) || seen[j.Code] {
-			return nil, fmt.Errorf("%w: job without its own shortcode", ErrIncomplete)
+		if !shortcode.MatchString(j.Code) {
+			return nil, fmt.Errorf("%w: job without a shortcode", ErrIncomplete)
 		}
-		seen[j.Code] = true
-		// Built here, so that the board cannot choose where a link goes.
-		out = append(out, Posting{ExternalID: j.Code, Title: j.Title, URL: "https://apply.workable.com/j/" + j.Code, Payload: []byte(raw)})
+		if repeats[j.Code] == nil {
+			// Built here, so that the board cannot choose where a link goes.
+			out = append(out, Posting{ExternalID: j.Code, Title: j.Title, URL: "https://apply.workable.com/j/" + j.Code})
+		}
+		repeats[j.Code] = append(repeats[j.Code], raw)
+	}
+	for i, p := range out {
+		if out[i].Payload, err = mergeLocations(repeats[p.ExternalID]); err != nil {
+			return nil, fmt.Errorf("%w: shortcode %s: %w", ErrIncomplete, p.ExternalID, err)
+		}
 	}
 	return out, nil
+}
+
+// mergeLocations makes one job from the entries that share a shortcode. The
+// entries must differ only in their location.
+func mergeLocations(entries []json.RawMessage) ([]byte, error) {
+	if len(entries) == 1 {
+		return entries[0], nil
+	}
+	var job map[string]json.RawMessage
+	var rest []byte
+	var locations []json.RawMessage
+	seen := map[string]bool{}
+	for _, raw := range entries {
+		var fields map[string]json.RawMessage
+		var place struct {
+			City      string            `json:"city"`
+			State     string            `json:"state"`
+			Country   string            `json:"country"`
+			Locations []json.RawMessage `json:"locations"`
+		}
+		if err := errors.Join(json.Unmarshal(raw, &fields), json.Unmarshal(raw, &place)); err != nil {
+			return nil, err
+		}
+		if len(place.Locations) == 0 {
+			one, err := json.Marshal(map[string]string{"city": place.City, "region": place.State, "country": place.Country})
+			if err != nil {
+				return nil, err
+			}
+			place.Locations = []json.RawMessage{one}
+		}
+		for _, l := range place.Locations {
+			var b bytes.Buffer
+			if err := json.Compact(&b, l); err != nil {
+				return nil, err
+			}
+			if !seen[b.String()] {
+				seen[b.String()] = true
+				locations = append(locations, l)
+			}
+		}
+		first := job == nil
+		if first {
+			job = maps.Clone(fields)
+		}
+		for _, k := range []string{"city", "state", "country", "locations"} {
+			delete(fields, k)
+		}
+		other, err := json.Marshal(fields)
+		if err != nil {
+			return nil, err
+		}
+		if first {
+			rest = other
+		} else if !bytes.Equal(rest, other) {
+			return nil, errors.New("two different jobs")
+		}
+	}
+	all, err := json.Marshal(locations)
+	if err != nil {
+		return nil, err
+	}
+	job["locations"] = all
+	return json.Marshal(job)
 }

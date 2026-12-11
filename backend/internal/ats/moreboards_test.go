@@ -3,6 +3,7 @@ package ats_test
 import (
 	"context"
 	_ "embed"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -18,6 +19,8 @@ import (
 var (
 	//go:embed testdata/workable.json
 	workableBoard string
+	//go:embed testdata/workable_repeated.json
+	workableRepeated string
 	//go:embed testdata/smartrecruiters.json
 	smartRecruitersBoard string
 	//go:embed testdata/smartrecruiters_posting.json
@@ -39,6 +42,36 @@ func recording(t *testing.T, answer func(r *http.Request, body string) string) (
 
 func fixed(body string) func(*http.Request, string) string {
 	return func(*http.Request, string) string { return body }
+}
+
+func TestWorkableMergesRepeatedShortcode(t *testing.T) {
+	c, _ := recording(t, fixed(workableRepeated))
+	got, err := c.Jobs(context.Background(), "workable", "awesomemotive")
+	if err != nil || len(got) != 1 {
+		t.Fatalf("%d postings, %v", len(got), err)
+	}
+	var job struct {
+		Locations []struct {
+			Country string `json:"country"`
+		} `json:"locations"`
+	}
+	if err := json.Unmarshal(got[0].Payload, &job); err != nil {
+		t.Fatal(err)
+	}
+	countries := []string{}
+	for _, l := range job.Locations {
+		countries = append(countries, l.Country)
+	}
+	if !slices.Equal(countries, []string{"United States", "India", "Brazil"}) {
+		t.Errorf("locations %v", countries)
+	}
+
+	// Two jobs that share a shortcode must not become one.
+	other := strings.Replace(workableRepeated, `"AI Engineer"`, `"Designer"`, 1)
+	c, _ = recording(t, fixed(other))
+	if _, err := c.Jobs(context.Background(), "workable", "awesomemotive"); !errors.Is(err, ats.ErrIncomplete) {
+		t.Errorf("different jobs: %v", err)
+	}
 }
 
 func TestWorkableJobs(t *testing.T) {

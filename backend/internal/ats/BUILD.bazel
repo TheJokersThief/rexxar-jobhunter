@@ -31,6 +31,7 @@ go_test(
         "testdata/smartrecruiters.json",
         "testdata/smartrecruiters_posting.json",
         "testdata/workable.json",
+        "testdata/workable_repeated.json",
     ],
     deps = [":ats"],
 )
