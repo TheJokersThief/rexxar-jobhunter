@@ -2,6 +2,7 @@ package normalize
 
 import (
 	"html"
+	"regexp"
 	"strconv"
 	"strings"
 	"unicode"
@@ -24,6 +25,11 @@ const maxHeadingRunes = 100
 
 var dropMarks = strings.NewReplacer(marker, "", headingOn, "", headingOff, "", boldOn, "", boldOff, "", blockEnd, "")
 
+// A shorter line was ended on purpose, as in a list written with <br>.
+const minWrappedRunes = 40
+
+var numericEntity = regexp.MustCompile(`&#(?:[xX][0-9a-fA-F]+|[0-9]+);?`)
+
 // htmlText turns HTML into text with one line for each block. plain holds the
 // text alone, for everything that reads or compares it. markup has the same
 // lines, and starts a heading with "## ", a bullet with "- " and a numbered
@@ -45,10 +51,13 @@ func htmlText(content string) (plain, markup string) {
 			return ""
 		}
 		switch name {
+		// A heading never holds a list, so one that is not closed ends here.
 		case "<ul":
 			lists = append(lists, -1)
+			return headingOff + "\n"
 		case "<ol":
 			lists = append(lists, 0)
+			return headingOff + "\n"
 		case "</ul", "</ol":
 			lists = lists[:max(0, len(lists)-1)]
 		case "<li":
@@ -71,8 +80,17 @@ func htmlText(content string) (plain, markup string) {
 		return "\n"
 	})
 
-	var texts, marked []string
-	var item string
+	// An entity must not write one of the control characters.
+	s = numericEntity.ReplaceAllStringFunc(s, func(e string) string {
+		if dropMarks.Replace(html.UnescapeString(e)) == "" {
+			return ""
+		}
+		return e
+	})
+
+	var texts, marked strings.Builder
+	// previous is the last line of text, or "" after a heading.
+	var previous, item string
 	var heading bool
 	var bold int
 	// Entities in the text itself were escaped twice. Unescaping them only now
@@ -93,17 +111,57 @@ func htmlText(content string) (plain, markup string) {
 		if text == "" {
 			continue
 		}
-		texts = append(texts, text)
-		switch {
-		case inHeading, item == "" && allBold && isHeading(text):
-			text = "## " + text
-		default:
-			text = item + text
+		// A long line under a heading that was not closed is not part of it.
+		if inHeading && !strings.Contains(line, headingOn) && utf8.RuneCountInString(text) > maxHeadingRunes {
+			inHeading, heading = false, false
 		}
-		marked = append(marked, text)
-		item = ""
+		isTitle := inHeading || item == "" && allBold && isHeading(text)
+		separator, prefix := "\n", item
+		switch {
+		case isTitle:
+			prefix = "## "
+		case item != "":
+		case wraps(previous, text):
+			separator = " "
+			if brokenWord(previous) {
+				separator = ""
+			}
+		case strings.HasPrefix(text, "## "):
+			// It looks the same, and is not read as the mark of a heading.
+			text = "##\u00a0" + text[3:]
+		}
+		if texts.Len() > 0 {
+			texts.WriteString(separator)
+			marked.WriteString(separator)
+		}
+		texts.WriteString(text)
+		marked.WriteString(prefix + text)
+		previous, item = text, ""
+		if isTitle {
+			previous = ""
+		}
 	}
-	return strings.Join(texts, "\n"), strings.Join(marked, "\n")
+	return texts.String(), marked.String()
+}
+
+// wraps says that next goes on with the sentence of previous. Some postings
+// end each line of a paragraph with <br> or with its own block.
+func wraps(previous, next string) bool {
+	if utf8.RuneCountInString(previous) < minWrappedRunes {
+		return false
+	}
+	if end, _ := utf8.DecodeLastRuneInString(strings.TrimRight(previous, `"'”’)`)); strings.ContainsRune(".!?:;。", end) {
+		return false
+	}
+	first, _ := utf8.DecodeRuneInString(next)
+	return unicode.IsLower(first)
+}
+
+// brokenWord says that the line ends inside a word with a hyphen, as in "real-".
+func brokenWord(line string) bool {
+	start, ok := strings.CutSuffix(line, "-")
+	last, _ := utf8.DecodeLastRuneInString(start)
+	return ok && unicode.IsLetter(last)
 }
 
 // boldOnly says that all text of the line is bold, apart from a colon. depth
