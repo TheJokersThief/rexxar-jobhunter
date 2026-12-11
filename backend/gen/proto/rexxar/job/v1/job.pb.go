@@ -804,9 +804,11 @@ func (x *GetJobRequest) GetRuleSetId() int64 {
 }
 
 type GetJobResponse struct {
-	state       protoimpl.MessageState `protogen:"open.v1"`
-	Job         *Job                   `protobuf:"bytes,1,opt,name=job,proto3" json:"job,omitempty"`
-	Description string                 `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Job   *Job                   `protobuf:"bytes,1,opt,name=job,proto3" json:"job,omitempty"`
+	// Plain text with one block on each line. A heading starts with "## ", a
+	// bullet with "- " and a numbered item with its number, such as "1. ".
+	Description string `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
 	// One for each dimension.
 	Categories []*Category `protobuf:"bytes,3,rep,name=categories,proto3" json:"categories,omitempty"`
 	// All flags, dismissed or not, the most severe first.
@@ -816,7 +818,10 @@ type GetJobResponse struct {
 	// The Rule Set that gave job.score and job.matches. Zero when none did.
 	RuleSetId int64 `protobuf:"varint,6,opt,name=rule_set_id,json=ruleSetId,proto3" json:"rule_set_id,omitempty"`
 	// The Rules of that Rule Set, in the order of job.matches.
-	Rules         []*v1.Rule `protobuf:"bytes,7,rep,name=rules,proto3" json:"rules,omitempty"`
+	Rules []*v1.Rule `protobuf:"bytes,7,rep,name=rules,proto3" json:"rules,omitempty"`
+	// The number of lines at the start of the description that most Jobs of the
+	// Company have: the text of the Company about itself.
+	IntroLines    int32 `protobuf:"varint,8,opt,name=intro_lines,json=introLines,proto3" json:"intro_lines,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -898,6 +903,13 @@ func (x *GetJobResponse) GetRules() []*v1.Rule {
 		return x.Rules
 	}
 	return nil
+}
+
+func (x *GetJobResponse) GetIntroLines() int32 {
+	if x != nil {
+		return x.IntroLines
+	}
+	return 0
 }
 
 // Category is the effective value of a Job on one dimension.
@@ -1976,7 +1988,7 @@ const file_rexxar_job_v1_job_proto_rawDesc = "" +
 	"listedTime\"?\n" +
 	"\rGetJobRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1e\n" +
-	"\vrule_set_id\x18\x02 \x01(\x03R\truleSetId\"\xd2\x02\n" +
+	"\vrule_set_id\x18\x02 \x01(\x03R\truleSetId\"\xf3\x02\n" +
 	"\x0eGetJobResponse\x12$\n" +
 	"\x03job\x18\x01 \x01(\v2\x12.rexxar.job.v1.JobR\x03job\x12 \n" +
 	"\vdescription\x18\x02 \x01(\tR\vdescription\x127\n" +
@@ -1986,7 +1998,9 @@ const file_rexxar_job_v1_job_proto_rawDesc = "" +
 	"\tred_flags\x18\x04 \x03(\v2\x19.rexxar.job.v1.JobRedFlagR\bredFlags\x12:\n" +
 	"\tsnapshots\x18\x05 \x03(\v2\x1c.rexxar.job.v1.SnapshotEntryR\tsnapshots\x12\x1e\n" +
 	"\vrule_set_id\x18\x06 \x01(\x03R\truleSetId\x12+\n" +
-	"\x05rules\x18\a \x03(\v2\x15.rexxar.rules.v1.RuleR\x05rules\"z\n" +
+	"\x05rules\x18\a \x03(\v2\x15.rexxar.rules.v1.RuleR\x05rules\x12\x1f\n" +
+	"\vintro_lines\x18\b \x01(\x05R\n" +
+	"introLines\"z\n" +
 	"\bCategory\x12@\n" +
 	"\tdimension\x18\x01 \x01(\x0e2\".rexxar.rules.v1.CategoryDimensionR\tdimension\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value\x12\x16\n" +

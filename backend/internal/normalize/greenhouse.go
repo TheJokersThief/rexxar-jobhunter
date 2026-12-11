@@ -45,9 +45,12 @@ func Greenhouse(snapshot, detail []byte) (store.NormalizedJob, error) {
 		}
 	}
 
+	// Greenhouse sends the HTML entity-escaped.
+	description, markup := htmlText(html.UnescapeString(src.Content))
 	n := store.NormalizedJob{
 		Title:          src.Title,
-		Description:    plainText(src.Content),
+		Description:    description,
+		Markup:         markup,
 		Locations:      locations(src.Location.Name),
 		EmploymentType: "unknown",
 		BoardCreatedAt: boardTime(det.FirstPublished),
@@ -125,30 +128,5 @@ var (
 	// opens no value.
 	tag      = regexp.MustCompile(`<[a-zA-Z/!](?:=\s*"[^"]*"|=\s*'[^']*'|[^>])*>`)
 	blockTag = regexp.MustCompile(`(?i)^</?(?:address|article|aside|blockquote|br|dd|div|dl|dt|figure|footer|h[1-6]|header|hr|li|main|nav|ol|p|pre|section|table|tbody|td|th|thead|tr|ul)\b`)
+	tagName  = regexp.MustCompile(`^</?[a-zA-Z0-9]+`)
 )
-
-// plainText turns the entity-escaped HTML that Greenhouse sends into text with
-// one line for each block.
-func plainText(content string) string {
-	return htmlText(html.UnescapeString(content))
-}
-
-// htmlText turns HTML into text with one line for each block.
-func htmlText(content string) string {
-	s := hidden.ReplaceAllString(content, "")
-	s = tag.ReplaceAllStringFunc(s, func(t string) string {
-		if blockTag.MatchString(t) {
-			return "\n"
-		}
-		return ""
-	})
-	// Entities in the text itself were escaped twice. Unescaping them only now
-	// keeps a literal "<" from being read as a tag.
-	var lines []string
-	for line := range strings.SplitSeq(html.UnescapeString(s), "\n") {
-		if line = strings.TrimSpace(line); line != "" {
-			lines = append(lines, line)
-		}
-	}
-	return strings.Join(lines, "\n")
-}

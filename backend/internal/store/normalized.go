@@ -18,10 +18,13 @@ type Location struct {
 
 // NormalizedJob holds the Job fields that the normalizer derives from a Snapshot.
 type NormalizedJob struct {
-	Title          string
-	Department     string
-	Team           string
-	Description    string
+	Title       string
+	Department  string
+	Team        string
+	Description string
+	// Markup is Description with its headings and lists marked, for display. Its
+	// lines are those of Description.
+	Markup         string
 	Locations      []Location
 	SalaryMin      *int64
 	SalaryMax      *int64
@@ -82,12 +85,12 @@ func (s *Store) SaveNormalized(ctx context.Context, jobID int64, version int, in
 	defer func() { _ = tx.Rollback() }()
 
 	res, err := tx.ExecContext(ctx,
-		`UPDATE jobs SET title = ?, department = ?, team = ?, description = ?,
+		`UPDATE jobs SET title = ?, department = ?, team = ?, description = ?, description_markup = ?,
 		   salary_min = ?, salary_max = ?, salary_currency = ?, salary_period = ?,
 		   employment_type = ?, board_created_at = ?, board_updated_at = ?,
 		   normalizer_version = ?, normalized_input = ?
 		 WHERE id = ?`,
-		n.Title, n.Department, n.Team, n.Description,
+		n.Title, n.Department, n.Team, n.Description, n.Markup,
 		n.SalaryMin, n.SalaryMax, n.SalaryCurrency, n.SalaryPeriod,
 		n.EmploymentType, nullTime(n.BoardCreatedAt), nullTime(n.BoardUpdatedAt),
 		version, input, jobID)
@@ -126,10 +129,10 @@ func (s *Store) GetNormalized(ctx context.Context, jobID int64) (NormalizedJob, 
 	var n NormalizedJob
 	var created, updated sql.NullString
 	err := s.conn.QueryRowContext(ctx,
-		`SELECT title, department, team, description, salary_min, salary_max,
+		`SELECT title, department, team, description, description_markup, salary_min, salary_max,
 		   salary_currency, salary_period, employment_type, board_created_at, board_updated_at
 		 FROM jobs WHERE id = ?`, jobID).
-		Scan(&n.Title, &n.Department, &n.Team, &n.Description, &n.SalaryMin, &n.SalaryMax,
+		Scan(&n.Title, &n.Department, &n.Team, &n.Description, &n.Markup, &n.SalaryMin, &n.SalaryMax,
 			&n.SalaryCurrency, &n.SalaryPeriod, &n.EmploymentType, &created, &updated)
 	if errors.Is(err, sql.ErrNoRows) {
 		return NormalizedJob{}, ErrNotFound

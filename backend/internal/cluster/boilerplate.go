@@ -60,3 +60,30 @@ func (b *boilerplate) strip(company int64, description string) string {
 	}
 	return kept.String()
 }
+
+// IntroLines returns how many lines at the start of description are paragraphs
+// that more than half of postings have: the text of a Company about itself. It
+// is 0 when that is all of the description. postings are the descriptions of
+// the Jobs of the Company.
+func IntroLines(description string, postings []string) int32 {
+	if len(postings) < minRepeatJobs {
+		return 0
+	}
+	b := newBoilerplate()
+	for _, p := range postings {
+		b.count(0, evenOut(p))
+	}
+	var n int32
+	for line := range strings.SplitSeq(evenOut(description), "\n") {
+		if b.uses[b.key(0, line)]*2 <= len(postings) {
+			return n
+		}
+		n++
+	}
+	return 0
+}
+
+// One text can come with either apostrophe, and with other spaces.
+var even = strings.NewReplacer("’", "'", "\u00a0", " ", "  ", " ")
+
+func evenOut(s string) string { return even.Replace(s) }
