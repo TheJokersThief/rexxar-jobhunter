@@ -1,0 +1,26 @@
+# Optional telemetry for the compose.yaml of docs/operations.md. Nothing uses it
+# unless you name it: see docs/telemetry.md.
+services:
+  rexxar:
+    environment:
+      REXXAR_TELEMETRY: "true"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://lgtm:4318
+
+  lgtm:
+    image: grafana/otel-lgtm:0.43.0@sha256:6e5adca86c16a083ab3b0b64a2b023e0edf2ab4aafd2135482fabc2e0e443de2
+    restart: unless-stopped
+    ports:
+      # Grafana only, and only for this computer.
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+    environment:
+      # Without these, everyone who reaches Grafana is an administrator.
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set a Grafana password}
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - telemetry:/data
+      - ./telemetry/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/rexxar.yaml:ro
+      - ./telemetry/rexxar.json:/otel-lgtm/rexxar-dashboard.json:ro
+
+volumes:
+  telemetry:
