@@ -9,6 +9,8 @@ import (
 
 	"github.com/anthropics/anthropic-sdk-go/v2"
 	"github.com/anthropics/anthropic-sdk-go/v2/option"
+
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/useragent"
 )
 
 // The models that accept server-side refusal fallbacks.
@@ -38,6 +40,7 @@ func NewAnthropic(c ProviderConfig) Provider {
 		option.WithHTTPClient(httpClient(c.Transport)),
 		// The queue retries. A retry in here would pay for the same work again.
 		option.WithMaxRetries(0),
+		option.WithHeader("User-Agent", useragent.Value),
 	}
 	if c.APIKey != "" {
 		options = append(options, option.WithAPIKey(c.APIKey))

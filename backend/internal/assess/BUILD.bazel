@@ -14,6 +14,7 @@ go_library(
     visibility = ["//backend:__subpackages__"],
     deps = [
         "//backend/internal/store",
+        "//backend/internal/useragent",
         "@com_github_anthropics_anthropic_sdk_go_v2//:anthropic-sdk-go",
         "@com_github_anthropics_anthropic_sdk_go_v2//option",
     ],
@@ -25,6 +26,7 @@ go_test(
         "assess_test.go",
         "claudecli_test.go",
         "providers_test.go",
+        "useragent_test.go",
     ],
     deps = [
         ":assess",
