@@ -26,7 +26,7 @@ The same list and Jobs fit a narrow screen. To reach your server from a phone, s
 
 ### Start with companies already there
 
-A new server starts with approximately 230 companies. Add more with the address of a Greenhouse, Ashby or Lever job board, and disable the ones you do not want. See [Starting Companies](#starting-companies).
+A new server starts with approximately 230 companies. Add more with the address of a Greenhouse, Ashby, Lever or Personio job board, and disable the ones you do not want. See [Starting Companies](#starting-companies).
 
 ![The Companies screen, with a form to add a job board and the status of each Poll.](.github/screenshots/companies.png)
 
@@ -102,11 +102,19 @@ Select "☆ Shortlist" on a Job to keep it. The **Shortlist** also shows Jobs th
 
 ## Starting Companies
 
-A server that has no Companies adds a list of approximately 230 Companies when it starts, so that you have Jobs to see. Their job boards are on Greenhouse, Ashby and Lever. The list is in [`seed.txt`](backend/internal/companyapi/seed.txt), and each release contains it. Disable the Companies that you do not want.
+A server that has no Companies adds a list of approximately 230 Companies when it starts, so that you have Jobs to see. Their job boards are on Greenhouse, Ashby, Lever and Personio. The list is in [`seed.txt`](backend/internal/companyapi/seed.txt), and each release contains it. Disable the Companies that you do not want.
 
 If the server has one Company or more, also a disabled one, it does not add the list. To turn the list off, start the server with `-seed-companies=false` or `REXXAR_SEED_COMPANIES=false`.
 
 The server queues the first Polls over the first 10 minutes. The server sends one request at a time to each job board host (see `-per-host-limit`). Greenhouse needs one request for each Job, so the Jobs of those Companies take longer to be complete.
+
+## Personio job boards
+
+Add a Personio Company with the address of its job board, `https://<slug>.jobs.personio.de` or `https://<slug>.jobs.personio.com`, or with the slug. The server reads the public XML feed on the `.de` domain.
+
+The server asks for the English text. If a posting has no English text, the server takes the posting in the default language of the Company. If that text is also empty, the Job has no description.
+
+The feed does not give a Work Mode, so only the words of the posting give one. The server reads a salary only when it is yearly.
 
 ## Embeddings
 

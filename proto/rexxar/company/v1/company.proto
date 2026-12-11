@@ -31,6 +31,7 @@ enum AtsKind {
   ATS_KIND_GREENHOUSE = 1;
   ATS_KIND_LEVER = 2;
   ATS_KIND_ASHBY = 3;
+  ATS_KIND_PERSONIO = 4;
 }
 
 message Company {
@@ -63,7 +64,7 @@ message PollStatus {
 
 // Give url, or ats_kind and slug.
 message PreviewCompanyRequest {
-  // Address of the job board: a Greenhouse, Lever or Ashby board.
+  // Address of the job board: a Greenhouse, Lever, Ashby or Personio board.
   string url = 1;
   AtsKind ats_kind = 2;
   // As in Company.
@@ -81,7 +82,7 @@ message PreviewCompanyResponse {
 
 // Give url, or ats_kind and slug.
 message AddCompanyRequest {
-  // Address of the job board: a Greenhouse, Lever or Ashby board.
+  // Address of the job board: a Greenhouse, Lever, Ashby or Personio board.
   string url = 1;
   // Empty means that the slug is the name.
   string name = 2;

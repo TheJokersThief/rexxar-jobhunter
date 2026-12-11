@@ -11,7 +11,7 @@ export const emptyBoard: Board = { manual: false, url: "", atsKind: AtsKind.GREE
 export const boardRequest = ({ manual, url, atsKind, slug }: Board) =>
   manual ? { url: "", atsKind, slug } : { url, atsKind: AtsKind.UNSPECIFIED, slug: "" };
 
-const kinds = [AtsKind.GREENHOUSE, AtsKind.LEVER, AtsKind.ASHBY];
+const kinds = [AtsKind.GREENHOUSE, AtsKind.LEVER, AtsKind.ASHBY, AtsKind.PERSONIO];
 
 type Props = { board: Board; onChange: (board: Board) => void };
 

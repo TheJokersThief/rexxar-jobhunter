@@ -11,8 +11,9 @@ import (
 )
 
 var (
-	errBoardURL = errors.New("enter a Greenhouse, Lever or Ashby job board address such as " +
-		"https://boards.greenhouse.io/acme, https://jobs.lever.co/acme or https://jobs.ashbyhq.com/acme")
+	errBoardURL = errors.New("enter a Greenhouse, Lever, Ashby or Personio job board address such as " +
+		"https://boards.greenhouse.io/acme, https://jobs.lever.co/acme, https://jobs.ashbyhq.com/acme " +
+		"or https://acme.jobs.personio.de")
 
 	errBoardSlug = errors.New("choose an ATS and enter the slug of its job board, such as acme, " +
 		"or give an address, not both")
@@ -40,6 +41,18 @@ func parseBoardURL(raw string) (boardRef, error) {
 	}
 	// The escaped path keeps an encoded "/" from looking like a separator.
 	path := strings.TrimSuffix(u.EscapedPath(), "/")
+
+	// Personio gives each company a subdomain, so the host names the board.
+	host := strings.ToLower(u.Host)
+	for _, suffix := range []string{".jobs.personio.de", ".jobs.personio.com"} {
+		if slug, ok := strings.CutSuffix(host, suffix); ok {
+			board, ok := newBoard(store.Personio, slug, false)
+			if !ok || (path != "" && path != "/xml") {
+				return boardRef{}, errBoardURL
+			}
+			return board, nil
+		}
+	}
 
 	var kind store.ATSKind
 	var prefix string
@@ -93,11 +106,15 @@ func parseBoardSlug(kind store.ATSKind, slug string) (boardRef, error) {
 // newBoard checks the board's own name. It is the only part of the input that
 // reaches an address that the server fetches.
 func newBoard(kind store.ATSKind, token string, eu bool) (boardRef, bool) {
-	valid := boardToken
-	if kind == store.Ashby {
-		valid = ashbyName
+	valid := boardToken.MatchString
+	switch kind {
+	case store.Ashby:
+		valid = ashbyName.MatchString
+	case store.Personio:
+		// The slug is a part of a host name, which ignores case.
+		token, valid = strings.ToLower(token), ats.PersonioSlug
 	}
-	if !valid.MatchString(token) {
+	if !valid(token) {
 		return boardRef{}, false
 	}
 	board := boardRef{kind: kind, slug: token, name: token}

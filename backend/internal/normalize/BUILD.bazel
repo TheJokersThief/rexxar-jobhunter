@@ -9,6 +9,7 @@ go_library(
         "lever.go",
         "markup.go",
         "normalizer.go",
+        "personio.go",
     ],
     importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/internal/normalize",
     visibility = ["//backend:__subpackages__"],
@@ -26,6 +27,7 @@ go_test(
         "greenhouse_test.go",
         "markup_test.go",
         "normalizer_test.go",
+        "personio_test.go",
     ],
     deps = [
         ":normalize",

@@ -35,6 +35,7 @@ greenhouse smartbear              BugSnag
 greenhouse buildkite              Buildkite
 greenhouse canonical              Canonical
 ashby      capchase               Capchase
+personio   cardmarket             Cardmarket
 ashby      caremessage            CareMessage
 greenhouse chainguard             Chainguard
 lever      charitywater           charity: water
