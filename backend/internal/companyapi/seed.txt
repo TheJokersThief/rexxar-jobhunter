@@ -88,6 +88,7 @@ greenhouse fingerprint            Fingerprint
 ashby      fireworks              Fireworks AI
 greenhouse fivetran               Fivetran
 greenhouse flipdish               Flipdish
+lever      fly                    Fly.io
 greenhouse generalassembly        General Assembly
 greenhouse gitlab                 GitLab
 greenhouse godaddy                GoDaddy
