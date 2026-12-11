@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -183,5 +184,78 @@ func TestATelemetryFileThatBreaksIsRecreated(t *testing.T) {
 	}
 	if err := d.Write(ctx, batch); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestATelemetryFileThatCouldNotBeMadeAgainIsTriedAgain(t *testing.T) {
+	d := openTelemetry(t, filepath.Join(t.TempDir(), "telemetry.db"), 1<<24)
+	// As after a full disk: the old connection is closed and there is no new one.
+	if err := d.conn.Close(); err != nil {
+		t.Fatal(err)
+	}
+	d.broken = true
+	batch := telemetry.Batch{Traces: []telemetry.TraceRecord{traced("a", time.Now(), false, false)}}
+	if err := d.Write(t.Context(), batch); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestPruneRecreatesABrokenTelemetryFile(t *testing.T) {
+	d := openTelemetry(t, filepath.Join(t.TempDir(), "telemetry.db"), 1<<24)
+	if _, err := d.conn.ExecContext(t.Context(), "PRAGMA wal_checkpoint(TRUNCATE)"); err != nil {
+		t.Fatal(err)
+	}
+	d.conn.SetMaxIdleConns(0)
+	if err := os.WriteFile(d.path, []byte(strings.Repeat("garbage", 5000)), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.Prune(t.Context(), time.Now()); err == nil {
+		t.Fatal("no error for a broken file")
+	}
+	if err := d.Prune(t.Context(), time.Now()); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestPruneKeepsTheLogsOfWorkThatStillRuns(t *testing.T) {
+	d := openTelemetry(t, filepath.Join(t.TempDir(), "telemetry.db"), 1<<24)
+	now := time.Now()
+	err := d.Write(t.Context(), telemetry.Batch{Logs: []telemetry.LogRecord{
+		{TraceID: "running", Time: now.Add(-time.Minute)}, {TraceID: "dropped", Time: now.Add(-2 * time.Hour)},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := d.Prune(t.Context(), now); err != nil {
+		t.Fatal(err)
+	}
+	var left string
+	if err := d.conn.QueryRowContext(t.Context(), "SELECT group_concat(trace_id) FROM logs").Scan(&left); err != nil {
+		t.Fatal(err)
+	}
+	if left != "running" {
+		t.Errorf("logs of %q left", left)
+	}
+}
+
+func TestTheSizeCapKeepsPointsWhenOnlyFailedTracesRemain(t *testing.T) {
+	d := openTelemetry(t, filepath.Join(t.TempDir(), "telemetry.db"), 1<<20)
+	now := time.Now()
+	points := make([]telemetry.MetricPoint, 100)
+	for i := range points {
+		points[i] = telemetry.MetricPoint{Time: now, Name: "m"}
+	}
+	if err := d.Write(t.Context(), telemetry.Batch{Points: points}); err != nil {
+		t.Fatal(err)
+	}
+	for i := range 1000 {
+		trace := traced(fmt.Sprint(i), now, true, false)
+		if err := d.Write(t.Context(), telemetry.Batch{Traces: []telemetry.TraceRecord{trace}}); err != nil {
+			t.Fatalf("write %d: %v", i, err)
+		}
+	}
+	left, err := d.Points(t.Context(), time.Time{})
+	if err != nil || len(left) < 10 {
+		t.Errorf("%d points left, %v", len(left), err)
 	}
 }

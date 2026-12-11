@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"strings"
 	"sync"
 	"syscall"
 	"time"
@@ -106,7 +107,8 @@ func startTelemetry(cfg config.Config) (*store.TelemetryDB, func()) {
 // server runs as before, and has no telemetry view.
 func openLocalTelemetry(cfg config.Config) *store.TelemetryDB {
 	path := filepath.Join(filepath.Dir(cfg.DBPath), "telemetry.db")
-	if filepath.Clean(path) == filepath.Clean(cfg.DBPath) {
+	// Some file systems do not tell upper case from lower case.
+	if strings.EqualFold(filepath.Clean(path), filepath.Clean(cfg.DBPath)) {
 		slog.Warn("telemetry: the database has the name of the telemetry file, so there is no telemetry view")
 		return nil
 	}

@@ -130,3 +130,30 @@ func TestLocalStoreDropsAndDoesNotBlock(t *testing.T) {
 	defer cancel()
 	tel.Shutdown(ctx)
 }
+
+// A client chooses the path and the agent of a request, so a stored value has a
+// largest size.
+func TestLocalStoreCutsLongValues(t *testing.T) {
+	t.Setenv("OTEL_SDK_DISABLED", "")
+	db, err := store.OpenTelemetry(t.Context(), filepath.Join(t.TempDir(), "telemetry.db"), 1<<24)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = db.Close() }()
+	tel := telemetry.Setup(t.Context(), telemetry.Config{Local: db})
+	_, op := telemetry.Start(context.Background(), "work", "", []attribute.KeyValue{
+		attribute.String("url.path", strings.Repeat("é", 100_000)),
+	})
+	op.End()
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	tel.Shutdown(ctx)
+	traces, err := db.Traces(t.Context(), telemetry.TraceFilter{Limit: 1})
+	if err != nil || len(traces) != 1 {
+		t.Fatalf("traces %v %v", traces, err)
+	}
+	one, _, err := db.Trace(t.Context(), traces[0].ID)
+	if err != nil || one.Spans[0].Attributes[0].Value != strings.Repeat("é", 1000) {
+		t.Errorf("the value was not cut: %v", err)
+	}
+}

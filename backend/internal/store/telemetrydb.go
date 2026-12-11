@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"math"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -62,6 +63,9 @@ type TelemetryDB struct {
 	// The lock is only for the change of conn when the file is made again.
 	mu   sync.RWMutex
 	conn *sql.DB
+	// broken is set when the file could not be made again, so that the next
+	// Write tries once more. Only the goroutine of Write uses it.
+	broken bool
 }
 
 // OpenTelemetry opens or creates the telemetry database at path, whose file does
@@ -75,12 +79,7 @@ func OpenTelemetry(ctx context.Context, path string, maxBytes int64) (*Telemetry
 		return nil, fmt.Errorf("create telemetry directory: %w", err)
 	}
 	d := &TelemetryDB{path: abs, maxBytes: maxBytes}
-	d.conn, err = d.open(ctx)
-	if damaged(err) {
-		if err = d.setAside(); err == nil {
-			d.conn, err = d.open(ctx)
-		}
-	}
+	d.conn, err = d.openOrReplace(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("open telemetry database: %w", err)
 	}
@@ -88,6 +87,18 @@ func OpenTelemetry(ctx context.Context, path string, maxBytes int64) (*Telemetry
 }
 
 var errDamaged = errors.New("the file is damaged or of another version")
+
+// openOrReplace opens the file, and makes a new one when it is damaged.
+func (d *TelemetryDB) openOrReplace(ctx context.Context) (*sql.DB, error) {
+	conn, err := d.open(ctx)
+	if !damaged(err) {
+		return conn, err
+	}
+	if err := d.setAside(); err != nil {
+		return nil, err
+	}
+	return d.open(ctx)
+}
 
 func damaged(err error) bool {
 	var e *sqlite.Error
@@ -164,31 +175,44 @@ func (d *TelemetryDB) db() *sql.DB {
 // new one is made for the next batch, and the error is returned. Only one
 // goroutine may call Write and Prune.
 func (d *TelemetryDB) Write(ctx context.Context, b telemetry.Batch) error {
+	if d.broken {
+		if err := d.reopen(ctx); err != nil {
+			return fmt.Errorf("write telemetry: %w", err)
+		}
+	}
 	err := d.shrink(ctx)
 	if err == nil {
 		err = d.insert(ctx, b)
 	}
-	if damaged(err) {
-		return errors.Join(err, d.recreate(ctx))
-	}
 	if err != nil {
-		return fmt.Errorf("write telemetry: %w", err)
+		return fmt.Errorf("write telemetry: %w", d.repair(ctx, err))
 	}
 	return nil
 }
 
-func (d *TelemetryDB) recreate(ctx context.Context) error {
-	d.mu.Lock()
-	defer d.mu.Unlock()
-	_ = d.conn.Close()
-	if err := d.setAside(); err != nil {
+// repair replaces the file when err says that it is damaged.
+func (d *TelemetryDB) repair(ctx context.Context, err error) error {
+	if !damaged(err) {
 		return err
 	}
-	conn, err := d.open(ctx)
+	d.mu.Lock()
+	_ = d.conn.Close()
+	d.broken = true
+	d.mu.Unlock()
+	if moved := d.setAside(); moved != nil {
+		return errors.Join(err, moved)
+	}
+	return errors.Join(err, d.reopen(ctx))
+}
+
+func (d *TelemetryDB) reopen(ctx context.Context) error {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	conn, err := d.openOrReplace(ctx)
 	if err != nil {
 		return err
 	}
-	d.conn = conn
+	d.conn, d.broken = conn, false
 	return nil
 }
 
@@ -259,26 +283,28 @@ func (d *TelemetryDB) shrink(ctx context.Context) error {
 		if err != nil || used < d.maxBytes*8/10 {
 			return err
 		}
-		var removed int64
-		for _, query := range []string{
-			`DELETE FROM traces WHERE trace_id IN (SELECT trace_id FROM traces WHERE NOT error AND NOT slow
-				ORDER BY start_ns LIMIT (SELECT COUNT(*) / 5 + 1 FROM traces))`,
-			`DELETE FROM points WHERE rowid IN (SELECT rowid FROM points ORDER BY time_ns
-				LIMIT (SELECT COUNT(*) / 10 FROM points))`,
-		} {
-			n, err := d.delete(ctx, query)
+		ordinary, err := d.delete(ctx, `DELETE FROM traces WHERE trace_id IN (SELECT trace_id FROM traces
+			WHERE NOT error AND NOT slow ORDER BY start_ns LIMIT (SELECT COUNT(*) / 5 + 1 FROM traces))`)
+		if err != nil {
+			return err
+		}
+		removed, err := d.delete(ctx, `DELETE FROM points WHERE rowid IN (SELECT rowid FROM points ORDER BY time_ns
+			LIMIT (SELECT COUNT(*) / 10 FROM points))`)
+		if err != nil {
+			return err
+		}
+		removed += ordinary
+		// Errors and slow traces go when no ordinary one is left. The points
+		// must not all go first.
+		if ordinary == 0 {
+			n, err := d.delete(ctx, `DELETE FROM traces WHERE trace_id IN (SELECT trace_id FROM traces
+				ORDER BY start_ns LIMIT (SELECT COUNT(*) / 5 + 1 FROM traces))`)
 			if err != nil {
 				return err
 			}
 			removed += n
 		}
-		if removed == 0 {
-			if removed, err = d.delete(ctx, `DELETE FROM traces WHERE trace_id IN (SELECT trace_id FROM traces
-				ORDER BY start_ns LIMIT (SELECT COUNT(*) / 5 + 1 FROM traces))`); err != nil {
-				return err
-			}
-		}
-		orphans, err := d.orphans(ctx)
+		orphans, err := d.orphans(ctx, math.MaxInt64)
 		if err != nil {
 			return err
 		}
@@ -296,21 +322,31 @@ func (d *TelemetryDB) delete(ctx context.Context, query string, args ...any) (in
 	return result.RowsAffected()
 }
 
-// orphans removes the spans and logs whose trace is gone.
-func (d *TelemetryDB) orphans(ctx context.Context) (int64, error) {
-	var total int64
-	for _, table := range []string{"spans", "logs"} {
-		n, err := d.delete(ctx, "DELETE FROM "+table+" WHERE trace_id NOT IN (SELECT trace_id FROM traces)")
-		if err != nil {
-			return total, err
-		}
-		total += n
+// A log arrives before its trace, which is written when its first span ends.
+// A log this new can belong to work that still runs.
+const logGrace = time.Hour
+
+// orphans removes the spans whose trace is gone, and such logs from before
+// logsBefore.
+func (d *TelemetryDB) orphans(ctx context.Context, logsBefore int64) (int64, error) {
+	spans, err := d.delete(ctx, "DELETE FROM spans WHERE trace_id NOT IN (SELECT trace_id FROM traces)")
+	if err != nil {
+		return 0, err
 	}
-	return total, nil
+	logs, err := d.delete(ctx,
+		"DELETE FROM logs WHERE time_ns < ? AND trace_id NOT IN (SELECT trace_id FROM traces)", logsBefore)
+	return spans + logs, err
 }
 
 // Prune removes what is older than TelemetryRetention at now.
 func (d *TelemetryDB) Prune(ctx context.Context, now time.Time) error {
+	if err := d.prune(ctx, now); err != nil {
+		return fmt.Errorf("prune telemetry: %w", d.repair(ctx, err))
+	}
+	return nil
+}
+
+func (d *TelemetryDB) prune(ctx context.Context, now time.Time) error {
 	before := now.Add(-TelemetryRetention).UnixNano()
 	for _, query := range []string{
 		"DELETE FROM traces WHERE start_ns < ?",
@@ -318,13 +354,11 @@ func (d *TelemetryDB) Prune(ctx context.Context, now time.Time) error {
 		"DELETE FROM logs WHERE time_ns < ?",
 	} {
 		if _, err := d.delete(ctx, query, before); err != nil {
-			return fmt.Errorf("prune telemetry: %w", err)
+			return err
 		}
 	}
-	if _, err := d.orphans(ctx); err != nil {
-		return fmt.Errorf("prune telemetry: %w", err)
-	}
-	return nil
+	_, err := d.orphans(ctx, now.Add(-logGrace).UnixNano())
+	return err
 }
 
 func query[T any](

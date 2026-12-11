@@ -34,6 +34,9 @@ const (
 	pruneEvery    = 10 * time.Minute
 	pendingTraces = 1000
 	traceSpans    = 1000
+	// The longest value of an attribute or of a log message that is kept. A
+	// client chooses some of them, such as the path of a request.
+	valueRunes = 1000
 )
 
 // The calls that the screens repeat on their own. A trace of one of them is
@@ -204,7 +207,8 @@ func (l *localSpans) OnEnd(s sdktrace.ReadOnlySpan) {
 				break
 			}
 		}
-		if len(spans) < traceSpans || span.Error {
+		// Failed spans have more room, but not without end.
+		if len(spans) < traceSpans || (span.Error && len(spans) < 2*traceSpans) {
 			l.pending[id] = append(spans, span)
 		}
 		return
@@ -247,7 +251,7 @@ func record(s sdktrace.ReadOnlySpan) SpanRecord {
 	}
 	add := func(attrs []attribute.KeyValue) {
 		for _, a := range attrs {
-			out.Attributes = append(out.Attributes, Attribute{Key: string(a.Key), Value: a.Value.String()})
+			out.Attributes = append(out.Attributes, Attribute{Key: string(a.Key), Value: short(a.Value.String())})
 		}
 	}
 	add(s.Attributes())
@@ -258,6 +262,18 @@ func record(s sdktrace.ReadOnlySpan) SpanRecord {
 		out.Links = append(out.Links, link.SpanContext.TraceID().String())
 	}
 	return out
+}
+
+// short cuts a value after valueRunes characters.
+func short(s string) string {
+	n := 0
+	for i := range s {
+		if n == valueRunes {
+			return s[:i]
+		}
+		n++
+	}
+	return s
 }
 
 // localLogs keeps the records of traced operations. They are scrubbed by the
@@ -274,10 +290,10 @@ func (l localLogs) Export(_ context.Context, records []sdklog.Record) error {
 		}
 		out := LogRecord{
 			TraceID: r.TraceID().String(), SpanID: r.SpanID().String(), Time: r.Timestamp(),
-			Severity: r.SeverityText(), Body: r.Body().String(),
+			Severity: r.SeverityText(), Body: short(r.Body().String()),
 		}
 		r.WalkAttributes(func(a attribute.KeyValue) bool {
-			out.Attributes = append(out.Attributes, Attribute{Key: string(a.Key), Value: a.Value.String()})
+			out.Attributes = append(out.Attributes, Attribute{Key: string(a.Key), Value: short(a.Value.String())})
 			return true
 		})
 		l.w.add(Batch{Logs: []LogRecord{out}})
