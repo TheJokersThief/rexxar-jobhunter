@@ -12,6 +12,7 @@ import { RuleSetService } from "./gen/rexxar/ruleset/v1/ruleset_pb";
 import { Empty, RuleSetError } from "./JobResults";
 import { JobRows } from "./JobRows";
 import { type JobsUrl, useJobsUrl } from "./jobsUrl";
+import { ListCount } from "./ListCount";
 import { LoadError } from "./LoadError";
 import { lookedToday } from "./lookedAt";
 import { MutationError } from "./MutationError";
@@ -168,11 +169,7 @@ function InboxHeader({ choice, actions, response, finish }: HeaderProps) {
   return (
     <Group gap="md" mb="sm">
       <Title order={2}>Inbox</Title>
-      {response && (
-        <Text size="sm" c="dimmed">
-          {response.totalCount} new
-        </Text>
-      )}
+      {response && <ListCount count={response.totalCount} unit="new" />}
       <Filters>
         <RuleSetSelect choice={choice} actions={actions} creatable={false} />
       </Filters>

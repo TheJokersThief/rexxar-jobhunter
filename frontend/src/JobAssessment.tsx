@@ -2,12 +2,22 @@ import { createConnectQueryKey, useMutation, useQuery } from "@connectrpc/connec
 import { Badge, Button, Stack, Text, Title } from "@mantine/core";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
+import { EvaStatusPlate } from "./evangelion/status-plate";
 import { when, workModes } from "./format";
 import { type Assessment, AssessService } from "./gen/rexxar/assess/v1/assess_pb";
 import { JobService } from "./gen/rexxar/job/v1/job_pb";
+import { useLook } from "./look";
 import { MutationError } from "./MutationError";
 import { QueryState } from "./QueryState";
 import { useRefresh } from "./useRefresh";
+
+// The Fit word of the model.
+function FitVerdict({ fit }: { fit: string }) {
+  const [look] = useLook();
+  if (look === "standard") return <Badge component="strong">{fit}</Badge>;
+  const tone = fit === "strong" ? "ok" : fit === "ok" ? "warn" : "neutral";
+  return <EvaStatusPlate tone={tone} label={fit} />;
+}
 
 function Outcome({ assessment }: { assessment: Assessment }) {
   const { fit, fitRationale, workMode, workModeConfidence, model, inputTokens, outputTokens } =
@@ -22,7 +32,7 @@ function Outcome({ assessment }: { assessment: Assessment }) {
         </Text>
       )}
       <Text size="sm">
-        Fit: <Badge component="strong">{fit}</Badge>. {fitRationale}
+        Fit: <FitVerdict fit={fit} />. {fitRationale}
       </Text>
       <Text size="sm">
         Work mode: {workModes[workMode] ?? "Unknown"} (confidence{" "}

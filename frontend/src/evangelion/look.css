@@ -1,0 +1,165 @@
+/* The screens of the application in the colours and type of EVA-UI. Each rule
+   needs the attribute, so that the standard look does not change. The
+   attribute with data-mantine-color-scheme wins over the theme variables. */
+:root[data-look="evangelion"][data-mantine-color-scheme] {
+  --eva-bg: #060405;
+  --eva-surface: #0b0607;
+  --eva-hover: #1c0f0a;
+  --eva-ink: #f4e8dc;
+  --eva-muted: #a89f98;
+  --eva-accent: #f08724;
+  --eva-red: #ff5a4d;
+  --eva-line: rgba(240, 135, 36, 0.5);
+
+  --mantine-font-family: "Barlow Condensed", system-ui, sans-serif;
+  --mantine-font-family-headings: "League Gothic", "Barlow Condensed", sans-serif;
+  --mantine-font-family-monospace: "Share Tech Mono", monospace;
+  --mantine-radius-default: 0;
+  --mantine-radius-xs: 0;
+  --mantine-radius-sm: 0;
+  --mantine-radius-md: 0;
+  --mantine-radius-lg: 0;
+  --mantine-radius-xl: 0;
+
+  --mantine-color-body: var(--eva-bg);
+  --mantine-color-text: var(--eva-ink);
+  --mantine-color-dimmed: var(--eva-muted);
+  --mantine-color-placeholder: var(--eva-muted);
+  --mantine-color-anchor: var(--eva-accent);
+  --mantine-color-default: var(--eva-surface);
+  --mantine-color-default-hover: var(--eva-hover);
+  --mantine-color-default-color: var(--eva-ink);
+  --mantine-color-default-border: var(--eva-line);
+  --mantine-color-disabled: var(--eva-hover);
+  --mantine-color-disabled-color: #8a7f77;
+
+  --mantine-color-amber-text: var(--eva-accent);
+  --mantine-color-amber-filled: var(--eva-accent);
+  --mantine-color-amber-filled-hover: #ff9d42;
+  --mantine-color-amber-light: rgba(240, 135, 36, 0.14);
+  --mantine-color-amber-light-hover: rgba(240, 135, 36, 0.2);
+  --mantine-color-amber-light-color: var(--eva-accent);
+  --mantine-color-amber-outline: var(--eva-accent);
+  --mantine-color-amber-4: var(--eva-accent);
+  --mantine-color-amber-8: var(--eva-accent);
+
+  --mantine-color-red-text: var(--eva-red);
+  --mantine-color-red-light-color: var(--eva-red);
+  --mantine-color-red-outline: var(--eva-red);
+  --mantine-color-orange-text: var(--eva-accent);
+
+  --mantine-color-dark-0: var(--eva-ink);
+  --mantine-color-dark-1: #c9beb4;
+  --mantine-color-dark-2: var(--eva-muted);
+  --mantine-color-dark-3: #7d716a;
+  --mantine-color-dark-4: var(--eva-line);
+  --mantine-color-dark-5: var(--eva-hover);
+  --mantine-color-dark-6: var(--eva-surface);
+  --mantine-color-dark-7: var(--eva-bg);
+}
+
+/* Light text on the orange is too pale to read. */
+:root[data-look="evangelion"]
+  :is(.mantine-Button-root, .mantine-Badge-root)[data-variant="filled"]:not(
+    :disabled,
+    [data-disabled]
+  ),
+:root[data-look="evangelion"] .mantine-Badge-root:not([data-variant]),
+:root[data-look="evangelion"] .mantine-Checkbox-icon {
+  color: var(--eva-bg) !important;
+}
+
+:root[data-look="evangelion"] body {
+  letter-spacing: 0.02em;
+}
+/* A long text in a condensed face is hard to read. */
+:root[data-look="evangelion"] .detail .description {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: normal;
+}
+:root[data-look="evangelion"] ::selection {
+  background: var(--eva-accent);
+  color: var(--eva-bg);
+}
+
+/* Header. */
+:root[data-look="evangelion"] .header {
+  border-bottom: 2px solid var(--eva-accent);
+}
+:root[data-look="evangelion"] .brand {
+  color: var(--eva-accent);
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+:root[data-look="evangelion"] .nav a {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+:root[data-look="evangelion"] .nav a[aria-current="page"] {
+  background: var(--eva-accent);
+  color: var(--eva-bg);
+}
+:root[data-look="evangelion"] .nav a[aria-current="page"] .nav-count {
+  background: var(--eva-bg);
+  color: var(--eva-accent) !important;
+}
+
+/* Headings and controls. */
+:root[data-look="evangelion"] :is(h2, h3):not(.job-title) {
+  color: var(--eva-accent);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+:root[data-look="evangelion"] h2 {
+  font-size: 1.5rem;
+}
+:root[data-look="evangelion"] .mantine-Button-root {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+:root[data-look="evangelion"] .mantine-Button-root[data-variant="default"] {
+  color: var(--eva-accent);
+  border-color: var(--eva-accent);
+}
+:root[data-look="evangelion"] .mantine-Table-th {
+  color: var(--eva-accent);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Lists. */
+:root[data-look="evangelion"] :is(.jobs, .mantine-Card-root) {
+  border-color: var(--eva-line);
+  background: var(--eva-surface);
+}
+:root[data-look="evangelion"] .score {
+  color: var(--eva-accent);
+  font-family: "League Gothic", sans-serif;
+  font-size: 1.5rem;
+  font-weight: 400;
+}
+:root[data-look="evangelion"] .faded .score {
+  color: var(--eva-muted);
+}
+:root[data-look="evangelion"] .initial {
+  font-family: "Share Tech Mono", monospace;
+}
+
+/* The plates are as large as the text around them, not as large as a monitor. */
+:root[data-look="evangelion"] .eu-sync-plate {
+  padding: 1px 6px;
+  border-width: 1px;
+  font-size: 13px;
+}
+
+/* A phone: the title and the Look control stay on one line. */
+@media (max-width: 480px) {
+  :root[data-look="evangelion"] .brand {
+    font-size: 1.125rem;
+  }
+}

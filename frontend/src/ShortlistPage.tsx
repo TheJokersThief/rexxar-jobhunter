@@ -6,6 +6,7 @@ import { Filters } from "./Filters";
 import { JobSort } from "./gen/rexxar/job/v1/job_pb";
 import { JobRows } from "./JobRows";
 import { useJobsUrl } from "./jobsUrl";
+import { ListCount } from "./ListCount";
 import { LoadError } from "./LoadError";
 import { TriageList } from "./TriageList";
 import { useJobActions } from "./useJobActions";
@@ -71,11 +72,7 @@ export function ShortlistPage() {
     <>
       <Group gap="md" mb="sm">
         <Title order={2}>Shortlist</Title>
-        {response && (
-          <Text size="sm" c="dimmed">
-            {response.totalCount} jobs
-          </Text>
-        )}
+        {response && <ListCount count={response.totalCount} unit="jobs" />}
         <Filters>
           <NativeSelect
             size="xs"

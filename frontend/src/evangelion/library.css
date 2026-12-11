@@ -1,0 +1,85 @@
+/* Parts of the EVA-UI stylesheets. See NOTICE. */
+
+/* Tokens of the "original" theme. */
+:root[data-look="evangelion"] {
+  --eu-surface: #0b0607;
+  --eu-accent: #f08724;
+  --eu-alert: #e31c18;
+  --eu-alert-glow: 0 0 14px rgba(227, 28, 24, 0.55);
+  --eva-telop: "Barlow Condensed";
+  --eva-display: "League Gothic";
+  --eva-mono: "Share Tech Mono";
+}
+
+/* Status plate and stat tile. */
+:root[data-look="evangelion"] .eu-sync-part {
+  --sy-ink: #f4e8dc;
+  --sy-muted: rgba(244, 232, 220, 0.58);
+  --sy-drift: #f08724;
+  --sy-out: #e31c18;
+  --sy-out-ink: #3a0603;
+  --sy-mint: #5ee39b;
+  --sy-label: var(--eva-telop), "Barlow Condensed", sans-serif;
+  --sy-num: var(--eva-display), "League Gothic", sans-serif;
+  font-family: var(--sy-label);
+}
+:root[data-look="evangelion"] .eu-sync-plate {
+  display: inline-block;
+  padding: 5px 10px 4px;
+  border: 2px solid currentcolor;
+  font: 700 15px / 1 var(--sy-label);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+:root[data-look="evangelion"] .eu-sync-plate[data-tone="neutral"] {
+  color: var(--sy-muted);
+}
+:root[data-look="evangelion"] .eu-sync-plate[data-tone="ok"] {
+  color: var(--sy-mint);
+}
+:root[data-look="evangelion"] .eu-sync-plate[data-tone="warn"] {
+  color: var(--sy-drift);
+}
+:root[data-look="evangelion"] .eu-sync-plate[data-tone="alert"] {
+  color: var(--sy-out-ink);
+  background: var(--sy-out);
+  border-color: var(--sy-out);
+}
+:root[data-look="evangelion"] .eu-sync-ro {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px 9px;
+  min-width: 0;
+}
+:root[data-look="evangelion"] .eu-sync-ro-v {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  color: var(--sy-ink);
+  font-variant-numeric: tabular-nums;
+}
+:root[data-look="evangelion"] .eu-sync-ro-v b {
+  font: 400 40px / 1 var(--sy-num);
+  letter-spacing: 0.01em;
+}
+:root[data-look="evangelion"] .eu-sync-ro-v small {
+  font: 700 15px / 1 var(--sy-label);
+  color: var(--sy-muted);
+}
+
+/* The "emergency" alert of the library, on the Mantine Alert. */
+:root[data-look="evangelion"] .mantine-Alert-root {
+  position: relative;
+  padding-left: 34px;
+  border: 2px solid var(--eu-alert);
+  background: var(--eu-surface);
+  box-shadow: var(--eu-alert-glow);
+}
+:root[data-look="evangelion"] .mantine-Alert-root::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 22px;
+  background: repeating-linear-gradient(-45deg, var(--eu-alert) 0 8px, #060405 8px 16px);
+}

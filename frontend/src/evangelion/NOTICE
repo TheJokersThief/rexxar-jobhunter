@@ -1,0 +1,14 @@
+EVA-UI, from ff.bio: https://www.ff.bio
+
+Files in this directory with code from EVA-UI:
+
+- stat-tile.tsx, from https://www.ff.bio/r/eva-stat-tile.json
+- status-plate.tsx, from https://www.ff.bio/r/eva-status-plate.json
+- library.css, from https://www.ff.bio/r/eva-ui.json and
+  https://www.ff.bio/r/eva-sync-styles.json
+
+We made the files smaller and changed the selectors.
+
+Licence: MIT per ff.bio's installation page; no full licence text published.
+
+"Evangelion" is a trademark of its owner. This project is not affiliated with it.

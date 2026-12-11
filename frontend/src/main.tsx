@@ -1,6 +1,5 @@
 import { TransportProvider } from "@connectrpc/connect-query";
 import { createConnectTransport } from "@connectrpc/connect-web";
-import { MantineProvider } from "@mantine/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
@@ -10,6 +9,7 @@ import { createAccess } from "./accessToken";
 // Before index.css, so that the application styles win.
 import "@mantine/core/styles.css";
 import "./index.css";
+import { LookProvider } from "./look";
 import { TokenGate } from "./TokenGate";
 import { theme } from "./theme";
 import { adoptThemeCss } from "./themeCss";
@@ -25,7 +25,7 @@ if (!root) {
 }
 createRoot(root).render(
   <StrictMode>
-    <MantineProvider
+    <LookProvider
       theme={theme}
       defaultColorScheme="auto"
       // The server blocks inline styles. adoptThemeCss gives the variables.
@@ -41,6 +41,6 @@ createRoot(root).render(
           </BrowserRouter>
         </QueryClientProvider>
       </TransportProvider>
-    </MantineProvider>
+    </LookProvider>
   </StrictMode>,
 );

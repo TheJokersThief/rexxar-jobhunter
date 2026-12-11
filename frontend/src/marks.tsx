@@ -1,5 +1,8 @@
 // Small marks that make a row quick to scan.
-import { Badge } from "@mantine/core";
+import { Badge, type BadgeProps } from "@mantine/core";
+import { EvaStatusPlate, type EvaStatusTone } from "./evangelion/status-plate";
+import { severityColors } from "./format";
+import { useLook } from "./look";
 
 export function CompanyInitial({ name }: { name: string }) {
   return (
@@ -17,9 +20,15 @@ const fits: Record<string, string> = {
   poor: "○ Poor fit",
 };
 
+const fitTones: Record<string, EvaStatusTone> = { strong: "ok", ok: "warn" };
+
 export function FitMark({ fit }: { fit: string }) {
+  const [look] = useLook();
   const text = fits[fit];
   if (!text) return null;
+  if (look === "evangelion") {
+    return <EvaStatusPlate tone={fitTones[fit] ?? "neutral"} label={text} />;
+  }
   return (
     <Badge
       size="sm"
@@ -29,6 +38,34 @@ export function FitMark({ fit }: { fit: string }) {
     >
       {text}
     </Badge>
+  );
+}
+
+const severityTones: Record<string, EvaStatusTone> = { high: "alert", warn: "warn" };
+
+// The severity of a Red Flag.
+export function SeverityMark({
+  severity,
+  size,
+  variant = "light",
+  component,
+}: {
+  severity: string;
+  size?: BadgeProps["size"];
+  variant?: BadgeProps["variant"];
+  component?: "strong";
+}) {
+  const [look] = useLook();
+  if (look === "evangelion") {
+    return <EvaStatusPlate tone={severityTones[severity] ?? "neutral"} label={severity} />;
+  }
+  const props = { size, variant, color: severityColors[severity] ?? "gray" };
+  return component ? (
+    <Badge component={component} {...props}>
+      {severity}
+    </Badge>
+  ) : (
+    <Badge {...props}>{severity}</Badge>
   );
 }
 
