@@ -77,7 +77,7 @@ Set these with a flag or an environment variable. A variable overrides its flag.
 | `-model-path`         | `REXXAR_MODEL_PATH`         |                  | The directory of the embedding model.                                          |
 | `-cluster-similarity` | `REXXAR_CLUSTER_SIMILARITY` | `0.8`            | The mean similarity that joins Jobs into a cluster, up to 1. Needs embeddings. |
 | `-cluster-min-size`   | `REXXAR_CLUSTER_MIN_SIZE`   | `3`              | The smallest number of Jobs in a cluster, from 2. Needs embeddings.            |
-| `-llm-provider`       | `REXXAR_LLM_PROVIDER`       |                  | `anthropic` or `openai`. See [Assessment](#assessment).                        |
+| `-llm-provider`       | `REXXAR_LLM_PROVIDER`       |                  | `anthropic`, `openai` or `claude-cli`. See [Assessment](#assessment).          |
 | `-llm-model`          | `REXXAR_LLM_MODEL`          |                  | The model of the provider.                                                     |
 | `-llm-base-url`       | `REXXAR_LLM_BASE_URL`       |                  | The base URL of the LLM API. Necessary for `openai`.                           |
 | `-llm-run-cap`        | `REXXAR_LLM_RUN_CAP`        | `20`             | The largest number of Jobs that one run can have waiting, from 1 to 500.       |
@@ -155,6 +155,8 @@ For an OpenAI-compatible API, set the base URL. This example uses a local [Ollam
 ```sh
 rexxar-server -llm-provider openai -llm-model llama3.2 -llm-base-url http://localhost:11434/v1
 ```
+
+You can also use your own Claude Code sign-in in place of an API key, for personal use. See [Assessment with your own Claude Code](docs/claude-cli.md).
 
 To use it:
 

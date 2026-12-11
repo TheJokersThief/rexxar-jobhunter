@@ -118,7 +118,10 @@ func run(cfg config.Config) error {
 		workers.Go(func() { clusters.Run(workCtx) })
 	}
 	workers.Go(func() { backups.Run(workCtx, db.Snapshot) })
-	assessor := assessService(cfg, db)
+	assessor, err := assessService(cfg, db)
+	if err != nil {
+		return err
+	}
 	if assessor != nil {
 		runner := assessRunner(db, assessor)
 		workers.Go(func() { _ = runner.Run(workCtx) })
@@ -189,22 +192,30 @@ func routes(cfg config.Config, db *store.Store, atsClient *ats.Client, clusters 
 
 // assessService asks the configured LLM about Jobs. It is nil without one, so
 // that there is no work and no call.
-func assessService(cfg config.Config, db *store.Store) *assess.Service {
+func assessService(cfg config.Config, db *store.Store) (*assess.Service, error) {
 	if !cfg.Assessment() {
-		return nil
+		return nil, nil
 	}
 	settings := assess.ProviderConfig{APIKey: cfg.LLMAPIKey, Model: cfg.LLMModel, BaseURL: cfg.LLMBaseURL}
-	provider := assess.NewAnthropic
-	if cfg.LLMProvider == "openai" {
-		provider = assess.NewOpenAI
+	var provider assess.Provider
+	switch cfg.LLMProvider {
+	case "openai":
+		provider = assess.NewOpenAI(settings)
+	case "claude-cli":
+		var err error
+		if provider, err = assess.NewClaudeCLI(cfg.LLMModel); err != nil {
+			return nil, err
+		}
+	default:
+		provider = assess.NewAnthropic(settings)
 	}
 	return &assess.Service{
 		Store:    db,
-		Provider: provider(settings),
+		Provider: provider,
 		ModelKey: cfg.LLMProvider + "/" + cfg.LLMModel,
 		RunCap:   cfg.LLMRunCap,
 		Now:      time.Now,
-	}
+	}, nil
 }
 
 // assessRunner has one worker of its own: a call to an LLM can take minutes,

@@ -16,12 +16,19 @@ import (
 
 func TestNoAssessorWithoutAProviderAndAModel(t *testing.T) {
 	for _, cfg := range []config.Config{{}, {LLMAPIKey: "k"}, {LLMProvider: "anthropic"}, {LLMModel: "m"}} {
-		if assessService(cfg, nil) != nil {
+		if service, err := assessService(cfg, nil); service != nil || err != nil {
 			t.Error("an assessor without a provider and a model")
 		}
 	}
-	if assessService(config.Config{LLMProvider: "openai", LLMModel: "m"}, nil) == nil {
+	if service, err := assessService(config.Config{LLMProvider: "openai", LLMModel: "m"}, nil); service == nil || err != nil {
 		t.Error("no assessor with a provider and a model")
+	}
+}
+
+func TestClaudeCLIMustBeInstalled(t *testing.T) {
+	t.Setenv("PATH", t.TempDir())
+	if _, err := assessService(config.Config{LLMProvider: "claude-cli", LLMModel: "m"}, nil); err == nil {
+		t.Error("no error without claude")
 	}
 }
 
