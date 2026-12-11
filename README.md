@@ -135,11 +135,18 @@ The server embeds the Jobs in the background. It needs approximately 1.5 GB of m
 
 An LLM can assess a Job against your Goals. It gives a Fit rating (strong, ok, weak or poor), the work mode, and Red Flags with a quote from the posting. It is off by default. It is on only if you set a provider and a model. When it is off, the server calls no LLM and the web UI does not show it.
 
-For the Anthropic API:
+For the Anthropic API, you need an API key:
+
+1. Create an API key in the [Claude Console](https://platform.claude.com/).
+2. Save the key to a file that is not in Git.
+3. Run `chmod 600 /path/to/key`, so that only you can read the file.
+4. Set `REXXAR_LLM_API_KEY_FILE` to the path of the file, as in this example.
 
 ```sh
 REXXAR_LLM_API_KEY_FILE=/path/to/key rexxar-server -llm-provider anthropic -llm-model claude-opus-5-5
 ```
+
+Do not use a token from `claude setup-token`. It is a Claude subscription credential for Claude Code, and Anthropic does not allow other apps to use it. See [Legal and compliance](https://code.claude.com/docs/en/legal-and-compliance). Rexxar also sends the value as an API key, so the token does not work.
 
 Use a model that supports structured outputs. For some models, the API can use a different model if the first one refuses a request. Each Assessment shows the model that gave the answer.
 
