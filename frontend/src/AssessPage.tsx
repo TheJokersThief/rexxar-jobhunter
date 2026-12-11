@@ -6,6 +6,7 @@ import { AssessService, type FailedAssessment } from "./gen/rexxar/assess/v1/ass
 import { RuleSetService } from "./gen/rexxar/ruleset/v1/ruleset_pb";
 import { SystemService } from "./gen/rexxar/system/v1/system_pb";
 import { MutationError } from "./MutationError";
+import { openRow } from "./openRow";
 import { QueryState } from "./QueryState";
 import { useRefresh } from "./useRefresh";
 import { useTitle } from "./useTitle";
@@ -82,7 +83,8 @@ function FailedRow({ failed }: { failed: FailedAssessment }) {
   const title = failed.title || "Untitled posting";
   const retry = useMutation(AssessService.method.assessJob, { onSuccess: useRefresh() });
   return (
-    <li>
+    // biome-ignore lint/a11y/useKeyWithClickEvents: the keyboard opens the Job with the title link
+    <li className="row" onClick={openRow}>
       <Anchor component={Link} to={`/jobs/${failed.jobId}`} inherit>
         {title}
       </Anchor>{" "}
