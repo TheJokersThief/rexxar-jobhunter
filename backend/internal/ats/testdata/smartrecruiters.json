@@ -1,0 +1,110 @@
+{
+  "offset": 0,
+  "limit": 100,
+  "totalFound": 2,
+  "content": [
+    {
+      "id": "744000166420699",
+      "name": "Supply Chain Manager",
+      "uuid": "97fbceff-72e8-407e-8acf-b7fa6ab00c46",
+      "jobAdId": "5f8ac9ca-6395-4ad8-918d-29e8a0da04e9",
+      "defaultJobAd": true,
+      "refNumber": "REF3569X",
+      "company": {
+        "identifier": "AristaNetworks",
+        "name": "Arista Networks"
+      },
+      "releasedDate": "2026-12-10T10:58:08.129Z",
+      "location": {
+        "city": "Chennai",
+        "region": "TN",
+        "country": "in",
+        "remote": true,
+        "hybrid": false,
+        "latitude": "13.0843007",
+        "longitude": "80.2704622",
+        "fullLocation": "Chennai, TN, India"
+      },
+      "industry": {
+        "id": "computer_networking",
+        "label": "Computer Networking"
+      },
+      "department": {
+        "id": "1455207",
+        "label": "Manufacturing"
+      },
+      "function": {
+        "id": "manufacturing",
+        "label": "Manufacturing"
+      },
+      "typeOfEmployment": {
+        "id": "permanent",
+        "label": "Full-time"
+      },
+      "experienceLevel": {
+        "id": "mid_senior_level",
+        "label": "Mid-Senior Level"
+      },
+      "visibility": "PUBLIC",
+      "ref": "https://api.smartrecruiters.com/v1/companies/aristanetworks/postings/744000166420699",
+      "creator": {
+        "name": "Example Person"
+      },
+      "language": {
+        "code": "en",
+        "label": "English",
+        "labelNative": "English (US)"
+      }
+    },
+    {
+      "id": "744000166404122",
+      "name": "Hardware NPI / Debug Engineer - Vietnam",
+      "uuid": "d7b72038-dfdc-4cd7-9975-5ff2ce31da45",
+      "jobAdId": "247fe2e4-1fad-4b19-8c92-122c4959a902",
+      "defaultJobAd": true,
+      "refNumber": "REF3728H",
+      "company": {
+        "identifier": "AristaNetworks",
+        "name": "Arista Networks"
+      },
+      "releasedDate": "2026-12-10T09:31:10.179Z",
+      "location": {
+        "city": "Bac Ninh",
+        "country": "vn",
+        "remote": false,
+        "hybrid": false,
+        "fullLocation": "Bac Ninh, , Vietnam"
+      },
+      "industry": {
+        "id": "computer_networking",
+        "label": "Computer Networking"
+      },
+      "department": {
+        "id": "1650452",
+        "label": "NPI Engineering"
+      },
+      "function": {
+        "id": "information_technology",
+        "label": "Information Technology"
+      },
+      "typeOfEmployment": {
+        "id": "permanent",
+        "label": "Full-time"
+      },
+      "experienceLevel": {
+        "id": "mid_senior_level",
+        "label": "Mid-Senior Level"
+      },
+      "visibility": "PUBLIC",
+      "ref": "https://api.smartrecruiters.com/v1/companies/aristanetworks/postings/744000166404122",
+      "creator": {
+        "name": "Example Person"
+      },
+      "language": {
+        "code": "en",
+        "label": "English",
+        "labelNative": "English (US)"
+      }
+    }
+  ]
+}

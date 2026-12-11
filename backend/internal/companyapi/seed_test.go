@@ -43,11 +43,11 @@ func TestSeedNeverHasPalantir(t *testing.T) {
 func TestSeedFillsAnEmptyServer(t *testing.T) {
 	db := openStore(t)
 	companies := seeded(t, db)
-	if len(companies) != 237 {
-		t.Fatalf("%d Companies, want 237", len(companies))
+	if len(companies) != 277 {
+		t.Fatalf("%d Companies, want 277", len(companies))
 	}
 	// These names are written this way by their owners.
-	lowercase := map[string]bool{"charity: water": true, "incident.io": true, "n8n": true, "trivago": true}
+	lowercase := map[string]bool{"charity: water": true, "incident.io": true, "n8n": true, "nClouds": true, "trivago": true}
 	names := map[string]string{}
 	for _, c := range companies {
 		names[string(c.ATSKind)+"/"+c.Slug] = c.Name
@@ -58,7 +58,8 @@ func TestSeedFillsAnEmptyServer(t *testing.T) {
 	for board, want := range map[string]string{
 		"greenhouse/gitlab": "GitLab", "greenhouse/mongodb": "MongoDB", "ashby/1password": "1Password",
 		"ashby/goteleport": "Teleport", "ashby/incident": "incident.io", "lever/envato-2": "Envato",
-		"personio/cardmarket": "Cardmarket",
+		"personio/cardmarket": "Cardmarket", "workable/zyte": "Zyte", "smartrecruiters/nagarro1": "Nagarro",
+		"workday/mymoose/wd1/careers": "Rapid7",
 	} {
 		if names[board] != want {
 			t.Errorf("%s = %q, want %q", board, names[board], want)
@@ -69,8 +70,8 @@ func TestSeedFillsAnEmptyServer(t *testing.T) {
 	if err != nil || stats.Depth != 0 {
 		t.Errorf("queue depth = %d, %v, want 0", stats.Depth, err)
 	}
-	if again := seeded(t, db); len(again) != 237 {
-		t.Errorf("%d Companies after a second start, want 237", len(again))
+	if again := seeded(t, db); len(again) != 277 {
+		t.Errorf("%d Companies after a second start, want 277", len(again))
 	}
 }
 

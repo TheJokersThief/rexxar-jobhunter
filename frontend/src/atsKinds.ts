@@ -6,4 +6,7 @@ export const atsKinds: Record<AtsKind, string> = {
   [AtsKind.LEVER]: "Lever",
   [AtsKind.ASHBY]: "Ashby",
   [AtsKind.PERSONIO]: "Personio",
+  [AtsKind.WORKABLE]: "Workable",
+  [AtsKind.SMARTRECRUITERS]: "SmartRecruiters",
+  [AtsKind.WORKDAY]: "Workday",
 };

@@ -3,6 +3,7 @@
 package ats
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -11,6 +12,7 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"sync"
 	"time"
 )
 
@@ -55,8 +57,19 @@ type Client struct {
 	AshbyURL   string       // for example https://api.ashbyhq.com
 	// PersonioURL has "{slug}" where the slug goes, for example
 	// https://{slug}.jobs.personio.de
-	PersonioURL string
-	MaxBytes    int64 // zero means 32 MiB
+	PersonioURL        string
+	WorkableURL        string // for example https://apply.workable.com
+	SmartRecruitersURL string // for example https://api.smartrecruiters.com
+	// WorkdayURL has "{tenant}" and "{host}" where those parts of the slug go,
+	// for example https://{tenant}.{host}.myworkdayjobs.com
+	WorkdayURL string
+	// Pace is the shortest time between the starts of two requests to a board
+	// of one kind. A kind that is not in it has no wait.
+	Pace     map[string]time.Duration
+	MaxBytes int64 // zero means 32 MiB
+
+	paceMu sync.Mutex
+	next   map[string]time.Time
 }
 
 // GreenhouseJobs fetches all postings of one board. It returns an error
@@ -112,18 +125,57 @@ func (c *Client) GreenhouseJobDetail(ctx context.Context, token string, external
 	return data, nil
 }
 
+// pace waits for the turn of a request to a board of this kind.
+func (c *Client) pace(ctx context.Context, kind string) error {
+	every := c.Pace[kind]
+	if every <= 0 {
+		return nil
+	}
+	c.paceMu.Lock()
+	at := time.Now()
+	if c.next[kind].After(at) {
+		at = c.next[kind]
+	}
+	if c.next == nil {
+		c.next = map[string]time.Time{}
+	}
+	c.next[kind] = at.Add(every)
+	c.paceMu.Unlock()
+	timer := time.NewTimer(time.Until(at))
+	defer timer.Stop()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-timer.C:
+		return nil
+	}
+}
+
+func (c *Client) maxBytes() int64 {
+	if c.MaxBytes <= 0 {
+		return defaultMaxBytes
+	}
+	return c.MaxBytes
+}
+
 func (c *Client) get(ctx context.Context, target string) ([]byte, error) {
+	return c.do(ctx, http.MethodGet, target, nil)
+}
+
+// do sends one request. A body is JSON.
+func (c *Client) do(ctx context.Context, method, target string, body []byte) ([]byte, error) {
 	hc := c.HTTP
 	if hc == nil {
 		hc = &http.Client{Timeout: defaultTimeout}
 	}
-	maxBytes := c.MaxBytes
-	if maxBytes <= 0 {
-		maxBytes = defaultMaxBytes
-	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, target, nil)
+	maxBytes := c.maxBytes()
+	req, err := http.NewRequestWithContext(ctx, method, target, bytes.NewReader(body))
 	if err != nil {
 		return nil, err
+	}
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("Accept", "application/json")
 	}
 	resp, err := hc.Do(req)
 	if err != nil {

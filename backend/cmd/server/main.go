@@ -112,7 +112,16 @@ func run(cfg config.Config) error {
 		LeverEUURL: "https://api.eu.lever.co",
 		AshbyURL:   "https://api.ashbyhq.com",
 		// The ats package puts the slug of the board in the place of {slug}.
-		PersonioURL: "https://{slug}.jobs.personio.de",
+		PersonioURL:        "https://{slug}.jobs.personio.de",
+		WorkableURL:        "https://apply.workable.com",
+		SmartRecruitersURL: "https://api.smartrecruiters.com",
+		WorkdayURL:         "https://{tenant}.{host}.myworkdayjobs.com",
+		// These need many requests for a board, or limit them hard.
+		Pace: map[string]time.Duration{
+			"workable":        5 * time.Second,
+			"smartrecruiters": 500 * time.Millisecond,
+			"workday":         500 * time.Millisecond,
+		},
 	}
 	startWorkers(workCtx, &workers, cfg, db, atsClient)
 	clusters := clusterService(cfg, db)
