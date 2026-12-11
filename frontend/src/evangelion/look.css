@@ -47,6 +47,8 @@
   --mantine-color-red-light-color: var(--eva-red);
   --mantine-color-red-outline: var(--eva-red);
   --mantine-color-orange-text: var(--eva-accent);
+  /* A gray Badge is filled and has the dark text of the rule below. */
+  --mantine-color-gray-filled: var(--eva-muted);
 
   --mantine-color-dark-0: var(--eva-ink);
   --mantine-color-dark-1: #c9beb4;

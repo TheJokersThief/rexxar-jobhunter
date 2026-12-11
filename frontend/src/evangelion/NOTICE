@@ -7,7 +7,8 @@ Files in this directory with code from EVA-UI:
 - library.css, from https://www.ff.bio/r/eva-ui.json and
   https://www.ff.bio/r/eva-sync-styles.json
 
-We made the files smaller and changed the selectors.
+We made the files smaller, changed the selectors and made the text of the
+alert plate lighter.
 
 Licence: MIT per ff.bio's installation page; no full licence text published.
 

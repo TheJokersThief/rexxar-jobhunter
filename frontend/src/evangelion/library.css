@@ -17,7 +17,8 @@
   --sy-muted: rgba(244, 232, 220, 0.58);
   --sy-drift: #f08724;
   --sy-out: #e31c18;
-  --sy-out-ink: #3a0603;
+  /* The dark red of the library is below 4.5:1 on its red. */
+  --sy-out-ink: #ffffff;
   --sy-mint: #5ee39b;
   --sy-label: var(--eva-telop), "Barlow Condensed", sans-serif;
   --sy-num: var(--eva-display), "League Gothic", sans-serif;

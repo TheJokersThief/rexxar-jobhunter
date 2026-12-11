@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
+import library from "./evangelion/library.css?raw";
 import styles from "./evangelion/look.css?raw";
 import { JobService } from "./gen/rexxar/job/v1/job_pb";
 import { RuleSetService } from "./gen/rexxar/ruleset/v1/ruleset_pb";
@@ -94,7 +95,7 @@ test("shows the count, the Fit and the Red Flags with the parts of the library",
 
 // The Evangelion look must not change the standard one.
 test("puts each rule of the look under its attribute", () => {
-  const selectors = styles
+  const selectors = (library + styles)
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/@media[^{]*\{/g, "")
     .match(/[^{}]+(?=\{)/g);
@@ -118,7 +119,7 @@ function contrast(a: string, b: string) {
 }
 
 const colour = (name: string) =>
-  styles.match(new RegExp(`${name}: (#[0-9a-f]{6});`))?.[1] ?? "#000000";
+  (library + styles).match(new RegExp(`${name}: (#[0-9a-f]{6});`))?.[1] ?? "#000000";
 
 test.each([
   ["--eva-ink", "--eva-bg"],
@@ -130,6 +131,13 @@ test.each([
   ["--eva-red", "--eva-bg"],
   ["--eva-red", "--eva-hover"],
   ["--eva-bg", "--eva-accent"],
+  ["--eva-bg", "--eva-muted"],
+  ["--sy-out-ink", "--sy-out"],
 ])("%s is easy to read on %s", (text, background) => {
   expect(contrast(colour(text), colour(background))).toBeGreaterThanOrEqual(4.5);
+});
+
+// A Mantine Badge with color="gray" is filled, and the look gives it dark text.
+test("gives the gray Badge a background that the dark text shows on", () => {
+  expect(styles).toContain("--mantine-color-gray-filled: var(--eva-muted);");
 });

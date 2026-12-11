@@ -7,7 +7,7 @@ export default defineConfig({
   test: {
     setupFiles: ["./src/testSetup.ts"],
     // Vitest empties stylesheets. Tests read these ones.
-    css: { include: [/index\.css/, /look\.css/] },
+    css: { include: [/index\.css/, /look\.css/, /library\.css/] },
   },
   server: {
     // Connect routes are "/<proto package>.<Service>/<Method>". Proxying them
