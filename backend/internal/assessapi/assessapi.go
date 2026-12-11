@@ -32,7 +32,7 @@ type RuleSetJobs func(ctx context.Context, ruleSetID int64) ([]int64, error)
 // assessor means that there is no LLM, and every call is refused.
 func Handler(db *store.Store, assessor *assess.Service, ruleSetJobs RuleSetJobs) (string, http.Handler) {
 	s := &service{db: db, assessor: assessor, ruleSetJobs: ruleSetJobs}
-	return assessv1connect.NewAssessServiceHandler(s, api.ReadLimit(),
+	return assessv1connect.NewAssessServiceHandler(s, api.Options(),
 		connect.WithInterceptors(connect.UnaryInterceptorFunc(s.needsLLM)))
 }
 

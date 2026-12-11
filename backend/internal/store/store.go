@@ -26,6 +26,7 @@ type Store struct {
 	conn     *sql.DB
 	queries  *db.Queries
 	provider *goose.Provider
+	links    links
 }
 
 // BeforeMigrate runs before migrations change a database that already has a
@@ -58,7 +59,7 @@ func OpenWithBackup(ctx context.Context, path string, before BeforeMigrate) (*St
 		Path:     abs,
 		RawQuery: "_txlock=immediate&_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=foreign_keys(1)",
 	}
-	conn, err := sql.Open("sqlite", dsn.String())
+	conn, err := openTraced(dsn.String())
 	if err != nil {
 		return nil, fmt.Errorf("open database: %w", err)
 	}

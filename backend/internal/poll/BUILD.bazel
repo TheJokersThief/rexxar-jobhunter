@@ -13,6 +13,8 @@ go_library(
         "//backend/internal/ats",
         "//backend/internal/queue",
         "//backend/internal/store",
+        "//backend/internal/telemetry",
+        "@io_opentelemetry_go_otel//attribute",
     ],
 )
 

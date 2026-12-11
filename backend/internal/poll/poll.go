@@ -7,6 +7,10 @@ import (
 	"fmt"
 	"log/slog"
 
+	"go.opentelemetry.io/otel/attribute"
+
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/telemetry"
+
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/ats"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/queue"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/store"
@@ -29,7 +33,7 @@ func (p *Poller) HandlePoll(ctx context.Context, item store.WorkItem) error {
 	}
 	company, err := p.Store.GetCompany(ctx, pl.CompanyID)
 	if errors.Is(err, store.ErrNotFound) {
-		slog.Warn("poll: company not found", "company_id", pl.CompanyID)
+		slog.WarnContext(ctx, "poll: company not found", "company_id", pl.CompanyID)
 		return nil
 	}
 	if err != nil {
@@ -39,10 +43,13 @@ func (p *Poller) HandlePoll(ctx context.Context, item store.WorkItem) error {
 		return nil
 	}
 	now := p.Now()
-	postings, err := p.ATS.Jobs(ctx, string(company.ATSKind), company.Slug)
+	boardCtx, op := telemetry.Start(ctx, "poll board", "rexxar.poll.duration", boardAttributes(company))
+	postings, err := p.ATS.Jobs(boardCtx, string(company.ATSKind), company.Slug)
+	op.SetAttributes(attribute.Int("rexxar.poll.postings", len(postings)))
+	op.Done(boardCtx, err)
 	if err != nil {
 		if recErr := p.Store.RecordPoll(ctx, company.ID, now, 0, err.Error()); recErr != nil {
-			slog.Error("poll: record failure", "company_id", company.ID, "err", recErr)
+			slog.ErrorContext(ctx, "poll: record failure", "company_id", company.ID, "err", recErr)
 		}
 		var rl *ats.RateLimitedError
 		if errors.As(err, &rl) {
@@ -74,4 +81,12 @@ func (p *Poller) HandlePoll(ctx context.Context, item store.WorkItem) error {
 		return err
 	}
 	return p.Store.RecordPoll(ctx, company.ID, now, len(postings), "")
+}
+
+// boardAttributes name a board. The Companies bound the number of values.
+func boardAttributes(c store.Company) []attribute.KeyValue {
+	return []attribute.KeyValue{
+		attribute.String("rexxar.ats", string(c.ATSKind)),
+		attribute.String("rexxar.company.slug", c.Slug),
+	}
 }

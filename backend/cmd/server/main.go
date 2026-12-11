@@ -17,6 +17,8 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/telemetry"
+
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/access"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/assess"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/assessapi"
@@ -55,9 +57,29 @@ func main() {
 		os.Exit(2)
 	}
 
-	if err := run(cfg); err != nil {
+	stopTelemetry := startTelemetry(cfg)
+	err = run(cfg)
+	if err != nil {
 		slog.Error("server stopped", "error", err)
+	}
+	stopTelemetry()
+	if err != nil {
 		os.Exit(1)
+	}
+}
+
+// startTelemetry does nothing unless telemetry is on. The returned function
+// sends what is waiting, for at most five seconds.
+func startTelemetry(cfg config.Config) func() {
+	if !cfg.Telemetry {
+		return func() {}
+	}
+	t := telemetry.Setup(context.Background(), telemetry.Config{Version: version})
+	slog.SetDefault(slog.New(t.LogHandler(slog.NewJSONHandler(os.Stdout, nil))))
+	return func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		t.Shutdown(ctx)
 	}
 }
 
@@ -98,6 +120,9 @@ func run(cfg config.Config) error {
 			return err
 		}
 	}
+
+	unobserve := queue.ObserveDepth(db)
+	defer unobserve()
 
 	// The workers and the scheduler use the store, so they stop before it closes.
 	workCtx, stopWork := context.WithCancel(ctx)
@@ -146,7 +171,7 @@ func run(cfg config.Config) error {
 		return fmt.Errorf("listen: %w", err)
 	}
 	// The Host check needs the address in use: a name can resolve to loopback.
-	handler := localonly.Handler(listener.Addr().String(), routes(cfg, db, atsClient, clusters, assessor))
+	handler := telemetry.Handler(localonly.Handler(listener.Addr().String(), routes(cfg, db, atsClient, clusters, assessor)))
 	server := &http.Server{Handler: handler, ReadHeaderTimeout: 10 * time.Second}
 	failed := make(chan error, 1)
 	go func() { failed <- server.Serve(listener) }()

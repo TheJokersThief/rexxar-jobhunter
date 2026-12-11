@@ -75,7 +75,7 @@ func Handler(db *store.Store, options ...Option) (string, http.Handler) {
 	for _, option := range options {
 		option(s)
 	}
-	return jobv1connect.NewJobServiceHandler(s, api.ReadLimit())
+	return jobv1connect.NewJobServiceHandler(s, api.Options())
 }
 
 type service struct {

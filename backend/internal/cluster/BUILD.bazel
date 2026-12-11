@@ -14,6 +14,7 @@ go_library(
         "//backend/gen/proto/rexxar/rules/v1:rules",
         "//backend/internal/rules",
         "//backend/internal/store",
+        "//backend/internal/telemetry",
         "@org_golang_google_protobuf//proto",
     ],
 )

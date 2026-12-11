@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"strings"
+
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/telemetry"
 )
 
 // LeverEUPrefix starts the slug of a Lever board that is on the EU host. A
@@ -14,6 +16,7 @@ const LeverEUPrefix = "eu:"
 // "ashby", "personio", "workable", "smartrecruiters" or "teamtailor". It returns
 // an error unless the response is complete.
 func (c *Client) Jobs(ctx context.Context, kind, slug string) ([]Posting, error) {
+	ctx = telemetry.WithBoard(ctx, kind, slug, Host(kind, slug))
 	switch kind {
 	case "greenhouse":
 		return c.GreenhouseJobs(ctx, slug)
@@ -36,6 +39,7 @@ func (c *Client) Jobs(ctx context.Context, kind, slug string) ([]Posting, error)
 // Detail fetches what the list of a board does not have about one posting.
 // Only the kinds of NeedsDetail have it.
 func (c *Client) Detail(ctx context.Context, kind, slug, externalID string) ([]byte, error) {
+	ctx = telemetry.WithBoard(ctx, kind, slug, Host(kind, slug))
 	switch kind {
 	case "greenhouse":
 		return c.GreenhouseJobDetail(ctx, slug, externalID)

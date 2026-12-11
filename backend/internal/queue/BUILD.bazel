@@ -5,12 +5,20 @@ go_library(
     srcs = [
         "backoff.go",
         "hostlimit.go",
+        "observe.go",
         "runner.go",
         "scheduler.go",
     ],
     importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/internal/queue",
     visibility = ["//backend:__subpackages__"],
-    deps = ["//backend/internal/store"],
+    deps = [
+        "//backend/internal/store",
+        "//backend/internal/telemetry",
+        "@io_opentelemetry_go_otel//:otel",
+        "@io_opentelemetry_go_otel//attribute",
+        "@io_opentelemetry_go_otel_metric//:metric",
+        "@io_opentelemetry_go_otel_trace//:trace",
+    ],
 )
 
 go_test(

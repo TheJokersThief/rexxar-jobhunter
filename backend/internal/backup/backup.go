@@ -12,6 +12,10 @@ import (
 	"path/filepath"
 	"regexp"
 	"time"
+
+	"go.opentelemetry.io/otel/attribute"
+
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/telemetry"
 )
 
 // Only a file with one of these names is ever removed, because the user can
@@ -59,7 +63,7 @@ func (d Dir) Run(ctx context.Context, snapshot Snapshot) {
 	defer ticker.Stop()
 	for {
 		if err := d.Daily(ctx, snapshot); err != nil && ctx.Err() == nil {
-			slog.Error("daily backup", "error", err)
+			slog.ErrorContext(ctx, "daily backup", "error", err)
 		}
 		select {
 		case <-ctx.Done():
@@ -75,7 +79,14 @@ func (d Dir) today() string {
 
 // write puts the snapshot in a temporary file and then renames it, so that a
 // file with the name of a backup is always complete.
-func (d Dir) write(ctx context.Context, name string, kind *regexp.Regexp, snapshot Snapshot) error {
+func (d Dir) write(ctx context.Context, name string, kind *regexp.Regexp, snapshot Snapshot) (err error) {
+	of := "daily"
+	if kind == preMigration {
+		of = "premigration"
+	}
+	ctx, op := telemetry.Start(ctx, "backup", "rexxar.backup.duration",
+		[]attribute.KeyValue{attribute.String("rexxar.backup.kind", of)})
+	defer func() { op.Done(ctx, err) }()
 	if err := os.MkdirAll(d.Path, 0o700); err != nil {
 		return fmt.Errorf("create backup directory: %w", err)
 	}
@@ -105,11 +116,11 @@ func (d Dir) write(ctx context.Context, name string, kind *regexp.Regexp, snapsh
 	if err := syncPath(d.Path); err != nil {
 		return fmt.Errorf("sync backup directory: %w", err)
 	}
-	slog.Info("backup written", "path", path)
+	slog.InfoContext(ctx, "backup written", "path", path)
 
 	// The backup is safe, so a failure to remove old ones is only a warning.
 	if err := d.prune(kind, name); err != nil {
-		slog.Warn("remove old backups", "error", err)
+		slog.WarnContext(ctx, "remove old backups", "error", err)
 	}
 	return nil
 }

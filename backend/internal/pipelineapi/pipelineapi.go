@@ -19,7 +19,7 @@ import (
 
 // Handler returns the route prefix and HTTP handler for PipelineService.
 func Handler(db *store.Store) (string, http.Handler) {
-	return pipelinev1connect.NewPipelineServiceHandler(&service{db: db}, api.ReadLimit())
+	return pipelinev1connect.NewPipelineServiceHandler(&service{db: db}, api.Options())
 }
 
 type service struct {

@@ -25,7 +25,7 @@ import (
 // Handler returns the route prefix and HTTP handler for CompanyService. client
 // reads a board before its Company is added.
 func Handler(db *store.Store, client *ats.Client) (string, http.Handler) {
-	return companyv1connect.NewCompanyServiceHandler(&service{db: db, ats: client}, api.ReadLimit())
+	return companyv1connect.NewCompanyServiceHandler(&service{db: db, ats: client}, api.Options())
 }
 
 type service struct {

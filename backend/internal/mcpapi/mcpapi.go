@@ -19,6 +19,7 @@ import (
 // the Connect services, which the tools call in process.
 func Handler(db *store.Store, api http.Handler, version string) (string, http.Handler) {
 	server := mcp.NewServer(&mcp.Implementation{Name: "rexxar", Version: version}, nil)
+	server.AddReceivingMiddleware(observe)
 	addDataTools(server, db)
 	addAPITools(server, api)
 	// Without sessions there is no open stream that would hold up a shutdown.

@@ -7,6 +7,7 @@ go_library(
         "assess.go",
         "claudecli.go",
         "http.go",
+        "observe.go",
         "openai.go",
         "prompt.go",
     ],
@@ -14,9 +15,14 @@ go_library(
     visibility = ["//backend:__subpackages__"],
     deps = [
         "//backend/internal/store",
+        "//backend/internal/telemetry",
         "//backend/internal/useragent",
         "@com_github_anthropics_anthropic_sdk_go_v2//:anthropic-sdk-go",
         "@com_github_anthropics_anthropic_sdk_go_v2//option",
+        "@io_opentelemetry_go_otel//:otel",
+        "@io_opentelemetry_go_otel//attribute",
+        "@io_opentelemetry_go_otel_metric//:metric",
+        "@io_opentelemetry_go_otel_trace//:trace",
     ],
 )
 

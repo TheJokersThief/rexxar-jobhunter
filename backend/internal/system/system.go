@@ -33,7 +33,7 @@ func Handler(version string, db *store.Store, options ...Option) (string, http.H
 	for _, option := range options {
 		option(s)
 	}
-	return systemv1connect.NewSystemServiceHandler(s)
+	return systemv1connect.NewSystemServiceHandler(s, api.Options())
 }
 
 type service struct {
