@@ -15,6 +15,8 @@ import (
 	"os"
 	"path/filepath"
 	"time"
+
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/useragent"
 )
 
 const revision = "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"
@@ -120,6 +122,7 @@ func get(ctx context.Context, client *http.Client, url, partial string, have, si
 	if err != nil {
 		return err
 	}
+	req.Header.Set("User-Agent", useragent.Value)
 	if have > 0 {
 		req.Header.Set("Range", fmt.Sprintf("bytes=%d-", have))
 	}

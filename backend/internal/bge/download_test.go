@@ -141,3 +141,17 @@ func TestDownloadReportsStatus(t *testing.T) {
 		t.Error("a missing file is accepted")
 	}
 }
+
+func TestDownloadNamesTheApp(t *testing.T) {
+	var got string
+	s := serve(t, func(w http.ResponseWriter, r *http.Request) {
+		got = r.UserAgent()
+		whole(w, r)
+	})
+	if err := pull(t, s, t.TempDir()); err != nil {
+		t.Fatal(err)
+	}
+	if got != "rexxar-jobhunter" {
+		t.Errorf("User-Agent %q", got)
+	}
+}

@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/useragent"
 )
 
 type openAIProvider struct {
@@ -95,6 +97,7 @@ func (p *openAIProvider) request(ctx context.Context, in Input) (*http.Request, 
 		return nil, errors.New("llm-base-url is not valid")
 	}
 	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("User-Agent", useragent.Value)
 	if p.config.APIKey != "" {
 		req.Header.Set("Authorization", "Bearer "+p.config.APIKey)
 	}

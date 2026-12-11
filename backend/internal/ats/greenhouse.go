@@ -13,6 +13,8 @@ import (
 	"strconv"
 	"sync"
 	"time"
+
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/useragent"
 )
 
 const (
@@ -164,6 +166,7 @@ func (c *Client) get(ctx context.Context, target string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
+	req.Header.Set("User-Agent", useragent.Value)
 	resp, err := hc.Do(req)
 	if err != nil {
 		return nil, err
