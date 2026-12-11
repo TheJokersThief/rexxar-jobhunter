@@ -100,7 +100,7 @@ test("puts each rule of the look under its attribute", () => {
     .match(/[^{}]+(?=\{)/g);
   for (const group of selectors ?? []) {
     // The commas inside :is() do not split a selector.
-    for (const selector of group.trim().split(/,\s*\n/)) {
+    for (const selector of group.replace(/\([^()]*(\([^()]*\))?[^()]*\)/g, "").split(",")) {
       expect(selector.trim()).toMatch(/^:root\[data-look="evangelion"\]/);
     }
   }
