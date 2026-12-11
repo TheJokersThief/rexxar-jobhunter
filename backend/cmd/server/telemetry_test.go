@@ -85,8 +85,13 @@ func TestNoPrivateTextIsExported(t *testing.T) {
 	t.Setenv("OTEL_EXPORTER_OTLP_HEADERS", "authorization="+header)
 
 	spans, reader, logs := keptSpans{tracetest.NewInMemoryExporter()}, sdkmetric.NewManualReader(), &keptLogs{}
+	localPath := filepath.Join(t.TempDir(), "telemetry.db")
+	local, err := store.OpenTelemetry(t.Context(), localPath, 1<<24)
+	if err != nil {
+		t.Fatal(err)
+	}
 	tel := telemetry.Setup(t.Context(), telemetry.Config{
-		Version: "test", SpanExporters: []sdktrace.SpanExporter{spans},
+		Version: "test", Local: local, SpanExporters: []sdktrace.SpanExporter{spans},
 		MetricReaders: []sdkmetric.Reader{reader}, LogExporters: []sdklog.Exporter{logs},
 	})
 	var stdout bytes.Buffer
@@ -133,7 +138,7 @@ func TestNoPrivateTextIsExported(t *testing.T) {
 		t.Fatal(err)
 	}
 	client := &ats.Client{LeverURL: board.URL}
-	app := httptest.NewServer(telemetry.Handler(routes(cfg, db, client, nil, assessor)))
+	app := httptest.NewServer(telemetry.Handler(routes(cfg, db, client, nil, assessor, local)))
 	defer app.Close()
 	unobserve := queue.ObserveDepth(db)
 	defer unobserve()
@@ -157,6 +162,8 @@ func TestNoPrivateTextIsExported(t *testing.T) {
 	post("/rexxar.company.v1.CompanyService/AddCompany", `{"atsKind":"ATS_KIND_LEVER","slug":"acme","name":"Acme"}`)
 	post("/rexxar.company.v1.CompanyService/AddCompany?q="+query, `{"atsKind":"ATS_KIND_LEVER","slug":"missing"}`)
 	post("/rexxar.assess.v1.AssessService/SetGoals", `{"goals":"`+goals+`"}`)
+	// The view reads what is stored, and its calls are not stored.
+	post("/rexxar.telemetry.v1.TelemetryService/ListTraces", `{"hours":1,"operation":"`+query+`"}`)
 	post("/rexxar.ruleset.v1.RuleSetService/CreateRuleSet", `{"name":"`+goals+`","yaml":"`+jobText+`: ["}`)
 	post("/jobs?token="+query, "")
 	post("/mcp", `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"query","arguments":{"sql":"SELECT '`+sqlText+`'"}}}`)
@@ -235,6 +242,44 @@ func TestNoPrivateTextIsExported(t *testing.T) {
 	}
 	if strings.Contains(all.String(), "?") && strings.Contains(all.String(), "url.query") {
 		t.Error("a query string is exported")
+	}
+
+	// The telemetry database holds only what is scrubbed.
+	stored, err := local.Traces(t.Context(), telemetry.TraceFilter{Limit: 1000})
+	if err != nil || len(stored) == 0 {
+		t.Fatalf("no stored traces: %v", err)
+	}
+	var records int
+	for _, s := range stored {
+		if strings.HasPrefix(s.Operation, "rexxar.telemetry.") {
+			t.Errorf("the view stored its own call %s", s.Operation)
+		}
+		one, _, err := local.Trace(t.Context(), s.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		records += len(one.Logs)
+	}
+	if records == 0 {
+		t.Error("no stored log")
+	}
+	if err := local.Close(); err != nil {
+		t.Fatal(err)
+	}
+	files, err := filepath.Glob(localPath + "*")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, file := range files {
+		content, err := os.ReadFile(file) //nolint:gosec // A file of the test.
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, canary := range canaries {
+			if bytes.Contains(content, []byte(canary)) {
+				t.Errorf("%s is in %s", canary, filepath.Base(file))
+			}
+		}
 	}
 
 	// The flow did reach each part, so the check above means something.

@@ -1,0 +1,109 @@
+syntax = "proto3";
+
+package rexxar.telemetry.v1;
+
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+
+// TelemetryService reads the telemetry that the server keeps. The server has it
+// only when it was started with telemetry on.
+service TelemetryService {
+  rpc GetHealth(GetHealthRequest) returns (GetHealthResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+
+  rpc ListTraces(ListTracesRequest) returns (ListTracesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+
+  rpc GetTrace(GetTraceRequest) returns (GetTraceResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+}
+
+message GetHealthRequest {
+  // The length of the time range, which ends now. From 1 to 72.
+  int32 hours = 1;
+}
+
+message Point {
+  google.protobuf.Timestamp time = 1;
+  double value = 2;
+}
+
+message Series {
+  // The chart that the series belongs to, for example "requests".
+  string chart = 1;
+  string name = 2;
+  // A time without a point has no value.
+  repeated Point points = 3;
+}
+
+message GetHealthResponse {
+  // The start of each interval of the range, the oldest first.
+  repeated google.protobuf.Timestamp times = 1;
+  repeated Series series = 2;
+}
+
+message TraceSummary {
+  string trace_id = 1;
+  google.protobuf.Timestamp start_time = 2;
+  google.protobuf.Duration duration = 3;
+  string operation = 4;
+  bool error = 5;
+  bool slow = 6;
+}
+
+message ListTracesRequest {
+  int32 hours = 1;
+  bool errors_only = 2;
+  bool slow_only = 3;
+  // Empty for every operation.
+  string operation = 4;
+  string page_token = 5;
+}
+
+message ListTracesResponse {
+  // The newest first.
+  repeated TraceSummary traces = 1;
+  // Every operation of the range.
+  repeated string operations = 2;
+  string next_page_token = 3;
+}
+
+message GetTraceRequest {
+  string trace_id = 1;
+}
+
+message Attribute {
+  string key = 1;
+  string value = 2;
+}
+
+message Span {
+  string span_id = 1;
+  // Empty for the first span.
+  string parent_span_id = 2;
+  string name = 3;
+  // From the start of the trace.
+  google.protobuf.Duration offset = 4;
+  google.protobuf.Duration duration = 5;
+  bool error = 6;
+  repeated Attribute attributes = 7;
+  // The traces that this span links to.
+  repeated string linked_trace_ids = 8;
+}
+
+message LogRecord {
+  string span_id = 1;
+  google.protobuf.Timestamp time = 2;
+  string severity = 3;
+  string body = 4;
+  repeated Attribute attributes = 5;
+}
+
+message GetTraceResponse {
+  TraceSummary trace = 1;
+  repeated Span spans = 2;
+  repeated LogRecord logs = 3;
+}

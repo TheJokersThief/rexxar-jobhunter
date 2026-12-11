@@ -15,14 +15,17 @@ import { PipelinePage } from "./PipelinePage";
 import type { Draft } from "./RuleSetDrawer";
 import { RuleSetsPage } from "./RuleSetsPage";
 import { ShortlistPage } from "./ShortlistPage";
+import { TelemetryRoute } from "./TelemetryRoute";
 import { useAssessmentEnabled } from "./useAssessmentEnabled";
 import { useEmbeddings } from "./useEmbeddings";
+import { useTelemetryEnabled } from "./useTelemetryEnabled";
 
 export function App() {
   // Unsaved Rule Set edits live here, so another screen does not lose them.
   const drafts = useState<Record<string, Draft>>({});
   const embeddings = useEmbeddings();
   const assessment = useAssessmentEnabled();
+  const telemetry = useTelemetryEnabled();
   return (
     <>
       {/* biome-ignore lint/a11y/useValidAnchor: it is a link to a part of this page */}
@@ -54,6 +57,7 @@ export function App() {
           {embeddings && <NavLink to="/clusters">Clusters</NavLink>}
           {assessment && <NavLink to="/assess">Assess</NavLink>}
           <NavLink to="/companies">Companies</NavLink>
+          {telemetry && <NavLink to="/telemetry">Telemetry</NavLink>}
         </nav>
         <Group gap="sm" wrap="nowrap" className="header-end">
           <BackendStatus />
@@ -70,6 +74,7 @@ export function App() {
           <Route path="/clusters" element={<ClustersRoute />} />
           <Route path="/assess" element={<AssessRoute />} />
           <Route path="/companies" element={<CompaniesPage />} />
+          <Route path="/telemetry" element={<TelemetryRoute />} />
           <Route path="/pipeline" element={<PipelinePage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

@@ -14,6 +14,7 @@ NPM_DEPS = [
     ":node_modules/@fontsource/barlow-condensed",
     ":node_modules/@fontsource/league-gothic",
     ":node_modules/@fontsource/share-tech-mono",
+    ":node_modules/@mantine/charts",
     ":node_modules/@mantine/core",
     ":node_modules/@mantine/hooks",
     ":node_modules/@tanstack/react-query",
@@ -26,6 +27,7 @@ NPM_DEPS = [
     ":node_modules/react",
     ":node_modules/react-dom",
     ":node_modules/react-router",
+    ":node_modules/recharts",
     ":node_modules/vite",
     ":node_modules/vitest",
 ]

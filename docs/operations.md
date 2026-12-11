@@ -167,6 +167,8 @@ The server makes a backup of the database each day (UTC) while it runs. It also 
 
 The files are in the backup directory, `backups` next to the database by default. The server keeps the newest 7 of each kind (`-backup-keep`). It removes no other files. Do not use one backup directory for two servers.
 
+A backup does not include `telemetry.db`, the file of the [Telemetry view](telemetry.md#the-telemetry-view).
+
 A backup on the same disk does not protect against the loss of that disk. Copy the files to another computer.
 
 ### MCP risks and limits

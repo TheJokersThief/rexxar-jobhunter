@@ -28,7 +28,7 @@ func TestMCPEndpoint(t *testing.T) {
 			req.Header.Set("Authorization", "Bearer "+token)
 		}
 		res := httptest.NewRecorder()
-		routes(cfg, db, &ats.Client{BaseURL: "http://127.0.0.1:0"}, nil, nil).ServeHTTP(res, req)
+		routes(cfg, db, &ats.Client{BaseURL: "http://127.0.0.1:0"}, nil, nil, nil).ServeHTTP(res, req)
 		return res.Code, res.Body.String()
 	}
 

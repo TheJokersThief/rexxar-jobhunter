@@ -27,6 +27,7 @@ go_library(
         "//backend/internal/store",
         "//backend/internal/system",
         "//backend/internal/telemetry",
+        "//backend/internal/telemetryapi",
         "//backend/internal/webui",
     ],
 )

@@ -31,6 +31,7 @@ import (
 	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
 	"go.opentelemetry.io/otel/sdk/resource"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
+	"go.opentelemetry.io/otel/trace"
 	tracenoop "go.opentelemetry.io/otel/trace/noop"
 
 	"github.com/go-logr/logr"
@@ -45,11 +46,15 @@ type Config struct {
 	SpanExporters []sdktrace.SpanExporter
 	MetricReaders []sdkmetric.Reader
 	LogExporters  []sdklog.Exporter
+	// Local, when set, also keeps telemetry in this database. The caller closes
+	// it after Shutdown.
+	Local LocalStore
 }
 
 // Telemetry is the running setup.
 type Telemetry struct {
 	logs     *sdklog.LoggerProvider
+	local    *writer
 	shutdown []func(context.Context) error
 }
 
@@ -104,10 +109,19 @@ func Setup(ctx context.Context, c Config) *Telemetry {
 		slog.Warn("telemetry: some resource attributes are not valid")
 	}
 
-	if len(c.SpanExporters) > 0 {
+	if c.Local != nil {
+		t.local = newWriter(c.Local)
+		c.MetricReaders = append(c.MetricReaders, sdkmetric.NewPeriodicReader(localMetrics{t.local}))
+	}
+
+	if len(c.SpanExporters) > 0 || t.local != nil {
 		options := []sdktrace.TracerProviderOption{sdktrace.WithResource(res)}
 		for _, e := range c.SpanExporters {
 			options = append(options, sdktrace.WithBatcher(scrubbed{e}))
+		}
+		if t.local != nil {
+			options = append(options, sdktrace.WithSampler(recordAll{envSampler()}),
+				sdktrace.WithSpanProcessor(&localSpans{w: t.local, pending: map[trace.TraceID][]SpanRecord{}}))
 		}
 		provider := sdktrace.NewTracerProvider(options...)
 		otel.SetTracerProvider(provider)
@@ -127,10 +141,14 @@ func Setup(ctx context.Context, c Config) *Telemetry {
 		}
 		t.shutdown = append(t.shutdown, provider.Shutdown)
 	}
-	if len(c.LogExporters) > 0 {
+	if len(c.LogExporters) > 0 || t.local != nil {
 		options := []sdklog.LoggerProviderOption{sdklog.WithResource(res)}
 		for _, e := range c.LogExporters {
 			options = append(options, sdklog.WithProcessor(sdklog.NewBatchProcessor(e)))
+		}
+		if t.local != nil {
+			// The export only puts the record in a queue, so it can be direct.
+			options = append(options, sdklog.WithProcessor(sdklog.NewSimpleProcessor(localLogs{t.local})))
 		}
 		t.logs = sdklog.NewLoggerProvider(options...)
 		otel.SetLoggerProvider(t.logs)
@@ -141,6 +159,9 @@ func Setup(ctx context.Context, c Config) *Telemetry {
 	}
 	return t
 }
+
+// KeepsLocal reports whether telemetry goes to the local store.
+func (t *Telemetry) KeepsLocal() bool { return t.local != nil }
 
 // Shutdown sends what is waiting, until ctx ends, and turns the signals off.
 func (t *Telemetry) Shutdown(ctx context.Context) {
@@ -156,6 +177,10 @@ func (t *Telemetry) Shutdown(ctx context.Context) {
 		})
 	}
 	wg.Wait()
+	if t.local != nil {
+		t.local.close(ctx)
+		t.local = nil
+	}
 	otel.SetTracerProvider(tracenoop.NewTracerProvider())
 	otel.SetMeterProvider(metricnoop.NewMeterProvider())
 	otel.SetLoggerProvider(lognoop.NewLoggerProvider())

@@ -1,8 +1,22 @@
 # Telemetry
 
-The server can send traces, metrics and logs with [OpenTelemetry](https://opentelemetry.io/docs/). It is off by default.
+The server can record traces, metrics and logs with [OpenTelemetry](https://opentelemetry.io/docs/). It is off by default. When it is on, the app has a **Telemetry** view, and the server can also send the signals to a collector.
 
 ## Steps
+
+### See the data in the app
+
+1. Start the server:
+
+```sh
+rexxar-server -telemetry
+```
+
+2. Open the app, then **Telemetry**. Traces appear after a few seconds, and charts after at most 60 seconds.
+3. Select a time range. To find a problem, select **Errors only** or **Slow only**, or an operation.
+4. Open a trace. It shows each span with its time. Open a span to see its attributes and log records.
+
+You do not need a collector.
 
 ### Send to a collector
 
@@ -76,7 +90,34 @@ Telemetry is on with `-telemetry` or `REXXAR_TELEMETRY=true`. The standard [Open
 | `OTEL_TRACES_EXPORTER`        | `none` turns off traces. `_METRICS_` and `_LOGS_` do the same. |
 | `OTEL_SDK_DISABLED`           | `true` turns off all signals.                                  |
 
+`OTEL_TRACES_SAMPLER`, `OTEL_TRACES_EXPORTER` and the endpoint variables change only what the server sends. The Telemetry view does not change. `OTEL_SDK_DISABLED=true` also turns off the view.
+
 An endpoint for one signal, such as `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`, sends that signal only.
+
+### The Telemetry view
+
+The data is in `telemetry.db`, a SQLite file next to the database.
+
+| Property      | Value                                                                    |
+| ------------- | ------------------------------------------------------------------------ |
+| Age           | 72 hours. Older data is removed.                                         |
+| Size          | At most 128 MiB, plus a few MiB for the write-ahead log (`-wal`).        |
+| Full file     | The oldest ordinary traces go first. Errors and slow traces stay longer. |
+| Slow trace    | One second or more.                                                      |
+| Backups       | The file is not in the backups.                                          |
+| Damaged file  | It is renamed to `telemetry.db.corrupt`, and a new file is made.         |
+| Too much data | The server drops it. It does not wait for the file.                      |
+| Access        | The same [access token](operations.md#access) as for the rest of data.   |
+
+The server records every trace. It does not keep these, unless they fail or are slow:
+
+- the calls that the screens repeat on their own, for example the status of the server;
+- the calls of the Telemetry view;
+- the loads of the files of the app.
+
+The queue looks for work all the time. A look that finds nothing makes no trace.
+
+You can delete `telemetry.db` while the server is stopped. If the server cannot open the file, it writes a warning and runs without the view.
 
 ### Signals
 
@@ -93,7 +134,7 @@ An endpoint for one signal, such as `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`, sends 
 
 ## How it works
 
-A signal never has the text of a Job, your Goals, a prompt, an answer, the arguments of an MCP tool, a token, a key or a query string. An error shows only its type.
+A signal, and `telemetry.db`, never have the text of a Job, your Goals, a prompt, an answer, the arguments of an MCP tool, a token, a key or a query string. An error shows only its type.
 
 A span or a metric for a job board has the name of the board system and the slug of the Company.
 

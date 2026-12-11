@@ -1,0 +1,12 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "telemetryv1connect",
+    srcs = ["telemetry.connect.go"],
+    importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/gen/proto/rexxar/telemetry/v1/telemetryv1connect",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//backend/gen/proto/rexxar/telemetry/v1:telemetry",
+        "@com_connectrpc_connect//:connect",
+    ],
+)

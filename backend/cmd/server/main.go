@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"strings"
 	"sync"
 	"syscall"
 	"time"
@@ -39,8 +40,12 @@ import (
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/rulesetapi"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/store"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/system"
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/telemetryapi"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/webui"
 )
+
+// The largest size of the telemetry database.
+const telemetryBytes = 128 << 20
 
 // release-please rewrites this line, which keeps it in step with version.txt.
 var version = "0.5.0" // x-release-please-version
@@ -57,8 +62,8 @@ func main() {
 		os.Exit(2)
 	}
 
-	stopTelemetry := startTelemetry(cfg)
-	err = run(cfg)
+	local, stopTelemetry := startTelemetry(cfg)
+	err = run(cfg, local)
 	if err != nil {
 		slog.Error("server stopped", "error", err)
 	}
@@ -68,22 +73,54 @@ func main() {
 	}
 }
 
-// startTelemetry does nothing unless telemetry is on. The returned function
-// sends what is waiting, for at most five seconds.
-func startTelemetry(cfg config.Config) func() {
+// startTelemetry does nothing unless telemetry is on. It also returns the local
+// store of the telemetry view, which is nil without one. The returned function
+// writes and sends what is waiting, for at most five seconds.
+func startTelemetry(cfg config.Config) (*store.TelemetryDB, func()) {
 	if !cfg.Telemetry {
-		return func() {}
+		return nil, func() {}
 	}
-	t := telemetry.Setup(context.Background(), telemetry.Config{Version: version})
+	settings := telemetry.Config{Version: version}
+	local := openLocalTelemetry(cfg)
+	// A nil pointer in the interface would not be nil.
+	if local != nil {
+		settings.Local = local
+	}
+	t := telemetry.Setup(context.Background(), settings)
+	// OTEL_SDK_DISABLED turns off everything, so there is nothing to show.
+	if local != nil && !t.KeepsLocal() {
+		_ = local.Close()
+		local = nil
+	}
 	slog.SetDefault(slog.New(t.LogHandler(slog.NewJSONHandler(os.Stdout, nil))))
-	return func() {
+	return local, func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
 		t.Shutdown(ctx)
+		if local != nil {
+			_ = local.Close()
+		}
 	}
 }
 
-func run(cfg config.Config) error {
+// openLocalTelemetry opens telemetry.db next to the database. Without it the
+// server runs as before, and has no telemetry view.
+func openLocalTelemetry(cfg config.Config) *store.TelemetryDB {
+	path := filepath.Join(filepath.Dir(cfg.DBPath), "telemetry.db")
+	// Some file systems do not tell upper case from lower case.
+	if strings.EqualFold(filepath.Clean(path), filepath.Clean(cfg.DBPath)) {
+		slog.Warn("telemetry: the database has the name of the telemetry file, so there is no telemetry view")
+		return nil
+	}
+	local, err := store.OpenTelemetry(context.Background(), path, telemetryBytes)
+	if err != nil {
+		slog.Warn("telemetry: no telemetry view, the local store cannot be opened", "error", err)
+		return nil
+	}
+	return local
+}
+
+func run(cfg config.Config, local *store.TelemetryDB) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
@@ -171,7 +208,7 @@ func run(cfg config.Config) error {
 		return fmt.Errorf("listen: %w", err)
 	}
 	// The Host check needs the address in use: a name can resolve to loopback.
-	handler := telemetry.Handler(localonly.Handler(listener.Addr().String(), routes(cfg, db, atsClient, clusters, assessor)))
+	handler := telemetry.Handler(localonly.Handler(listener.Addr().String(), routes(cfg, db, atsClient, clusters, assessor, local)))
 	server := &http.Server{Handler: handler, ReadHeaderTimeout: 10 * time.Second}
 	failed := make(chan error, 1)
 	go func() { failed <- server.Serve(listener) }()
@@ -196,7 +233,10 @@ func run(cfg config.Config) error {
 
 // routes serves the Connect services and the MCP endpoint, which need the token
 // when one is set, and the web UI.
-func routes(cfg config.Config, db *store.Store, atsClient *ats.Client, clusters *cluster.Service, assessor *assess.Service) http.Handler {
+func routes(
+	cfg config.Config, db *store.Store, atsClient *ats.Client, clusters *cluster.Service, assessor *assess.Service,
+	local *store.TelemetryDB,
+) http.Handler {
 	var systemOptions []system.Option
 	var jobOptions []jobapi.Option
 	if cfg.Embeddings {
@@ -205,6 +245,9 @@ func routes(cfg config.Config, db *store.Store, atsClient *ats.Client, clusters 
 	}
 	if assessor != nil {
 		systemOptions = append(systemOptions, system.WithAssessment())
+	}
+	if local != nil {
+		systemOptions = append(systemOptions, system.WithTelemetry())
 	}
 	// The similarity Rules of a Rule Set need the model of the vectors.
 	model := ""
@@ -218,6 +261,9 @@ func routes(cfg config.Config, db *store.Store, atsClient *ats.Client, clusters 
 	api.Handle(jobapi.Handler(db, jobOptions...))
 	api.Handle(rulesetapi.Handler(db))
 	api.Handle(pipelineapi.Handler(db))
+	if local != nil {
+		api.Handle(telemetryapi.Handler(local, time.Now))
+	}
 	if cfg.MCP {
 		api.Handle(mcpapi.Handler(db, api, version))
 	}

@@ -27,6 +27,11 @@ func WithAssessment() Option {
 	return func(s *service) { s.assessment = true }
 }
 
+// WithTelemetry reports that the server keeps telemetry for its view.
+func WithTelemetry() Option {
+	return func(s *service) { s.telemetry = true }
+}
+
 // Handler returns the route prefix and HTTP handler for SystemService.
 func Handler(version string, db *store.Store, options ...Option) (string, http.Handler) {
 	s := &service{version: version, db: db}
@@ -41,13 +46,14 @@ type service struct {
 	db         *store.Store
 	embeddings bool
 	assessment bool
+	telemetry  bool
 }
 
 func (s *service) GetStatus(
 	ctx context.Context,
 	_ *connect.Request[systemv1.GetStatusRequest],
 ) (*connect.Response[systemv1.GetStatusResponse], error) {
-	res := &systemv1.GetStatusResponse{Version: s.version, EmbeddingsEnabled: s.embeddings, AssessmentEnabled: s.assessment}
+	res := &systemv1.GetStatusResponse{Version: s.version, EmbeddingsEnabled: s.embeddings, AssessmentEnabled: s.assessment, TelemetryEnabled: s.telemetry}
 
 	schema, err := s.db.Check(ctx)
 	if err != nil {

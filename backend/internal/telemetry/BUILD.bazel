@@ -4,8 +4,10 @@ go_library(
     name = "telemetry",
     srcs = [
         "http.go",
+        "local.go",
         "log.go",
         "record.go",
+        "records.go",
         "scrub.go",
         "telemetry.go",
     ],
@@ -33,6 +35,7 @@ go_library(
         "@io_opentelemetry_go_otel_sdk//trace",
         "@io_opentelemetry_go_otel_sdk_log//:log",
         "@io_opentelemetry_go_otel_sdk_metric//:metric",
+        "@io_opentelemetry_go_otel_sdk_metric//metricdata",
         "@io_opentelemetry_go_otel_trace//:trace",
         "@io_opentelemetry_go_otel_trace//noop",
     ],
@@ -40,9 +43,17 @@ go_library(
 
 go_test(
     name = "telemetry_test",
-    srcs = ["telemetry_test.go"],
+    srcs = [
+        "local_test.go",
+        "telemetry_test.go",
+    ],
     deps = [
         ":telemetry",
+        "//backend/internal/store",
         "@io_opentelemetry_go_otel//:otel",
+        "@io_opentelemetry_go_otel//attribute",
+        "@io_opentelemetry_go_otel_metric//:metric",
+        "@io_opentelemetry_go_otel_sdk//trace",
+        "@io_opentelemetry_go_otel_sdk//trace/tracetest",
     ],
 )
