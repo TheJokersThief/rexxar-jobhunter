@@ -87,7 +87,12 @@ func TestEveryCallNeedsTheToken(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = db.Close() })
-	handler := routes(config.Config{AccessToken: "s3cret"}, db, &ats.Client{BaseURL: "http://127.0.0.1:0"}, nil, nil)
+	local, err := store.OpenTelemetry(t.Context(), filepath.Join(t.TempDir(), "telemetry.db"), 1<<24)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = local.Close() })
+	handler := routes(config.Config{AccessToken: "s3cret"}, db, &ats.Client{BaseURL: "http://127.0.0.1:0"}, nil, nil, local)
 
 	send := func(method, target, token string) (int, string) {
 		req := httptest.NewRequestWithContext(t.Context(), method, target, strings.NewReader("{}"))
@@ -132,8 +137,8 @@ func TestEveryCallNeedsTheToken(t *testing.T) {
 		}
 		return true
 	})
-	if services != 6 {
-		t.Errorf("tested %d services, want 6", services)
+	if services != 7 {
+		t.Errorf("tested %d services, want 7", services)
 	}
 }
 

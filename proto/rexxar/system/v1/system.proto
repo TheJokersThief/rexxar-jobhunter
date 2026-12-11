@@ -29,4 +29,6 @@ message GetStatusResponse {
   bool embeddings_enabled = 7;
   // The server was started with an LLM provider and model.
   bool assessment_enabled = 8;
+  // The server was started with telemetry on, and keeps it for the view.
+  bool telemetry_enabled = 9;
 }

@@ -55,7 +55,8 @@ const maxLinks = 10_000
 
 func (l *links) remember(ctx context.Context, kind, payload string) {
 	span := trace.SpanContextFromContext(ctx)
-	if !span.IsSampled() {
+	// A span that is not exported can still be in the local telemetry.
+	if !span.IsSampled() && !trace.SpanFromContext(ctx).IsRecording() {
 		return
 	}
 	l.mu.Lock()

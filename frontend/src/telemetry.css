@@ -1,0 +1,87 @@
+/* The telemetry view. It loads only with that view. */
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  gap: 8px;
+}
+.chart {
+  margin: 0;
+  min-width: 0;
+}
+.operation {
+  max-width: 100%;
+}
+.traces li {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) auto;
+  gap: 2px 8px;
+  align-items: center;
+  padding: 4px 0;
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+.trace-name,
+.trace-title {
+  overflow-wrap: anywhere;
+}
+.span {
+  border-top: 1px solid var(--mantine-color-default-border);
+  font-size: var(--mantine-font-size-xs);
+}
+.span summary {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) 64px;
+  gap: 8px;
+  align-items: center;
+  padding: 3px 0;
+  cursor: pointer;
+}
+.span-name {
+  overflow-wrap: anywhere;
+}
+.span-error {
+  color: var(--mantine-color-red-text);
+  font-weight: 700;
+}
+.span-track {
+  position: relative;
+  height: 10px;
+}
+.span-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--mantine-color-amber-8);
+}
+.span-bar.failed {
+  background: var(--mantine-color-red-text);
+}
+.span-time {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.span-detail {
+  padding: 4px 8px 8px;
+  overflow-wrap: anywhere;
+}
+.attributes {
+  margin: 4px 0;
+}
+.attributes div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+.attributes dt {
+  color: var(--mantine-color-dimmed);
+}
+.attributes dd {
+  margin: 0;
+}
+@media (max-width: 600px) {
+  .traces li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .traces .trace-time {
+    grid-column: 1 / -1;
+  }
+}

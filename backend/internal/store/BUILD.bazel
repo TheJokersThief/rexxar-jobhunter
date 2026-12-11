@@ -22,6 +22,7 @@ go_library(
         "rulesets.go",
         "store.go",
         "telemetry.go",
+        "telemetrydb.go",
         "workitems.go",
     ],
     embedsrcs = [
@@ -82,12 +83,14 @@ go_test(
         "starred_migration_test.go",
         "store_test.go",
         "teamtailor_migration_test.go",
+        "telemetrydb_test.go",
         "workitems_test.go",
     ],
     embed = [":store"],
     deps = [
         "//backend/gen/db",
         "//backend/gen/proto/rexxar/rules/v1:rules",
+        "//backend/internal/telemetry",
         "@org_golang_google_protobuf//proto",
     ],
 )

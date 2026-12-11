@@ -1,0 +1,31 @@
+load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "telemetryapi",
+    srcs = ["telemetryapi.go"],
+    importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/internal/telemetryapi",
+    visibility = ["//backend:__subpackages__"],
+    deps = [
+        "//backend/gen/proto/rexxar/telemetry/v1:telemetry",
+        "//backend/gen/proto/rexxar/telemetry/v1/telemetryv1connect",
+        "//backend/internal/api",
+        "//backend/internal/store",
+        "//backend/internal/telemetry",
+        "@com_connectrpc_connect//:connect",
+        "@org_golang_google_protobuf//types/known/durationpb",
+        "@org_golang_google_protobuf//types/known/timestamppb",
+    ],
+)
+
+go_test(
+    name = "telemetryapi_test",
+    srcs = ["telemetryapi_test.go"],
+    deps = [
+        ":telemetryapi",
+        "//backend/gen/proto/rexxar/telemetry/v1:telemetry",
+        "//backend/gen/proto/rexxar/telemetry/v1/telemetryv1connect",
+        "//backend/internal/store",
+        "//backend/internal/telemetry",
+        "@com_connectrpc_connect//:connect",
+    ],
+)

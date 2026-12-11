@@ -35,7 +35,7 @@ All of these are optional and off by default:
 - [Embeddings](docs/configuration.md#turn-on-embeddings): "Similar Jobs" and groups of similar Jobs. The model runs on your computer.
 - [Assessment](docs/assessment.md): an LLM compares a Job with your Goals and quotes the Red Flags from the posting.
 - [MCP](docs/operations.md#connect-an-ai-client-mcp): ask your AI client about your job data.
-- [Telemetry](docs/telemetry.md): OpenTelemetry traces, metrics and logs for your own collector.
+- [Telemetry](docs/telemetry.md): a view of the health and the traces of the server, and OpenTelemetry signals for your own collector.
 
 ## Quickstart
 
