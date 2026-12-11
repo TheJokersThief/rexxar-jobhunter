@@ -21,6 +21,13 @@ var claudeEnvironment = []string{
 	"HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "no_proxy", "NODE_EXTRA_CA_CERTS",
 }
 
+// claude reads the file that "@path" in its input names, even without tools.
+// It does not know the fullwidth "＠", so no text goes to it with an "@".
+const (
+	at         = "@"
+	harmlessAt = "＠"
+)
+
 type claudeCLIProvider struct {
 	path  string
 	model string
@@ -75,7 +82,16 @@ func (p *claudeCLIProvider) Assess(ctx context.Context, in Input) (Output, error
 	case len(res.StructuredOutput) == 0:
 		return out, errors.New("the answer is not valid: it has no structured output")
 	}
-	return out, decode(string(res.StructuredOutput), &out)
+	if err := decode(string(res.StructuredOutput), &out); err != nil {
+		return out, err
+	}
+	// The evidence must be in the posting character for character.
+	restore := func(s string) string { return strings.ReplaceAll(s, harmlessAt, at) }
+	out.Rationale = restore(out.Rationale)
+	for i, f := range out.RedFlags {
+		out.RedFlags[i].Reason, out.RedFlags[i].Evidence = restore(f.Reason), restore(f.Evidence)
+	}
+	return out, nil
 }
 
 // run starts one claude in an empty directory and reads its result. The posting
@@ -83,7 +99,10 @@ func (p *claudeCLIProvider) Assess(ctx context.Context, in Input) (Output, error
 // customizations, and it gets the posting on stdin only.
 func (p *claudeCLIProvider) run(ctx context.Context, in Input) (claudeResult, error) {
 	var res claudeResult
-	prompt, err := userPrompt(in)
+	// userPrompt starts with a tag, so a posting cannot start the input with a
+	// "/" command or a "!" or "#" mode.
+	harmless := func(s string) string { return strings.ReplaceAll(s, at, harmlessAt) }
+	prompt, err := userPrompt(Input{JobText: harmless(in.JobText), Goals: harmless(in.Goals)})
 	if err != nil {
 		return res, err
 	}
@@ -139,9 +158,8 @@ func (p *claudeCLIProvider) run(ctx context.Context, in Input) (claudeResult, er
 }
 
 func claudeEnv() []string {
-	// The first one stops claude from reading the files that a posting names
-	// with "@", which it does even without tools. The second one leaves the
-	// retries to the queue.
+	// The first one stops claude from adding files to the request by itself.
+	// The second one leaves the retries to the queue.
 	env := []string{"CLAUDE_CODE_DISABLE_ATTACHMENTS=1", "CLAUDE_CODE_MAX_RETRIES=0"}
 	for _, name := range claudeEnvironment {
 		if value, ok := os.LookupEnv(name); ok {

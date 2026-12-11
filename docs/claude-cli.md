@@ -36,7 +36,17 @@ Do not set `-llm-base-url` or `REXXAR_LLM_API_KEY`. The server does not start wi
 
 ## What the server passes to the CLI
 
-The Job text and your Goals go to standard input, not to the command line. The CLI runs in an empty temporary directory, with no tools, no MCP servers, no settings files and no customizations. It does not read files that a posting names with `@`. Policy settings that an administrator installed on the machine still apply.
+The Job text and your Goals go to standard input, not to the command line. The CLI runs in an empty temporary directory, with no tools, no MCP servers, no settings files and no customizations. Policy settings and hooks that an administrator installed on the machine still apply.
+
+## Risk from the text of a posting
+
+A stranger writes the Job text. Claude Code reads the file that `@path` in its input names, also when it has no tools. Three controls prevent this:
+
+- The server replaces each `@` in the Job text and the Goals with the fullwidth `＠`, which Claude Code does not read as a file name.
+- `CLAUDE_CODE_DISABLE_ATTACHMENTS=1` stops Claude Code from adding files to the request.
+- `--restricted` limits file access to the empty temporary directory.
+
+These controls were tested with Claude Code 2.1.341. A later version can add input syntax that they do not stop, and the server does not check this at startup. The CLI runs as your user, so it can reach your files if all controls fail. If that risk is too high, use the `anthropic` provider.
 
 The CLI gets only these variables from the environment of the server: `HOME`, `USER`, `LOGNAME`, `PATH`, `TMPDIR`, `LANG`, `LC_ALL`, `LC_CTYPE`, `CLAUDE_CONFIG_DIR`, `NODE_EXTRA_CA_CERTS` and the proxy variables.
 
