@@ -15,6 +15,50 @@ OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 rexxar-server -telemetry
 
 3. Open the app. Traces appear in the collector after a few seconds, and metrics after at most 60 seconds.
 
+### See the data in Grafana with Docker Compose
+
+This adds [grafana/otel-lgtm](https://github.com/grafana/docker-otel-lgtm), one container with Grafana and the stores for traces, metrics and logs, to your [Docker Compose installation](operations.md#run-with-docker-compose). It is for one computer, not for production. It needs approximately 1 GB of memory more, and a release of Rexxar after 0.5.0.
+
+1. In the directory of your `compose.yaml`, get the three files:
+
+```sh
+base=https://raw.githubusercontent.com/TheJokersThief/rexxar-jobhunter/main/deploy
+mkdir -p telemetry
+curl -fsSL -o compose.telemetry.yaml "$base/compose.telemetry.yaml"
+curl -fsSL -o telemetry/dashboards.yaml "$base/telemetry/dashboards.yaml"
+curl -fsSL -o telemetry/rexxar.json "$base/telemetry/rexxar.json"
+```
+
+2. Set a password for Grafana:
+
+```sh
+echo "GRAFANA_ADMIN_PASSWORD=$(openssl rand -hex 16)" >> .env
+```
+
+3. Start both containers:
+
+```sh
+docker compose pull
+docker compose -f compose.yaml -f compose.telemetry.yaml up -d
+```
+
+4. Open <http://127.0.0.1:3000>. Enter the user `admin` and the password from `.env`.
+5. Open **Dashboards**, then **Rexxar**. Data appears after one or two minutes. A panel stays empty until the server does that work. For example, the LLM panels need an [LLM](assessment.md).
+
+For a different Grafana port, add `GRAFANA_PORT=3001` to `.env`.
+
+To stop telemetry, start the server without the second file:
+
+```sh
+docker compose up -d --remove-orphans
+```
+
+The data stays in the `telemetry` volume. To delete it, run `docker volume ls` to find its name, then `docker volume rm <name>`.
+
+Grafana sets the password only when the volume is new. A change of `.env` does not change it.
+
+Only Grafana has a port, and only this computer can connect to it. Keep `127.0.0.1:`: Grafana does not use TLS.
+
 ## Reference
 
 ### Variables

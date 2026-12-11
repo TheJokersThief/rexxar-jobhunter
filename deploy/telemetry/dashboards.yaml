@@ -1,0 +1,7 @@
+apiVersion: 1
+
+providers:
+  - name: rexxar
+    type: file
+    options:
+      path: /otel-lgtm/rexxar-dashboard.json
