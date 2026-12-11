@@ -5,6 +5,8 @@ import (
 	"os"
 	"strings"
 	"testing"
+
+	"github.com/knights-analytics/hugot/backends"
 )
 
 // letters is a tokenizer with one token for each byte, and [CLS] and [SEP].
@@ -43,6 +45,43 @@ func TestPoolTakesTheFirstToken(t *testing.T) {
 	}
 }
 
+// The tokenizer takes much longer on a long text, so a text that has enough
+// tokens near its start is not read to its end.
+func TestTruncateReadsOnlyTheStartOfALongText(t *testing.T) {
+	longest := 0
+	got := truncate(strings.Repeat("a", maxBytes), func(text string) []int {
+		longest = max(longest, len(text))
+		return letters(text)
+	})
+	if len(got) != maxTokens-2 || longest > firstBytes {
+		t.Errorf("%d bytes, from a read of %d", len(got), longest)
+	}
+	// Few tokens in many bytes: the text is read until the model is full.
+	words := func(text string) []int {
+		ends := []int{0}
+		for end := 10; end <= len(text); end += 10 {
+			ends = append(ends, end)
+		}
+		return append(ends, 0)
+	}
+	if got := truncate(strings.Repeat("a", maxBytes), words); len(words(got)) != maxTokens {
+		t.Errorf("%d tokens", len(words(got)))
+	}
+}
+
+// An input of another length can stop the process, so every input is filled up.
+func TestPadFillsEveryInput(t *testing.T) {
+	for _, n := range []int{0, 2, maxTokens} {
+		in := backends.TokenizedInput{
+			TokenIDs: make([]uint32, n), TypeIDs: make([]uint32, n), AttentionMask: make([]uint32, n),
+		}
+		pad(&in)
+		if len(in.TokenIDs) != maxTokens || len(in.TypeIDs) != maxTokens || len(in.AttentionMask) != maxTokens {
+			t.Errorf("%d tokens: %d, %d, %d", n, len(in.TokenIDs), len(in.TypeIDs), len(in.AttentionMask))
+		}
+	}
+}
+
 // TestRealModel runs only when REXXAR_TEST_MODEL names a directory that holds
 // the model, so that no test downloads it.
 func TestRealModel(t *testing.T) {
@@ -77,6 +116,17 @@ func TestRealModel(t *testing.T) {
 	server := embed("Server Developer\nWrite distributed systems in Go and tune database queries.")
 	chef := embed("Pastry Chef\nPrepare breads and desserts and keep food hygiene standards.")
 	long := embed(strings.Repeat("software engineer ", 2000))
+	// The kernels of GoMLX can stop the process on some input shapes, so every
+	// length must go through.
+	for n := 1; n <= maxTokens; n += 7 {
+		embed(strings.Repeat("go ", n))
+	}
+	for _, text := range []string{
+		"", " \n\t", "a", "\xff\xfe", strings.Repeat("軟件工程師", 3000), strings.Repeat("👩‍💻 ", 3000),
+		strings.Repeat("x", 4*maxBytes), strings.Repeat("[SEP] ", 1000), strings.Repeat("!", maxBytes),
+	} {
+		embed(text)
+	}
 	t.Logf("dimension %d, alike %.3f, other %.3f, long %d", len(backend), dot(backend, server), dot(backend, chef), len(long))
 	if len(backend) != 384 || dot(backend, server) <= dot(backend, chef) {
 		t.Error("the vectors do not separate the roles")

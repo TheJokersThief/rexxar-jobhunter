@@ -129,7 +129,9 @@ If you turn embeddings off again, the vectors stay in the database. A saved "sim
 
 The Clusters screen groups similar Jobs of the default Rule Set's result, at most 5,000 of them. The server computes the groups again each day and when that Rule Set changes, after the waiting Jobs are embedded. Each group shows the words that set it apart.
 
-The server embeds the Jobs in the background. It needs approximately 1.5 GB of memory. On 10 threads of an Apple M4 it embeds approximately 2 Jobs each second. With 2 threads it embeds fewer than 1 each second.
+The server embeds the Jobs in the background. It needs approximately 1 GB of memory. One embedding uses at most 3 processor cores. On an Apple M4 it embeds approximately 9 Jobs each second and uses approximately 2 cores.
+
+The Bazel build makes the fast build. A `go build` binary embeds approximately 15 times slower, unless you set `GOEXPERIMENT=simd`.
 
 ## Assessment
 

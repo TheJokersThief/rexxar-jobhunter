@@ -13,6 +13,7 @@ import (
 	"github.com/gomlx/go-huggingface/tokenizers/api"
 	"github.com/gomlx/go-huggingface/tokenizers/hftokenizer"
 	"github.com/knights-analytics/hugot"
+	"github.com/knights-analytics/hugot/backends"
 	"github.com/knights-analytics/hugot/pipelines"
 )
 
@@ -22,6 +23,8 @@ const (
 	// A text of 512 tokens needs fewer bytes than this, and the tokenizer is
 	// slow on a long text.
 	maxBytes = 16 << 10
+	// Most texts have maxTokens tokens in their first bytes.
+	firstBytes = 3 << 10
 )
 
 // Model is the loaded embedder. Use it from one goroutine at a time.
@@ -74,17 +77,48 @@ func (m *Model) Embed(ctx context.Context, text string) ([]float32, error) {
 		}
 		return ends
 	})
-	// The pipeline of hugot takes the mean of the tokens, but bge is made for
-	// the first ([CLS]) token, so the raw states are read. One text at a time
-	// keeps the memory low.
-	out, err := m.pipeline.RunRaw(ctx, []string{text})
+	states, err := m.run(ctx, text)
 	if err != nil {
 		return nil, fmt.Errorf("run the model: %w", err)
 	}
-	if len(out.HiddenStates) != 1 {
-		return nil, errors.New("run the model: no output")
+	return pool(states)
+}
+
+// run returns the state of each token of text. The pipeline of hugot takes the
+// mean of the tokens, but bge is made for the first ([CLS]) token, so the raw
+// states are read. One text at a time keeps the memory low.
+//
+// Every input is padded to maxTokens. With the SIMD kernels, GoMLX 0.1.41 stops
+// the whole process on some other lengths ("slice bounds out of range"), in a
+// goroutine where recover cannot catch it. The attention mask keeps the padding
+// out of the vector.
+func (m *Model) run(ctx context.Context, text string) (states [][]float32, err error) {
+	batch := backends.NewBatch(1)
+	defer func() { err = errors.Join(err, batch.Destroy()) }()
+	backends.TokenizeInputs(batch, m.pipeline.Model.Tokenizer, []string{text})
+	pad(&batch.Input[0])
+	batch.MaxSequenceLength = maxTokens
+	if err := backends.CreateInputTensors(batch, m.pipeline.Model); err != nil {
+		return nil, err
 	}
-	return pool(out.HiddenStates[0])
+	// The states are wanted as they are, not cut at the padding.
+	batch.PaddingMask = nil
+	if err := backends.RunSessionOnBatch(ctx, batch, m.pipeline.BasePipeline); err != nil {
+		return nil, err
+	}
+	out, ok := batch.OutputValues[m.pipeline.OutputIndex].([][][]float32)
+	if !ok || len(out) != 1 {
+		return nil, errors.New("no output")
+	}
+	return out[0], nil
+}
+
+// pad adds the [PAD] token, which is 0, with no attention until in has
+// maxTokens tokens.
+func pad(in *backends.TokenizedInput) {
+	for _, ids := range []*[]uint32{&in.TokenIDs, &in.TypeIDs, &in.AttentionMask} {
+		*ids = append(*ids, make([]uint32, max(0, maxTokens-len(*ids)))...)
+	}
 }
 
 // Close releases the model.
@@ -98,6 +132,13 @@ func (m *Model) Close() error {
 func truncate(text string, ends func(string) []int) string {
 	if len(text) > maxBytes {
 		text = strings.ToValidUTF8(text[:maxBytes], "")
+	}
+	// Read a longer start until it has more tokens than fit, or is the whole text.
+	for n := firstBytes; n < len(text); n *= 2 {
+		if start := strings.ToValidUTF8(text[:n], ""); len(ends(start)) > maxTokens {
+			text = start
+			break
+		}
 	}
 	for {
 		tokens := ends(text)

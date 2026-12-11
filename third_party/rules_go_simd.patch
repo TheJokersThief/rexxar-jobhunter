@@ -1,0 +1,15 @@
+--- a/go/tools/builders/compilepkg.go	2026-12-11 09:32:07
++++ b/go/tools/builders/compilepkg.go	2026-12-11 09:32:07
+@@ -530,6 +530,12 @@
+ 	}
+ 
+ 	// Build an importcfg file for the compiler.
++	// With GOEXPERIMENT=simd the compiler adds this import to a package that
++	// imports "simd".
++	if _, ok := imports["simd"]; ok {
++		imports["simd/internal/bridge"] = nil
++	}
++
+ 	importcfgPath, err := buildImportcfgFileForCompile(imports, goenv.installSuffix, workDir)
+ 	if err != nil {
+ 		return "", nil, err
