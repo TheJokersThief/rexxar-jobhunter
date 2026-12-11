@@ -22,7 +22,6 @@ const (
 	Personio        ATSKind = "personio"
 	Workable        ATSKind = "workable"
 	SmartRecruiters ATSKind = "smartrecruiters"
-	Workday         ATSKind = "workday"
 )
 
 // Company is a job board that the service polls.

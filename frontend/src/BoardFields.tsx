@@ -18,7 +18,6 @@ const kinds = [
   AtsKind.PERSONIO,
   AtsKind.WORKABLE,
   AtsKind.SMARTRECRUITERS,
-  AtsKind.WORKDAY,
 ];
 
 type Props = { board: Board; onChange: (board: Board) => void };
@@ -41,7 +40,6 @@ function Manual({ board, onChange }: Props) {
         label="Slug"
         required
         withAsterisk={false}
-        description={board.atsKind === AtsKind.WORKDAY ? "tenant/wd5/site" : undefined}
         value={board.slug}
         onChange={(e) => onChange({ ...board, slug: e.currentTarget.value })}
       />

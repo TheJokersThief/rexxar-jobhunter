@@ -10,7 +10,6 @@ go_library(
         "personio.go",
         "smartrecruiters.go",
         "workable.go",
-        "workday.go",
     ],
     importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/internal/ats",
     visibility = ["//backend:__subpackages__"],
@@ -30,8 +29,6 @@ go_test(
         "testdata/smartrecruiters.json",
         "testdata/smartrecruiters_posting.json",
         "testdata/workable.json",
-        "testdata/workday.json",
-        "testdata/workday_posting.json",
     ],
     deps = [":ats"],
 )

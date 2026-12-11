@@ -4,7 +4,6 @@ lever      15five                 15Five
 ashby      1password              1Password
 greenhouse acquia                 Acquia
 lever      activecampaign         ActiveCampaign
-workday    adobe/wd5/external_experienced Adobe
 ashby      airbyte                Airbyte
 ashby      airgarage              AirGarage
 greenhouse algolia                Algolia
@@ -21,14 +20,11 @@ smartrecruiters aristanetworks         Arista Networks
 lever      articulate             Articulate
 greenhouse asana                  Asana
 ashby      astronomer             Astronomer
-workday    athenahealth/wd1/External Athenahealth
-workday    autodesk/wd1/Ext       Autodesk
 greenhouse auviknetworks          Auvik Networks
 workable   awesomemotive          Awesome Motive
 greenhouse axios                  Axios
 ashby      baseten                Baseten
 lever      bazaarvoice            Bazaarvoice
-workday    belkin/wd5/belkin_careers Belkin
 ashby      betterup               BetterUp
 greenhouse beyond                 Beyond
 greenhouse beyondtrust            BeyondTrust
@@ -37,7 +33,6 @@ ashby      blacksmith             Blacksmith
 lever      bluecatnetworks        BlueCat
 lever      bounteous              Bounteous
 greenhouse braze                  Braze
-workday    broadcom/wd1/External_Career Broadcom
 greenhouse bugcrowd               Bugcrowd
 greenhouse smartbear              BugSnag
 greenhouse buildkite              Buildkite
@@ -45,7 +40,6 @@ greenhouse canonical              Canonical
 ashby      capchase               Capchase
 personio   cardmarket             Cardmarket
 ashby      caremessage            CareMessage
-workday    myhrabc/wd5/Global     Cencora
 greenhouse chainguard             Chainguard
 lever      charitywater           charity: water
 ashby      checkly                Checkly
@@ -70,7 +64,6 @@ greenhouse cortex                 Cortex
 lever      coupa                  Coupa
 greenhouse coursera               Coursera
 ashby      cribl                  Cribl
-workday    crowdstrike/wd5/crowdstrikecareers CrowdStrike
 ashby      crusoe                 Crusoe
 greenhouse customerio             Customer.io
 greenhouse cypressio              Cypress
@@ -78,7 +71,6 @@ greenhouse dashlane               Dashlane
 greenhouse databricks             Databricks
 greenhouse datacamp               DataCamp
 greenhouse datadog                Datadog
-workday    datarobot/wd1/DataRobot_External_Careers DataRobot
 ashby      depot                  Depot
 greenhouse descope                Descope
 smartrecruiters devoteam               Devoteam
@@ -95,15 +87,12 @@ greenhouse endorlabs              Endor Labs
 lever      envato-2               Envato
 ashby      envoy                  Envoy
 greenhouse epicgames              Epic Games
-workday    equinix/wd1/External   Equinix
 greenhouse ergeon                 Ergeon
-workday    faro/wd1/FARO          FARO
 greenhouse fastly                 Fastly
 workable   fenergocareers         Fenergo
 greenhouse fingerprint            Fingerprint
 ashby      fireworks              Fireworks AI
 greenhouse fivetran               Fivetran
-workday    flexerasoftware/wd1/FlexeraSoftware Flexera
 greenhouse flipdish               Flipdish
 lever      fly                    Fly.io
 workable   fmx                    FMX
@@ -121,7 +110,6 @@ ashby      helpscout              Help Scout
 ashby      hex                    Hex
 greenhouse honeycomb              Honeycomb
 ashby      hopper                 Hopper
-workday    hpe/wd5/Jobsathpe      HPE
 workable   humanmade              Human Made
 ashby      incident               incident.io
 ashby      infisical              Infisical
@@ -150,7 +138,6 @@ ashby      litmus                 Litmus
 ashby      livekit                LiveKit
 ashby      localstack             LocalStack
 lever      logz                   Logz.io
-workday    lytx/wd1/Lytx          Lytx
 ashby      mapbox                 Mapbox
 ashby      materialize            Materialize
 greenhouse mattermost             Mattermost
@@ -188,14 +175,11 @@ ashby      pinecone               Pinecone
 greenhouse pinterest              Pinterest
 greenhouse planetscale            PlanetScale
 greenhouse platformsh             Platform.sh
-workday    pluralsight/wd1/Careers Pluralsight
 greenhouse poppulo                Poppulo
 ashby      posthog                PostHog
 ashby      prefect                Prefect
-workday    proofpoint/wd5/ProofpointCareers Proofpoint
 greenhouse raft                   Raft
 ashby      railway                Railway
-workday    mymoose/wd1/careers    Rapid7
 ashby      rasa                   Rasa
 ashby      redis                  Redis
 lever      redoxengine            Redox
@@ -246,7 +230,6 @@ greenhouse toast                  Toast
 greenhouse togetherai             Together AI
 greenhouse togetherwork           Togetherwork
 lever      toptal                 Toptal
-workday    trendmicro/wd3/External Trend Micro
 greenhouse tripadvisor            Tripadvisor
 greenhouse trivago                trivago
 greenhouse trustpilot             Trustpilot
@@ -270,7 +253,6 @@ smartrecruiters westerndigital         Western Digital
 greenhouse wikimedia              Wikimedia
 greenhouse wizinc                 Wiz
 ashby      workos                 WorkOS
-workday    wpengine/wd1/WP_Engine WP Engine
 greenhouse xapo61                 Xapo
 greenhouse yugabyte               Yugabyte
 ashby      zapier                 Zapier

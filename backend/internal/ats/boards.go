@@ -11,7 +11,7 @@ import (
 const LeverEUPrefix = "eu:"
 
 // Jobs fetches all postings of one board. kind is "greenhouse", "lever",
-// "ashby", "personio", "workable", "smartrecruiters" or "workday". It returns an
+// "ashby", "personio", "workable" or "smartrecruiters". It returns an
 // error unless the response is complete.
 func (c *Client) Jobs(ctx context.Context, kind, slug string) ([]Posting, error) {
 	switch kind {
@@ -27,8 +27,6 @@ func (c *Client) Jobs(ctx context.Context, kind, slug string) ([]Posting, error)
 		return c.workableJobs(ctx, slug)
 	case "smartrecruiters":
 		return c.smartRecruitersJobs(ctx, slug)
-	case "workday":
-		return c.workdayJobs(ctx, slug)
 	}
 	return nil, fmt.Errorf("ats: no fetcher for kind %s", kind)
 }
@@ -41,8 +39,6 @@ func (c *Client) Detail(ctx context.Context, kind, slug, externalID string) ([]b
 		return c.GreenhouseJobDetail(ctx, slug, externalID)
 	case "smartrecruiters":
 		return c.smartRecruitersDetail(ctx, slug, externalID)
-	case "workday":
-		return c.workdayDetail(ctx, slug, externalID)
 	}
 	return nil, fmt.Errorf("ats: no detail fetcher for kind %s", kind)
 }
@@ -50,7 +46,7 @@ func (c *Client) Detail(ctx context.Context, kind, slug, externalID string) ([]b
 // NeedsDetail says that a board of this kind needs a request for each Job. The
 // others send all of it in the list.
 func NeedsDetail(kind string) bool {
-	return kind == "greenhouse" || kind == "smartrecruiters" || kind == "workday"
+	return kind == "greenhouse" || kind == "smartrecruiters"
 }
 
 // Host returns the public API host that serves a board, or an empty string for
@@ -74,9 +70,6 @@ func Host(kind, slug string) string {
 		return "apply.workable.com"
 	case "smartrecruiters":
 		return "api.smartrecruiters.com"
-	case "workday":
-		// All tenants are one service, as with Personio.
-		return "myworkdayjobs.com"
 	}
 	return ""
 }

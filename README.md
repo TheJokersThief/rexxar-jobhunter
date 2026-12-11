@@ -26,7 +26,7 @@ The same list and Jobs fit a narrow screen. To reach your server from a phone, s
 
 ### Start with companies already there
 
-A new server starts with approximately 270 companies. Add more with the address of a Greenhouse, Ashby, Lever, Personio, Workable, SmartRecruiters or Workday job board, and disable the ones you do not want. See [Starting Companies](#starting-companies).
+A new server starts with approximately 260 companies. Add more with the address of a Greenhouse, Ashby, Lever, Personio, Workable or SmartRecruiters job board, and disable the ones you do not want. See [Starting Companies](#starting-companies).
 
 ![The Companies screen, with a form to add a job board and the status of each Poll.](.github/screenshots/companies.png)
 
@@ -102,29 +102,26 @@ Select "☆ Shortlist" on a Job to keep it. The **Shortlist** also shows Jobs th
 
 ## Starting Companies
 
-A server that has no Companies adds a list of approximately 270 Companies when it starts, so that you have Jobs to see. Their job boards are on Greenhouse, Ashby, Lever, Personio, Workable, SmartRecruiters and Workday. The list is in [`seed.txt`](backend/internal/companyapi/seed.txt), and each release contains it. Disable the Companies that you do not want.
+A server that has no Companies adds a list of approximately 260 Companies when it starts, so that you have Jobs to see. Their job boards are on Greenhouse, Ashby, Lever, Personio, Workable and SmartRecruiters. The list is in [`seed.txt`](backend/internal/companyapi/seed.txt), and each release contains it. Disable the Companies that you do not want.
 
 If the server has one Company or more, also a disabled one, it does not add the list. To turn the list off, start the server with `-seed-companies=false` or `REXXAR_SEED_COMPANIES=false`.
 
-The server queues the first Polls over the first 10 minutes. The server sends one request at a time to each job board host (see `-per-host-limit`). Greenhouse, SmartRecruiters and Workday need one request for each Job, so the Jobs of those Companies take longer to be complete.
+The server queues the first Polls over the first 10 minutes. The server sends one request at a time to each job board host (see `-per-host-limit`). Greenhouse and SmartRecruiters need one request for each Job, so the Jobs of those Companies take longer to be complete.
 
-## Workable, SmartRecruiters and Workday job boards
+## Workable and SmartRecruiters job boards
 
 Add a Company with the address of its job board, or with the ATS and the slug.
 
-| ATS             | Address                                           | Slug                    |
-| --------------- | ------------------------------------------------- | ----------------------- |
-| Workable        | `https://apply.workable.com/<slug>`               | `<slug>`                |
-| SmartRecruiters | `https://jobs.smartrecruiters.com/<slug>`         | `<slug>`                |
-| Workday         | `https://<tenant>.wd<N>.myworkdayjobs.com/<site>` | `<tenant>/wd<N>/<site>` |
+| ATS             | Address                                   | Slug     |
+| --------------- | ----------------------------------------- | -------- |
+| Workable        | `https://apply.workable.com/<slug>`       | `<slug>` |
+| SmartRecruiters | `https://jobs.smartrecruiters.com/<slug>` | `<slug>` |
 
-Workable limits requests strictly, so the server sends at most one request in 5 seconds to it. For SmartRecruiters and Workday, the server sends at most two requests in a second.
+Workable limits requests strictly, so the server sends at most one request in 5 seconds to it. For SmartRecruiters, the server sends at most two requests in a second.
 
 SmartRecruiters does not say if a name is unknown, so you can add its board only while the board has one Job or more.
 
-**Workday:** the server uses the endpoint that the careers page itself uses. It is not a documented public API, so Workday can change it or block it at any time. The server does not try to get past a security check; the Poll fails and closes no Job. The server cannot read a board that states 2000 postings or more, because the list can be cut at that number.
-
-The server reads the description of a SmartRecruiters or Workday Job only when the Job is new or its entry in the list changed. A change of the description alone does not show. These three systems give no salary that the server reads.
+The server reads the description of a SmartRecruiters Job only when the Job is new or its entry in the list changed. A change of the description alone does not show. These two systems give no salary that the server reads.
 
 ## Personio job boards
 

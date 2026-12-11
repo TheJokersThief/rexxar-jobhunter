@@ -28,8 +28,8 @@ func TestMoreBoardsMigrationKeepsData(t *testing.T) {
 	if _, err := s.ApplyPoll(ctx, company.ID, []FetchedJob{{ExternalID: "1", Payload: []byte(`{}`)}}, time.Now(), true, false); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.CreateCompany(ctx, NewCompany{Name: "No", ATSKind: Workday, Slug: "no"}); err == nil {
-		t.Fatal("the old schema accepted workday")
+	if _, err := s.CreateCompany(ctx, NewCompany{Name: "No", ATSKind: Workable, Slug: "no"}); err == nil {
+		t.Fatal("the old schema accepted workable")
 	}
 
 	if _, err := s.provider.Up(ctx); err != nil {
@@ -62,7 +62,7 @@ func TestMoreBoardsMigrationKeepsData(t *testing.T) {
 	if _, err := s.conn.ExecContext(ctx, "DELETE FROM companies"); err == nil {
 		t.Error("a Company with Jobs was deleted")
 	}
-	for _, kind := range []ATSKind{Workable, SmartRecruiters, Workday} {
+	for _, kind := range []ATSKind{Workable, SmartRecruiters} {
 		if _, err := s.CreateCompany(ctx, NewCompany{Name: "New", ATSKind: kind, Slug: "new"}); err != nil {
 			t.Errorf("create %s: %v", kind, err)
 		}

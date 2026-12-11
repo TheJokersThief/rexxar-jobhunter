@@ -47,7 +47,7 @@ func list(items schema) schema { return schema{"type": "array", "items": items} 
 
 var (
 	atsKind = enum("ATS_KIND_GREENHOUSE", "ATS_KIND_LEVER", "ATS_KIND_ASHBY", "ATS_KIND_PERSONIO",
-		"ATS_KIND_WORKABLE", "ATS_KIND_SMARTRECRUITERS", "ATS_KIND_WORKDAY")
+		"ATS_KIND_WORKABLE", "ATS_KIND_SMARTRECRUITERS")
 
 	ruleSet = object(props{
 		"name":           str("Name of the Rule Set"),
@@ -122,9 +122,9 @@ var apiTools = []apiTool{
 		object(props{"rule_set_id": integer("0 means the default Rule Set")})},
 
 	{"preview_company", "company.v1.CompanyService/PreviewCompany", "Read a job board and save nothing. Give url, or ats_kind and slug.", reads,
-		object(props{"url": str("Greenhouse, Lever, Ashby, Personio, Workable, SmartRecruiters or Workday board"), "ats_kind": atsKind, "slug": str("For Workday: tenant/wdN/site")})},
+		object(props{"url": str("Greenhouse, Lever, Ashby, Personio, Workable or SmartRecruiters board"), "ats_kind": atsKind, "slug": str("")})},
 	{"add_company", "company.v1.CompanyService/AddCompany", "Follow a Company. Give url, or ats_kind and slug.", changes,
-		object(props{"url": str("Greenhouse, Lever, Ashby, Personio, Workable, SmartRecruiters or Workday board"), "name": str(""), "ats_kind": atsKind, "slug": str("For Workday: tenant/wdN/site")})},
+		object(props{"url": str("Greenhouse, Lever, Ashby, Personio, Workable or SmartRecruiters board"), "name": str(""), "ats_kind": atsKind, "slug": str("")})},
 	{"list_companies", "company.v1.CompanyService/ListCompanies", "List the Companies and their Poll status.", reads, none},
 	{"set_company_enabled", "company.v1.CompanyService/SetCompanyEnabled", "Start or stop the Polls of a Company.", changes,
 		object(props{"id": integer(""), "enabled": boolean("")}, "id", "enabled")},

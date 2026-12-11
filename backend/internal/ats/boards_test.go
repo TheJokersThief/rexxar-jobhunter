@@ -37,7 +37,6 @@ func TestHost(t *testing.T) {
 		{"personio", "a", "jobs.personio.de"},
 		{"workable", "a", "apply.workable.com"},
 		{"smartrecruiters", "a", "api.smartrecruiters.com"},
-		{"workday", "a/wd1/b", "myworkdayjobs.com"},
 		{"other", "a", ""},
 	} {
 		if got := ats.Host(tt.kind, tt.slug); got != tt.want {

@@ -39,7 +39,6 @@ go_test(
         "inbox_test.go",
         "jobapi_test.go",
         "matches_test.go",
-        "moreboards_e2e_test.go",
         "personio_e2e_test.go",
         "scoring_test.go",
         "similar_test.go",

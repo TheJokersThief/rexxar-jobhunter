@@ -51,7 +51,7 @@ func TestDuplicateCompany(t *testing.T) {
 
 func TestInvalidKind(t *testing.T) {
 	s := openTestStore(t)
-	_, err := s.CreateCompany(t.Context(), store.NewCompany{Name: "X", ATSKind: "taleo", Slug: "x"})
+	_, err := s.CreateCompany(t.Context(), store.NewCompany{Name: "X", ATSKind: "workday", Slug: "x"})
 	if err == nil {
 		t.Fatal("CreateCompany with an unknown kind succeeded, want error")
 	}

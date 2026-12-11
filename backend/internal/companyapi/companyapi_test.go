@@ -50,10 +50,6 @@ func (b *board) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			_, _ = w.Write([]byte(`{"totalFound":2,"content":[{"id":"1"},{"id":"2"}]}`))
 			return
 		}
-		if strings.Contains(r.URL.Path, "/wday/cxs/") {
-			_, _ = w.Write([]byte(`{"total":2,"jobPostings":[{"externalPath":"/job/a/b_1"},{"externalPath":"/job/a/b_2"}]}`))
-			return
-		}
 		if strings.HasSuffix(r.URL.Path, "/xml") {
 			_, _ = w.Write([]byte(`<workzag-jobs>` +
 				`<position><id>1</id><jobDescriptions><jobDescription><value>a</value></jobDescription></jobDescriptions></position>` +
@@ -94,7 +90,6 @@ func setup(t *testing.T) (companyv1connect.CompanyServiceClient, *store.Store, *
 	mux.Handle(companyapi.Handler(db, &ats.Client{
 		BaseURL: boardServer.URL, LeverURL: boardServer.URL, LeverEUURL: boardServer.URL, AshbyURL: boardServer.URL,
 		PersonioURL: boardServer.URL + "/{slug}", WorkableURL: boardServer.URL, SmartRecruitersURL: boardServer.URL,
-		WorkdayURL: boardServer.URL + "/{tenant}.{host}",
 	}))
 	server := httptest.NewServer(mux)
 	t.Cleanup(server.Close)
@@ -214,7 +209,6 @@ func TestAddCompanyAcceptsMoreBoards(t *testing.T) {
 	const (
 		workable = companyv1.AtsKind_ATS_KIND_WORKABLE
 		smart    = companyv1.AtsKind_ATS_KIND_SMARTRECRUITERS
-		workday  = companyv1.AtsKind_ATS_KIND_WORKDAY
 	)
 	for _, tt := range []struct {
 		in         *companyv1.AddCompanyRequest
@@ -227,9 +221,6 @@ func TestAddCompanyAcceptsMoreBoards(t *testing.T) {
 		{&companyv1.AddCompanyRequest{Url: "https://jobs.smartrecruiters.com/Acme1"}, smart, "acme1", "acme1"},
 		{&companyv1.AddCompanyRequest{Url: "https://careers.smartrecruiters.com/acme"}, smart, "acme", "acme"},
 		{&companyv1.AddCompanyRequest{Url: "https://api.smartrecruiters.com/v1/companies/acme/postings"}, smart, "acme", "acme"},
-		{&companyv1.AddCompanyRequest{Url: "https://Acme.WD5.myworkdayjobs.com/en-US/Ext_Careers?q=1"}, workday, "acme/wd5/Ext_Careers", "acme"},
-		{&companyv1.AddCompanyRequest{Url: "https://acme.wd1.myworkdayjobs.com/careers/"}, workday, "acme/wd1/careers", "acme"},
-		{&companyv1.AddCompanyRequest{AtsKind: workday, Slug: "Acme/wd1/Ext"}, workday, "acme/wd1/Ext", "acme"},
 	} {
 		client, _, _ := setup(t)
 		res, err := client.AddCompany(t.Context(), connect.NewRequest(tt.in))
@@ -322,15 +313,6 @@ func TestAddCompanyRejectsURLs(t *testing.T) {
 		"https://apply.workable.com/..",
 		"https://jobs.smartrecruiters.com/a.b",
 		"https://jobs.smartrecruiters.com/acme/744000166420699",
-		"https://acme.myworkdayjobs.com/careers",
-		"https://acme.wd5.myworkdayjobs.com",
-		"https://acme.wd5.myworkdayjobs.com/en-US",
-		"https://acme.wd5.myworkdayjobs.com/..",
-		"https://acme.wd5.myworkdayjobs.com/a/b/c",
-		"https://acme.evil.myworkdayjobs.com/careers",
-		"https://a.b.wd5.myworkdayjobs.com/careers",
-		"https://acme.wd5.myworkdayjobs.com.evil.com/careers",
-		"https://acme.wd5.myworkdayjobs.com@evil.com/careers",
 		"https://127.0.0.1/acme",
 		"https://boards.greenhouse.io/%zz",
 	}

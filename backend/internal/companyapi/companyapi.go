@@ -247,7 +247,6 @@ var atsKinds = map[store.ATSKind]companyv1.AtsKind{
 	store.Personio:        companyv1.AtsKind_ATS_KIND_PERSONIO,
 	store.Workable:        companyv1.AtsKind_ATS_KIND_WORKABLE,
 	store.SmartRecruiters: companyv1.AtsKind_ATS_KIND_SMARTRECRUITERS,
-	store.Workday:         companyv1.AtsKind_ATS_KIND_WORKDAY,
 }
 
 func toProto(c store.Company) *companyv1.Company {

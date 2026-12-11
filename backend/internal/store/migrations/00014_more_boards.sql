@@ -13,7 +13,7 @@ DROP TABLE companies;
 CREATE TABLE companies (
   id                    INTEGER PRIMARY KEY,
   name                  TEXT NOT NULL,
-  ats_kind              TEXT NOT NULL CHECK (ats_kind IN ('greenhouse', 'lever', 'ashby', 'personio', 'workable', 'smartrecruiters', 'workday')),
+  ats_kind              TEXT NOT NULL CHECK (ats_kind IN ('greenhouse', 'lever', 'ashby', 'personio', 'workable', 'smartrecruiters')),
   slug                  TEXT NOT NULL,
   enabled               INTEGER NOT NULL DEFAULT 1,
   poll_interval_seconds INTEGER,
@@ -36,7 +36,7 @@ COMMIT;
 PRAGMA foreign_keys = ON;
 
 -- +goose Down
--- This fails while a Workable, SmartRecruiters or Workday Company exists, so that no data is lost.
+-- This fails while a Workable or SmartRecruiters Company exists, so that no data is lost.
 PRAGMA foreign_keys = OFF;
 BEGIN IMMEDIATE;
 CREATE TABLE companies_copy AS SELECT * FROM companies;

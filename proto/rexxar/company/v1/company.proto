@@ -34,9 +34,6 @@ enum AtsKind {
   ATS_KIND_PERSONIO = 4;
   ATS_KIND_WORKABLE = 5;
   ATS_KIND_SMARTRECRUITERS = 6;
-  // The slug is the tenant, the Workday host and the site, such as
-  // acme/wd5/Careers.
-  ATS_KIND_WORKDAY = 7;
 }
 
 message Company {
@@ -70,7 +67,7 @@ message PollStatus {
 // Give url, or ats_kind and slug.
 message PreviewCompanyRequest {
   // Address of the job board: a Greenhouse, Lever, Ashby, Personio,
-  // Workable, SmartRecruiters or Workday board.
+  // Workable or SmartRecruiters board.
   string url = 1;
   AtsKind ats_kind = 2;
   // As in Company.
@@ -89,7 +86,7 @@ message PreviewCompanyResponse {
 // Give url, or ats_kind and slug.
 message AddCompanyRequest {
   // Address of the job board: a Greenhouse, Lever, Ashby, Personio,
-  // Workable, SmartRecruiters or Workday board.
+  // Workable or SmartRecruiters board.
   string url = 1;
   // Empty means that the slug is the name.
   string name = 2;
