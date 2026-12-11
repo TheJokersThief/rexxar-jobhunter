@@ -2,6 +2,7 @@ package rules_test
 
 import (
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -332,5 +333,28 @@ func TestValidate(t *testing.T) {
 	ok := set(good(), exclude(flagID("x")), weight(-1, atLeast(1, "eur")))
 	if err := rules.Validate(proto.CloneOf(ok)); err != nil {
 		t.Errorf("Validate(good) = %v", err)
+	}
+}
+
+func TestRuleName(t *testing.T) {
+	named := func(name string) *rulesv1.Rule {
+		r := weight(5, listed())
+		r.Name = name
+		return r
+	}
+	for _, name := range []string{"", "Pays well", strings.Repeat("a", 100)} {
+		if err := rules.Validate(set(named(name))); err != nil {
+			t.Errorf("name %q: %v", name, err)
+		}
+	}
+	for _, name := range []string{" ", "padded ", strings.Repeat("a", 101)} {
+		if err := rules.Validate(set(named(name))); err == nil {
+			t.Errorf("name %q was accepted", name)
+		}
+	}
+	bad := age(0)
+	bad.Kind, bad.Name = rulesv1.RuleKind_RULE_KIND_REQUIRE, "Fresh"
+	if err := rules.Validate(set(bad)); err == nil || !strings.HasPrefix(err.Error(), `rule 1 ("Fresh"): `) {
+		t.Errorf("error = %v, want it to name the Rule", err)
 	}
 }

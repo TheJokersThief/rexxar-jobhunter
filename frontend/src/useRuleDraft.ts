@@ -20,6 +20,10 @@ function savedDraft(set: SavedRuleSet | undefined): Draft {
 // The id only identifies an input row, so it is not an edit.
 const content = (rules: DraftRule[]) => JSON.stringify(rules.map(({ id: _, ...rule }) => rule));
 
+// What can change the results: all but the names of the Rules.
+export const matching = (rules: DraftRule[]) =>
+  content(rules.map((rule) => ({ ...rule, name: "" })));
+
 function checkName(name: string) {
   if (!name) return "Enter a name to save.";
   if (bytes(name) > 100) return "The name is too long.";
@@ -67,8 +71,8 @@ export function useRuleDraft(
 ) {
   const saved = useMemo(() => savedDraft(selected), [selected]);
   const draft = drafts[draftKey] ?? saved;
-  const rulesDirty = content(draft.rules) !== content(saved.rules);
-  const dirty = draft.name !== saved.name || rulesDirty;
+  const rulesDirty = matching(draft.rules) !== matching(saved.rules);
+  const dirty = draft.name !== saved.name || content(draft.rules) !== content(saved.rules);
   const checked = check(draft);
 
   // An incomplete Rule keeps the last preview.

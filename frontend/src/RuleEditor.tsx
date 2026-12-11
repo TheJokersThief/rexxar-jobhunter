@@ -3,7 +3,7 @@ import type { JobsUrl } from "./jobsUrl";
 import { type Draft, RuleSetDrawer } from "./RuleSetDrawer";
 import type { JobActions } from "./useJobActions";
 import type { JobList } from "./useJobList";
-import type { RuleDraft } from "./useRuleDraft";
+import { matching, type RuleDraft } from "./useRuleDraft";
 import type { RuleSetChoice } from "./useRuleSetChoice";
 
 type Props = {
@@ -34,11 +34,12 @@ export function RuleEditor({ url, choice, editor, list, actions, onClose }: Prop
   const { selected } = choice;
   const change = (value: Draft) => {
     editor.setDraft(value);
-    if (JSON.stringify(value.rules) !== JSON.stringify(editor.draft.rules)) url.resetPage();
+    if (matching(value.rules) !== matching(editor.draft.rules)) url.resetPage();
   };
   return (
     <RuleSetDrawer
       draft={editor.draft}
+      draftKey={choice.draftKey}
       errors={editor.errors}
       nameError={editor.nameError}
       busy={actions.busy}

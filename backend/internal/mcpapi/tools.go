@@ -58,6 +58,7 @@ var (
 	rule = object(props{
 		"kind":            enum("RULE_KIND_REQUIRE", "RULE_KIND_EXCLUDE", "RULE_KIND_WEIGHT"),
 		"include_unknown": boolean("Match a Job that lacks the data"),
+		"name":            str("Optional name, at most 100 bytes. It changes no match"),
 		"weight":          integer("Signed; only for RULE_KIND_WEIGHT, else 0"),
 		"age":             object(props{"max_days": integer("")}),
 		"location": object(props{

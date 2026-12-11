@@ -444,3 +444,21 @@ func TestRunStopsWithTheContext(t *testing.T) {
 	cancel()
 	<-done
 }
+
+func TestARuleNameDoesNotOutdateTheClusters(t *testing.T) {
+	f := newFixture(t)
+	f.two()
+	id := f.ruleSet("Main", "golang")
+	s := f.service()
+	refresh(t, s)
+
+	renamed := titleSet("Main", "golang")
+	renamed.Rules[0].Name = "Go only"
+	if err := f.db.UpdateRuleSet(t.Context(), id, renamed); err != nil {
+		t.Fatal(err)
+	}
+
+	if got, _ := current(t, s); got.Outdated {
+		t.Error("a new Rule name outdated the clusters")
+	}
+}
