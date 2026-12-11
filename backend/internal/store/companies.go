@@ -22,6 +22,7 @@ const (
 	Personio        ATSKind = "personio"
 	Workable        ATSKind = "workable"
 	SmartRecruiters ATSKind = "smartrecruiters"
+	Teamtailor      ATSKind = "teamtailor"
 )
 
 // Company is a job board that the service polls.

@@ -130,6 +130,8 @@ func fromPayload(kind store.ATSKind, payload []byte) (store.NormalizedJob, error
 		return Workable(payload)
 	case store.SmartRecruiters:
 		return SmartRecruiters(payload, nil)
+	case store.Teamtailor:
+		return Teamtailor(payload)
 	}
 	return store.NormalizedJob{}, fmt.Errorf("no normalizer for kind %s", kind)
 }

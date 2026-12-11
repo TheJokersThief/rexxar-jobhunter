@@ -61,6 +61,9 @@ type Client struct {
 	PersonioURL        string
 	WorkableURL        string // for example https://apply.workable.com
 	SmartRecruitersURL string // for example https://api.smartrecruiters.com
+	// CareerSiteTransport reaches the career sites, which are on any domain. nil
+	// means one that connects only to public addresses.
+	CareerSiteTransport http.RoundTripper
 	// Pace is the shortest time between the starts of two requests to a board
 	// of one kind. A kind that is not in it has no wait.
 	Pace     map[string]time.Duration
@@ -161,6 +164,10 @@ func (c *Client) get(ctx context.Context, target string) ([]byte, error) {
 	if hc == nil {
 		hc = &http.Client{Timeout: defaultTimeout}
 	}
+	return c.getWith(ctx, hc, target)
+}
+
+func (c *Client) getWith(ctx context.Context, hc *http.Client, target string) ([]byte, error) {
 	maxBytes := c.maxBytes()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, target, nil)
 	if err != nil {

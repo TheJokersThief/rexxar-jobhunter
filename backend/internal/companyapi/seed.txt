@@ -51,6 +51,7 @@ ashby      clerk                  Clerk
 ashby      clickhouse             ClickHouse
 ashby      clickup                ClickUp
 greenhouse cloudflare             Cloudflare
+teamtailor careers.cloudsmith.com Cloudsmith
 ashby      cloudzero              CloudZero
 greenhouse cockroachlabs          Cockroach Labs
 ashby      coder                  Coder
@@ -207,6 +208,7 @@ ashby      socket                 Socket
 lever      sonatype               Sonatype
 greenhouse soundcloud71           SoundCloud
 greenhouse sourcegraph91          Sourcegraph
+teamtailor careers.spacelift.io   Spacelift
 ashby      speakeasy              Speakeasy
 ashby      spruce                 Spruce
 greenhouse squarespace            Squarespace

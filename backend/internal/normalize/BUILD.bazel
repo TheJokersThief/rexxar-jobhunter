@@ -11,6 +11,7 @@ go_library(
         "normalizer.go",
         "personio.go",
         "smartrecruiters.go",
+        "teamtailor.go",
         "workable.go",
     ],
     importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/internal/normalize",
@@ -31,6 +32,7 @@ go_test(
         "moreboards_test.go",
         "normalizer_test.go",
         "personio_test.go",
+        "teamtailor_test.go",
     ],
     deps = [
         ":normalize",

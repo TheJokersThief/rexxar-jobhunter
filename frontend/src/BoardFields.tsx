@@ -18,6 +18,7 @@ const kinds = [
   AtsKind.PERSONIO,
   AtsKind.WORKABLE,
   AtsKind.SMARTRECRUITERS,
+  AtsKind.TEAMTAILOR,
 ];
 
 type Props = { board: Board; onChange: (board: Board) => void };
