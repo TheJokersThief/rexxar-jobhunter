@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.5.0](https://github.com/TheJokersThief/rexxar-jobhunter/compare/v0.4.0...v0.5.0) (2026-12-11)
+
+
+### Features
+
+* add an installer and split the documentation by topic ([#100](https://github.com/TheJokersThief/rexxar-jobhunter/issues/100)) ([31a3cfa](https://github.com/TheJokersThief/rexxar-jobhunter/commit/31a3cfa12e16f13e660320a2294e8415ce36ff7b2980fa4c532cf3c33d0b726f))
+* add more companies to the starting list ([#97](https://github.com/TheJokersThief/rexxar-jobhunter/issues/97)) ([9178ef1](https://github.com/TheJokersThief/rexxar-jobhunter/commit/9178ef17aa9a73468de3c484ebf0306015561555dab8854bc90084704048f390))
+* add Teamtailor job boards ([#99](https://github.com/TheJokersThief/rexxar-jobhunter/issues/99)) ([80cd04a](https://github.com/TheJokersThief/rexxar-jobhunter/commit/80cd04acc4d64ae9d29ae83ac52a4ad334d033013e54b32a8b6587201dc6b39d))
+* **frontend:** add an optional Evangelion look ([#101](https://github.com/TheJokersThief/rexxar-jobhunter/issues/101)) ([5d3dbbe](https://github.com/TheJokersThief/rexxar-jobhunter/commit/5d3dbbe99d57bf3f53d9fc1c1288cdc15fd500f2ff9055495fafeb8e913491df))
+
+
+### Bug Fixes
+
+* show existing Jobs as New with your first Rule Set ([#102](https://github.com/TheJokersThief/rexxar-jobhunter/issues/102)) ([210a4c7](https://github.com/TheJokersThief/rexxar-jobhunter/commit/210a4c73c9ab2473856b3503066205edd03399f5a28ac23465f6ed71cd1dfb8d))
+
 ## [0.4.0](https://github.com/TheJokersThief/rexxar-jobhunter/compare/v0.3.0...v0.4.0) (2026-12-11)
 
 
