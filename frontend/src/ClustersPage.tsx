@@ -7,6 +7,7 @@ import { type Cluster, JobService, type ListClustersResponse } from "./gen/rexxa
 import { SystemService } from "./gen/rexxar/system/v1/system_pb";
 import { Pages } from "./JobResults";
 import { useJobsUrl } from "./jobsUrl";
+import { openRow } from "./openRow";
 import { QueryState } from "./QueryState";
 import { useTitle } from "./useTitle";
 
@@ -28,7 +29,8 @@ function ClusterCard({ cluster }: { cluster: Cluster }) {
       </Text>
       <ul className="list">
         {cluster.jobs.map((job) => (
-          <li key={String(job.id)}>
+          // biome-ignore lint/a11y/useKeyWithClickEvents: the keyboard opens the Job with the title link
+          <li key={String(job.id)} className="row" onClick={openRow}>
             <Anchor component={Link} to={`/jobs/${job.id}`} inherit>
               {job.title || "Untitled posting"}
             </Anchor>{" "}

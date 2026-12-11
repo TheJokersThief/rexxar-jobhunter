@@ -6,6 +6,7 @@ import { type Job, RuleOutcome } from "./gen/rexxar/job/v1/job_pb";
 import { type Rule, RuleKind } from "./gen/rexxar/rules/v1/rules_pb";
 import { keepPlace } from "./listPlace";
 import { CompanyInitial, FitMark } from "./marks";
+import { openRow } from "./openRow";
 import { PostingLink } from "./PostingLink";
 import { RowsContext } from "./rowsContext";
 import { describe } from "./ruleDraft";
@@ -41,11 +42,13 @@ export function JobCard({ job, rules, busy, leaving, error, onIgnore, onUnshortl
   );
   const word = job.ignored ? "Bring back" : "Not for me";
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: the keyboard opens the Job with the title link
     <article
       className={["job", (job.ignored || job.closed) && "faded", leaving && "leaving"]
         .filter(Boolean)
         .join(" ")}
       data-job={String(job.id)}
+      onClick={openRow}
       aria-current={rows.split && rows.selected === job.id ? "true" : undefined}
       {...swipe}
     >

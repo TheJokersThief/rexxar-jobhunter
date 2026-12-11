@@ -120,6 +120,7 @@
   align-items: start;
   padding: 4px 8px;
   overflow-wrap: anywhere;
+  cursor: pointer;
 }
 .job + .job {
   border-top: 1px solid var(--mantine-color-default-border);
@@ -213,6 +214,12 @@
 }
 .list > li + li {
   margin-top: 4px;
+}
+.list > .row {
+  cursor: pointer;
+}
+.list > .row:hover {
+  background: var(--mantine-color-default-hover);
 }
 .stats {
   gap: 4px 24px;
@@ -435,7 +442,6 @@ ul.why > li.matched {
     border: 0;
   }
   .job {
-    position: relative;
     grid-template-areas: "score body" "actions actions";
     grid-template-columns: 36px minmax(0, 1fr);
     padding: 10px;
@@ -445,14 +451,7 @@ ul.why > li.matched {
        swipe. */
     touch-action: pan-y pinch-zoom;
   }
-  /* A tap anywhere on the card opens the Job. */
-  .job-title a::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-  }
   .actions {
-    position: relative;
     justify-content: space-between;
   }
   .thumbbar {
@@ -494,6 +493,7 @@ ul.why > li.matched {
 }
 /* The grey text is below 4.5:1 on the dark background of such a row. */
 [data-mantine-color-scheme="dark"] .job:hover,
+[data-mantine-color-scheme="dark"] .list > .row:hover,
 [data-mantine-color-scheme="dark"] .job[aria-current="true"] {
   --mantine-color-dimmed: var(--mantine-color-dark-1);
 }

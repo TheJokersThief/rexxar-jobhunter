@@ -2,6 +2,7 @@ import { useQuery } from "@connectrpc/connect-query";
 import { Anchor, Text } from "@mantine/core";
 import { Link, useLocation } from "react-router";
 import { JobService } from "./gen/rexxar/job/v1/job_pb";
+import { openRow } from "./openRow";
 import { QueryState } from "./QueryState";
 
 export function SimilarJobs({ id }: { id: bigint }) {
@@ -18,7 +19,8 @@ export function SimilarJobs({ id }: { id: bigint }) {
       )}
       <ul className="list">
         {jobs.map(({ job }) => (
-          <li key={String(job?.id)}>
+          // biome-ignore lint/a11y/useKeyWithClickEvents: the keyboard opens the Job with the title link
+          <li key={String(job?.id)} className="row" onClick={openRow}>
             <Anchor
               component={Link}
               to={{ pathname: `/jobs/${job?.id}`, search }}
