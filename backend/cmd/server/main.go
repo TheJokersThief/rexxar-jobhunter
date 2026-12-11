@@ -92,6 +92,13 @@ func run(cfg config.Config) error {
 		}
 	}
 
+	// This goes before the scheduler, so that its first run sees the Companies.
+	if cfg.SeedCompanies {
+		if err := companyapi.Seed(ctx, db); err != nil {
+			return err
+		}
+	}
+
 	// The workers and the scheduler use the store, so they stop before it closes.
 	workCtx, stopWork := context.WithCancel(ctx)
 	var workers sync.WaitGroup

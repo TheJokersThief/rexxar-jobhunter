@@ -5,7 +5,9 @@ go_library(
     srcs = [
         "boardurl.go",
         "companyapi.go",
+        "seed.go",
     ],
+    embedsrcs = ["seed.txt"],
     importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/internal/companyapi",
     visibility = ["//backend:__subpackages__"],
     deps = [
@@ -23,7 +25,10 @@ go_library(
 
 go_test(
     name = "companyapi_test",
-    srcs = ["companyapi_test.go"],
+    srcs = [
+        "companyapi_test.go",
+        "seed_test.go",
+    ],
     deps = [
         ":companyapi",
         "//backend/gen/proto/rexxar/company/v1:company",
