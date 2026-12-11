@@ -115,10 +115,12 @@ func run(cfg config.Config) error {
 		PersonioURL:        "https://{slug}.jobs.personio.de",
 		WorkableURL:        "https://apply.workable.com",
 		SmartRecruitersURL: "https://api.smartrecruiters.com",
+		WorkdayURL:         "https://{tenant}.{host}.myworkdayjobs.com",
 		// These need many requests for a board, or limit them hard.
 		Pace: map[string]time.Duration{
 			"workable":        5 * time.Second,
 			"smartrecruiters": 500 * time.Millisecond,
+			"workday":         500 * time.Millisecond,
 		},
 	}
 	startWorkers(workCtx, &workers, cfg, db, atsClient)

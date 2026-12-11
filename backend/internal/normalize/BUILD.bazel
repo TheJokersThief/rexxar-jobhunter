@@ -12,6 +12,7 @@ go_library(
         "personio.go",
         "smartrecruiters.go",
         "workable.go",
+        "workday.go",
     ],
     importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/internal/normalize",
     visibility = ["//backend:__subpackages__"],
