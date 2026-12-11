@@ -3,6 +3,7 @@
 package ats
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -61,6 +62,9 @@ type Client struct {
 	PersonioURL        string
 	WorkableURL        string // for example https://apply.workable.com
 	SmartRecruitersURL string // for example https://api.smartrecruiters.com
+	// WorkdayURL has "{tenant}" and "{host}" where those parts of the slug go,
+	// for example https://{tenant}.{host}.myworkdayjobs.com
+	WorkdayURL string
 	// Pace is the shortest time between the starts of two requests to a board
 	// of one kind. A kind that is not in it has no wait.
 	Pace     map[string]time.Duration
@@ -157,16 +161,25 @@ func (c *Client) maxBytes() int64 {
 }
 
 func (c *Client) get(ctx context.Context, target string) ([]byte, error) {
+	return c.do(ctx, http.MethodGet, target, nil)
+}
+
+// do sends one request. A body is JSON.
+func (c *Client) do(ctx context.Context, method, target string, body []byte) ([]byte, error) {
 	hc := c.HTTP
 	if hc == nil {
 		hc = &http.Client{Timeout: defaultTimeout}
 	}
 	maxBytes := c.maxBytes()
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, target, nil)
+	req, err := http.NewRequestWithContext(ctx, method, target, bytes.NewReader(body))
 	if err != nil {
 		return nil, err
 	}
 	req.Header.Set("User-Agent", useragent.Value)
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("Accept", "application/json")
+	}
 	resp, err := hc.Do(req)
 	if err != nil {
 		return nil, err
