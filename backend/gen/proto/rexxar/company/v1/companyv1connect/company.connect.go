@@ -48,6 +48,12 @@ const (
 	// CompanyServiceSetCompanyMaturityProcedure is the fully-qualified name of the CompanyService's
 	// SetCompanyMaturity RPC.
 	CompanyServiceSetCompanyMaturityProcedure = "/rexxar.company.v1.CompanyService/SetCompanyMaturity"
+	// CompanyServicePollCompanyProcedure is the fully-qualified name of the CompanyService's
+	// PollCompany RPC.
+	CompanyServicePollCompanyProcedure = "/rexxar.company.v1.CompanyService/PollCompany"
+	// CompanyServicePollAllCompaniesProcedure is the fully-qualified name of the CompanyService's
+	// PollAllCompanies RPC.
+	CompanyServicePollAllCompaniesProcedure = "/rexxar.company.v1.CompanyService/PollAllCompanies"
 )
 
 // CompanyServiceClient is a client for the rexxar.company.v1.CompanyService service.
@@ -60,6 +66,12 @@ type CompanyServiceClient interface {
 	ListCompanies(context.Context, *connect.Request[v1.ListCompaniesRequest]) (*connect.Response[v1.ListCompaniesResponse], error)
 	SetCompanyEnabled(context.Context, *connect.Request[v1.SetCompanyEnabledRequest]) (*connect.Response[v1.SetCompanyEnabledResponse], error)
 	SetCompanyMaturity(context.Context, *connect.Request[v1.SetCompanyMaturityRequest]) (*connect.Response[v1.SetCompanyMaturityResponse], error)
+	// PollCompany queues a Poll of an enabled Company that runs at once. It makes
+	// the server call another host, so it has no idempotency level.
+	PollCompany(context.Context, *connect.Request[v1.PollCompanyRequest]) (*connect.Response[v1.PollCompanyResponse], error)
+	// PollAllCompanies queues a Poll of each enabled Company. The Polls start over
+	// some minutes.
+	PollAllCompanies(context.Context, *connect.Request[v1.PollAllCompaniesRequest]) (*connect.Response[v1.PollAllCompaniesResponse], error)
 }
 
 // NewCompanyServiceClient constructs a client for the rexxar.company.v1.CompanyService service. By
@@ -106,6 +118,18 @@ func NewCompanyServiceClient(httpClient connect.HTTPClient, baseURL string, opts
 			connect.WithIdempotency(connect.IdempotencyIdempotent),
 			connect.WithClientOptions(opts...),
 		),
+		pollCompany: connect.NewClient[v1.PollCompanyRequest, v1.PollCompanyResponse](
+			httpClient,
+			baseURL+CompanyServicePollCompanyProcedure,
+			connect.WithSchema(companyServiceMethods.ByName("PollCompany")),
+			connect.WithClientOptions(opts...),
+		),
+		pollAllCompanies: connect.NewClient[v1.PollAllCompaniesRequest, v1.PollAllCompaniesResponse](
+			httpClient,
+			baseURL+CompanyServicePollAllCompaniesProcedure,
+			connect.WithSchema(companyServiceMethods.ByName("PollAllCompanies")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -116,6 +140,8 @@ type companyServiceClient struct {
 	listCompanies      *connect.Client[v1.ListCompaniesRequest, v1.ListCompaniesResponse]
 	setCompanyEnabled  *connect.Client[v1.SetCompanyEnabledRequest, v1.SetCompanyEnabledResponse]
 	setCompanyMaturity *connect.Client[v1.SetCompanyMaturityRequest, v1.SetCompanyMaturityResponse]
+	pollCompany        *connect.Client[v1.PollCompanyRequest, v1.PollCompanyResponse]
+	pollAllCompanies   *connect.Client[v1.PollAllCompaniesRequest, v1.PollAllCompaniesResponse]
 }
 
 // PreviewCompany calls rexxar.company.v1.CompanyService.PreviewCompany.
@@ -143,6 +169,16 @@ func (c *companyServiceClient) SetCompanyMaturity(ctx context.Context, req *conn
 	return c.setCompanyMaturity.CallUnary(ctx, req)
 }
 
+// PollCompany calls rexxar.company.v1.CompanyService.PollCompany.
+func (c *companyServiceClient) PollCompany(ctx context.Context, req *connect.Request[v1.PollCompanyRequest]) (*connect.Response[v1.PollCompanyResponse], error) {
+	return c.pollCompany.CallUnary(ctx, req)
+}
+
+// PollAllCompanies calls rexxar.company.v1.CompanyService.PollAllCompanies.
+func (c *companyServiceClient) PollAllCompanies(ctx context.Context, req *connect.Request[v1.PollAllCompaniesRequest]) (*connect.Response[v1.PollAllCompaniesResponse], error) {
+	return c.pollAllCompanies.CallUnary(ctx, req)
+}
+
 // CompanyServiceHandler is an implementation of the rexxar.company.v1.CompanyService service.
 type CompanyServiceHandler interface {
 	// PreviewCompany reads the board and saves nothing. It makes the server call
@@ -153,6 +189,12 @@ type CompanyServiceHandler interface {
 	ListCompanies(context.Context, *connect.Request[v1.ListCompaniesRequest]) (*connect.Response[v1.ListCompaniesResponse], error)
 	SetCompanyEnabled(context.Context, *connect.Request[v1.SetCompanyEnabledRequest]) (*connect.Response[v1.SetCompanyEnabledResponse], error)
 	SetCompanyMaturity(context.Context, *connect.Request[v1.SetCompanyMaturityRequest]) (*connect.Response[v1.SetCompanyMaturityResponse], error)
+	// PollCompany queues a Poll of an enabled Company that runs at once. It makes
+	// the server call another host, so it has no idempotency level.
+	PollCompany(context.Context, *connect.Request[v1.PollCompanyRequest]) (*connect.Response[v1.PollCompanyResponse], error)
+	// PollAllCompanies queues a Poll of each enabled Company. The Polls start over
+	// some minutes.
+	PollAllCompanies(context.Context, *connect.Request[v1.PollAllCompaniesRequest]) (*connect.Response[v1.PollAllCompaniesResponse], error)
 }
 
 // NewCompanyServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -195,6 +237,18 @@ func NewCompanyServiceHandler(svc CompanyServiceHandler, opts ...connect.Handler
 		connect.WithIdempotency(connect.IdempotencyIdempotent),
 		connect.WithHandlerOptions(opts...),
 	)
+	companyServicePollCompanyHandler := connect.NewUnaryHandler(
+		CompanyServicePollCompanyProcedure,
+		svc.PollCompany,
+		connect.WithSchema(companyServiceMethods.ByName("PollCompany")),
+		connect.WithHandlerOptions(opts...),
+	)
+	companyServicePollAllCompaniesHandler := connect.NewUnaryHandler(
+		CompanyServicePollAllCompaniesProcedure,
+		svc.PollAllCompanies,
+		connect.WithSchema(companyServiceMethods.ByName("PollAllCompanies")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/rexxar.company.v1.CompanyService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case CompanyServicePreviewCompanyProcedure:
@@ -207,6 +261,10 @@ func NewCompanyServiceHandler(svc CompanyServiceHandler, opts ...connect.Handler
 			companyServiceSetCompanyEnabledHandler.ServeHTTP(w, r)
 		case CompanyServiceSetCompanyMaturityProcedure:
 			companyServiceSetCompanyMaturityHandler.ServeHTTP(w, r)
+		case CompanyServicePollCompanyProcedure:
+			companyServicePollCompanyHandler.ServeHTTP(w, r)
+		case CompanyServicePollAllCompaniesProcedure:
+			companyServicePollAllCompaniesHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -234,4 +292,12 @@ func (UnimplementedCompanyServiceHandler) SetCompanyEnabled(context.Context, *co
 
 func (UnimplementedCompanyServiceHandler) SetCompanyMaturity(context.Context, *connect.Request[v1.SetCompanyMaturityRequest]) (*connect.Response[v1.SetCompanyMaturityResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("rexxar.company.v1.CompanyService.SetCompanyMaturity is not implemented"))
+}
+
+func (UnimplementedCompanyServiceHandler) PollCompany(context.Context, *connect.Request[v1.PollCompanyRequest]) (*connect.Response[v1.PollCompanyResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("rexxar.company.v1.CompanyService.PollCompany is not implemented"))
+}
+
+func (UnimplementedCompanyServiceHandler) PollAllCompanies(context.Context, *connect.Request[v1.PollAllCompaniesRequest]) (*connect.Response[v1.PollAllCompaniesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("rexxar.company.v1.CompanyService.PollAllCompanies is not implemented"))
 }

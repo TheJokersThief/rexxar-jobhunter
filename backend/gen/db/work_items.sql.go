@@ -127,6 +127,25 @@ func (q *Queries) GetWorkItem(ctx context.Context, id int64) (WorkItem, error) {
 	return i, err
 }
 
+const hastenWorkItem = `-- name: HastenWorkItem :execrows
+UPDATE work_items
+SET run_after = ?1
+WHERE dedupe_key = ?2 AND status = 'queued' AND run_after > ?1
+`
+
+type HastenWorkItemParams struct {
+	RunAfter  string
+	DedupeKey sql.NullString
+}
+
+func (q *Queries) HastenWorkItem(ctx context.Context, arg HastenWorkItemParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, hastenWorkItem, arg.RunAfter, arg.DedupeKey)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
 const insertWorkItem = `-- name: InsertWorkItem :execrows
 INSERT INTO work_items (kind, payload, run_after, dedupe_key, created_at)
 VALUES (?1, ?2, ?3, ?4, ?5)

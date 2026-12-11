@@ -83,6 +83,19 @@ func (s *Store) ReviveDeadWorkItem(ctx context.Context, dedupeKey string, runAft
 	return id, nil
 }
 
+// HastenWorkItem makes the queued item of a dedupe key due at runAfter, if it
+// would run later. It reports whether it changed an item.
+func (s *Store) HastenWorkItem(ctx context.Context, dedupeKey string, runAfter time.Time) (bool, error) {
+	n, err := s.queries.HastenWorkItem(ctx, db.HastenWorkItemParams{
+		RunAfter:  formatTime(runAfter),
+		DedupeKey: sql.NullString{String: dedupeKey, Valid: true},
+	})
+	if err != nil {
+		return false, fmt.Errorf("hasten work item: %w", err)
+	}
+	return n > 0, nil
+}
+
 // ClaimWorkItem leases the next due item of one of the kinds. It returns
 // ErrNotFound when nothing is due.
 func (s *Store) ClaimWorkItem(ctx context.Context, kinds []string, now time.Time, lease time.Duration) (WorkItem, error) {

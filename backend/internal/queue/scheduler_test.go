@@ -187,3 +187,55 @@ func TestEnqueuePollRevivesDeadItem(t *testing.T) {
 		t.Fatalf("EnqueuePoll = %d, %v; want %d", got, err, id)
 	}
 }
+
+func TestPollNow(t *testing.T) {
+	now := schedT0
+	s, _ := schedSetup(t, &now)
+	c := schedCompany(t, s, "a")
+	pollNow := func(at time.Time, want bool) {
+		t.Helper()
+		got, err := queue.PollNow(t.Context(), s, c.ID, at, now)
+		if err != nil || got != want {
+			t.Fatalf("PollNow = %v, %v; want %v", got, err, want)
+		}
+	}
+	claim := func() store.WorkItem {
+		t.Helper()
+		item, err := s.ClaimWorkItem(t.Context(), []string{"poll"}, now, time.Hour)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return item
+	}
+
+	// A queued item that waits for later runs now, and stays the only one.
+	id, err := queue.EnqueuePoll(t.Context(), s, c.ID, now.Add(time.Hour), now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pollNow(now, true)
+	pollNow(now, false)
+	pollNow(now.Add(time.Minute), false) // It is never put back.
+	item := claim()
+	if item.ID != id || item.Payload != payload(c.ID) {
+		t.Fatalf("item = %+v", item)
+	}
+	pollNow(now, false) // A leased item is left as it is.
+
+	// A dead item is revived, also when its last retry time is still to come.
+	for {
+		dead, err := s.FailWorkItem(t.Context(), id, "boom", now.Add(time.Hour))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if dead {
+			break
+		}
+		now = now.Add(time.Hour)
+		claim()
+	}
+	pollNow(now, true)
+	if item := claim(); item.ID != id || item.Attempts != 1 {
+		t.Fatalf("revived = %+v", item)
+	}
+}

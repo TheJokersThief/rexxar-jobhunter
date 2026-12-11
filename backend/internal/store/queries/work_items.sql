@@ -42,3 +42,8 @@ WHERE id = sqlc.arg(id) AND status = 'dead';
 
 -- name: GetWorkItem :one
 SELECT * FROM work_items WHERE id = sqlc.arg(id);
+
+-- name: HastenWorkItem :execrows
+UPDATE work_items
+SET run_after = sqlc.arg(run_after)
+WHERE dedupe_key = sqlc.arg(dedupe_key) AND status = 'queued' AND run_after > sqlc.arg(run_after);

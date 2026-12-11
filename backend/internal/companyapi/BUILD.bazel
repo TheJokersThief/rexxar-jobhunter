@@ -27,6 +27,7 @@ go_test(
     name = "companyapi_test",
     srcs = [
         "companyapi_test.go",
+        "poll_test.go",
         "seed_test.go",
         "teamtailor_test.go",
     ],

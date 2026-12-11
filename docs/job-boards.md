@@ -11,6 +11,17 @@ The server reads the job boards of Greenhouse, Ashby, Lever, Personio, Workable,
 3. Select **Preview**. The server reads the board and shows what it found.
 4. Select **Confirm and add**.
 
+### Poll a Company now
+
+The server polls each Company at intervals. To read the job boards before the next Poll:
+
+1. Select **Companies**.
+2. Select **Poll now** in the row of an enabled Company, or **Poll all now** for all enabled Companies.
+
+The screen tells you how many Polls it queued. A Poll that is already due or running is not queued again. A Poll that waits for a later time runs now. **Poll all now** starts the Polls over 3 minutes. The **Poll status** column shows each result.
+
+An [AI client](operations.md#connect-an-ai-client-mcp) can do the same with the `poll_company` and `poll_all_companies` tools.
+
 ### Stop following a Company
 
 On the Companies screen, clear **Enabled**. The server keeps its history and does not read the board.

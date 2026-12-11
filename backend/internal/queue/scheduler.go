@@ -77,8 +77,23 @@ func EnqueuePoll(ctx context.Context, s *store.Store, companyID int64, runAfter,
 	return enqueuePoll(ctx, s, companyID, runAfter, now, now)
 }
 
+// PollNow makes the poll item of one Company due at runAfter. It adds one,
+// revives a dead one, or brings a queued one forward. It reports false when the
+// open item already runs that soon, or is leased.
+func PollNow(ctx context.Context, s *store.Store, companyID int64, runAfter, now time.Time) (bool, error) {
+	// The run_after of a dead item can be its next retry time, which is still to
+	// come. The user does not wait for it.
+	id, err := enqueuePoll(ctx, s, companyID, runAfter, now, now.AddDate(1, 0, 0))
+	if err != nil || id != 0 {
+		return id != 0, err
+	}
+	return s.HastenWorkItem(ctx, pollKey(companyID), runAfter)
+}
+
+func pollKey(companyID int64) string { return fmt.Sprintf("poll:%d", companyID) }
+
 func enqueuePoll(ctx context.Context, s *store.Store, companyID int64, runAfter, now, deadBefore time.Time) (int64, error) {
-	key := fmt.Sprintf("poll:%d", companyID)
+	key := pollKey(companyID)
 	id, err := s.Enqueue(ctx, "poll", fmt.Sprintf(`{"company_id":%d}`, companyID), key, runAfter, now)
 	if err != nil || id != 0 {
 		return id, err
