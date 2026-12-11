@@ -2,6 +2,7 @@ import { Button, Checkbox, Group, NativeSelect, Text, Title } from "@mantine/cor
 import type { Ref } from "react";
 import { Filters } from "./Filters";
 import type { JobsUrl } from "./jobsUrl";
+import { ListCount } from "./ListCount";
 import type { JobActions } from "./useJobActions";
 import type { RuleSetChoice } from "./useRuleSetChoice";
 
@@ -92,11 +93,7 @@ export function TopBar(props: Props) {
   return (
     <Group gap="md" mb="sm">
       <Title order={2}>All Jobs</Title>
-      {total !== undefined && (
-        <Text size="sm" c="dimmed">
-          {total} jobs
-        </Text>
-      )}
+      {total !== undefined && <ListCount count={total} unit="jobs" />}
       <Filters>
         <RuleSetSelect choice={choice} actions={actions} />
         <ListControls url={props.url} />

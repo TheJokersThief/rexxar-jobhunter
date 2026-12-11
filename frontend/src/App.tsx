@@ -4,12 +4,12 @@ import { Link, Navigate, NavLink, Route, Routes } from "react-router";
 import { AssessRoute } from "./AssessPage";
 import { BackendStatus } from "./BackendStatus";
 import { ClustersRoute } from "./ClustersPage";
-import { ColorModeButton } from "./ColorModeButton";
 import { CompaniesPage } from "./CompaniesPage";
 import { InboxLink } from "./InboxLink";
 import { InboxRoute } from "./InboxPage";
 import { JobDetailPage } from "./JobDetailPage";
 import { JobsPage } from "./JobsPage";
+import { LookControl } from "./look";
 import { Mark } from "./marks";
 import { PipelinePage } from "./PipelinePage";
 import type { Draft } from "./RuleSetDrawer";
@@ -57,7 +57,7 @@ export function App() {
         </nav>
         <Group gap="sm" wrap="nowrap" className="header-end">
           <BackendStatus />
-          <ColorModeButton />
+          <LookControl />
         </Group>
       </header>
       <main className="main" id="main" tabIndex={-1}>

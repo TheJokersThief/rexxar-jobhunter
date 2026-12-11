@@ -1,8 +1,8 @@
 import { useMutation } from "@connectrpc/connect-query";
-import { Badge, Button, Text, Title } from "@mantine/core";
-import { severityColors } from "./format";
+import { Button, Text, Title } from "@mantine/core";
 import { type JobRedFlag, JobService } from "./gen/rexxar/job/v1/job_pb";
 import { MutationError } from "./MutationError";
+import { SeverityMark } from "./marks";
 import { useRefresh } from "./useRefresh";
 
 function FlagRow({ jobId, flag }: { jobId: bigint; flag: JobRedFlag }) {
@@ -15,10 +15,7 @@ function FlagRow({ jobId, flag }: { jobId: bigint; flag: JobRedFlag }) {
 
   return (
     <li>
-      <Badge component="strong" variant="light" color={severityColors[severity] ?? "gray"}>
-        {severity}
-      </Badge>
-      : {reason}{" "}
+      <SeverityMark component="strong" severity={severity} />: {reason}{" "}
       <Text component="q" c="dimmed" inherit>
         {evidence}
       </Text>{" "}

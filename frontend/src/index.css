@@ -98,6 +98,11 @@
 .header-end {
   margin-left: auto;
 }
+/* As high as the button beside it, so the header keeps its height. */
+.look select {
+  height: 28px;
+  min-height: 28px;
+}
 .main {
   padding: 8px 12px;
 }

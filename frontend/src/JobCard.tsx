@@ -1,11 +1,11 @@
 import { Anchor, Badge, Button, Group, Text, VisuallyHidden } from "@mantine/core";
 import { useContext } from "react";
 import { Link, useLocation } from "react-router";
-import { age, salary, severityColors, since, workModes } from "./format";
+import { age, salary, since, workModes } from "./format";
 import { type Job, RuleOutcome } from "./gen/rexxar/job/v1/job_pb";
 import { type Rule, RuleKind } from "./gen/rexxar/rules/v1/rules_pb";
 import { keepPlace } from "./listPlace";
-import { CompanyInitial, FitMark } from "./marks";
+import { CompanyInitial, FitMark, SeverityMark } from "./marks";
 import { openRow } from "./openRow";
 import { PostingLink } from "./PostingLink";
 import { RowsContext } from "./rowsContext";
@@ -198,13 +198,11 @@ function RedFlags({ flags }: { flags: Job["redFlags"] }) {
     <ul className="line plain-list" aria-label="Red Flags">
       {shown.map((flag) => (
         <li key={flag.id} className={`flag flag-${flag.severity}`}>
-          <Badge
+          <SeverityMark
+            severity={flag.severity}
             size="xs"
             variant={flag.severity === "warn" ? "outline" : "light"}
-            color={severityColors[flag.severity] ?? "gray"}
-          >
-            {flag.severity}
-          </Badge>
+          />
           <VisuallyHidden>:</VisuallyHidden> {flag.reason}
         </li>
       ))}
