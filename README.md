@@ -36,6 +36,7 @@ Set these with a flag or an environment variable. A variable overrides its flag.
 | `-backup-keep`        | `REXXAR_BACKUP_KEEP`        | `7`              | The number of backups of each kind to keep. The minimum is 1.                  |
 | `-per-host-limit`     | `REXXAR_PER_HOST_LIMIT`     | `1`              | The number of requests to one host at the same time, from 1 to 32.             |
 | `-poll-interval`      | `REXXAR_POLL_INTERVAL`      | `6h`             | The poll interval of a Company that has none. The minimum is `1m`.             |
+| `-seed-companies`     | `REXXAR_SEED_COMPANIES`     | `true`           | Adds the starting Companies. See [Starting Companies](#starting-companies).    |
 | `-embeddings`         | `REXXAR_EMBEDDINGS`         | `false`          | Enables embeddings. See [Embeddings](#embeddings).                             |
 | `-model-path`         | `REXXAR_MODEL_PATH`         |                  | The directory of the embedding model.                                          |
 | `-cluster-similarity` | `REXXAR_CLUSTER_SIMILARITY` | `0.8`            | The mean similarity that joins Jobs into a cluster, up to 1. Needs embeddings. |
@@ -62,6 +63,14 @@ Secrets have no flag. Set the variable, or set the variable with `_FILE` added t
 The first page is the **Inbox**. It shows the Open Jobs that are New and not ignored, with the best Score first. The navigation shows their number. A Job is New when it arrived after you last selected "I'm done for now". "Undo" takes this back. Without a saved Rule Set, a Job is New for 3 days.
 
 Select "☆ Shortlist" on a Job to keep it. The **Shortlist** also shows Jobs that are Closed or ignored. **All Jobs** shows every Job, with the Rule editor.
+
+## Starting Companies
+
+A server that has no Companies adds a list of approximately 230 Companies when it starts, so that you have Jobs to see. Their job boards are on Greenhouse, Ashby and Lever. The list is in [`seed.txt`](backend/internal/companyapi/seed.txt), and each release contains it. Disable the Companies that you do not want.
+
+If the server has one Company or more, also a disabled one, it does not add the list. To turn the list off, start the server with `-seed-companies=false` or `REXXAR_SEED_COMPANIES=false`.
+
+The server queues the first Polls over the first 10 minutes. The server sends one request at a time to each job board host (see `-per-host-limit`). Greenhouse needs one request for each Job, so the Jobs of those Companies take longer to be complete.
 
 ## Embeddings
 

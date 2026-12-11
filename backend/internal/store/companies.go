@@ -43,7 +43,11 @@ type NewCompany struct {
 // CreateCompany adds an enabled company. It returns ErrDuplicate when the
 // same ATS kind and slug already exist.
 func (s *Store) CreateCompany(ctx context.Context, c NewCompany) (Company, error) {
-	row, err := s.queries.CreateCompany(ctx, db.CreateCompanyParams{
+	return createCompany(ctx, s.queries, c)
+}
+
+func createCompany(ctx context.Context, q *db.Queries, c NewCompany) (Company, error) {
+	row, err := q.CreateCompany(ctx, db.CreateCompanyParams{
 		Name:      c.Name,
 		AtsKind:   string(c.ATSKind),
 		Slug:      c.Slug,
@@ -57,6 +61,34 @@ func (s *Store) CreateCompany(ctx context.Context, c NewCompany) (Company, error
 		return Company{}, fmt.Errorf("create company: %w", err)
 	}
 	return companyFromRow(row), nil
+}
+
+// SeedCompanies adds the companies, enabled, if there is no company yet, and
+// returns how many it added. On any error nothing is written.
+func (s *Store) SeedCompanies(ctx context.Context, companies []NewCompany) (int, error) {
+	tx, err := s.conn.BeginTx(ctx, nil)
+	if err != nil {
+		return 0, fmt.Errorf("seed companies: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	q := s.queries.WithTx(tx)
+
+	existing, err := q.ListCompanies(ctx)
+	if err != nil {
+		return 0, fmt.Errorf("seed companies: %w", err)
+	}
+	if len(existing) > 0 {
+		return 0, nil
+	}
+	for _, c := range companies {
+		if _, err := createCompany(ctx, q, c); err != nil {
+			return 0, fmt.Errorf("seed companies: %w", err)
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return 0, fmt.Errorf("seed companies: %w", err)
+	}
+	return len(companies), nil
 }
 
 // GetCompany returns ErrNotFound when the id is unknown.

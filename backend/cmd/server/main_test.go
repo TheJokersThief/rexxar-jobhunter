@@ -174,6 +174,8 @@ func TestBinaryNeedsTheToken(t *testing.T) {
 // start runs the server until the test ends, and returns its base URL.
 func start(t *testing.T, binary string, args ...string) string {
 	t.Helper()
+	// The Polls of the starting list would call the real job boards.
+	args = append([]string{"-seed-companies=false"}, args...)
 	cmd := exec.CommandContext(t.Context(), binary, args...) //nolint:gosec // The test names the binary.
 	output, err := cmd.StdoutPipe()
 	if err != nil {

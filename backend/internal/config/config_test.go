@@ -27,7 +27,7 @@ func TestDefaults(t *testing.T) {
 	}
 	want := config.Config{
 		Addr: "127.0.0.1:8080", DBPath: "rexxar.db", BackupDir: "backups", BackupKeep: 7,
-		PerHostLimit: 1, PollInterval: 6 * time.Hour,
+		PerHostLimit: 1, PollInterval: 6 * time.Hour, SeedCompanies: true,
 		ClusterSimilarity: 0.8, ClusterMinSize: 3, LLMRunCap: 20,
 	}
 	if got != want {
@@ -81,7 +81,7 @@ func TestOnlyTheSwitchTurnsMCPOn(t *testing.T) {
 
 var flags = []string{
 	"-addr", "127.0.0.1:1", "-db", "flag.db", "-backup-dir", "flag-backups", "-backup-keep", "3", "-per-host-limit", "2", "-poll-interval", "1h",
-	"-embeddings", "-model-path", "flag.onnx",
+	"-embeddings", "-model-path", "flag.onnx", "-seed-companies=false",
 	"-llm-provider", "openai", "-llm-model", "flag-model", "-llm-base-url", "http://flag.example",
 }
 
@@ -111,6 +111,7 @@ func TestEnvironmentOverridesFlags(t *testing.T) {
 		"REXXAR_POLL_INTERVAL":  "2h",
 		"REXXAR_EMBEDDINGS":     "false",
 		"REXXAR_MODEL_PATH":     "env.onnx",
+		"REXXAR_SEED_COMPANIES": "true",
 		"REXXAR_LLM_PROVIDER":   "anthropic",
 		"REXXAR_LLM_MODEL":      "env-model",
 		"REXXAR_LLM_BASE_URL":   "https://env.example/v1",
@@ -122,11 +123,32 @@ func TestEnvironmentOverridesFlags(t *testing.T) {
 	want := config.Config{
 		Addr: "0.0.0.0:2", DBPath: "env.db", BackupDir: "env-backups", BackupKeep: 4, PerHostLimit: 3, PollInterval: 2 * time.Hour,
 		ModelPath:         "env.onnx",
+		SeedCompanies:     true,
 		ClusterSimilarity: 0.8, ClusterMinSize: 3, LLMRunCap: 9,
 		LLMProvider: "anthropic", LLMModel: "env-model", LLMBaseURL: "https://env.example/v1",
 	}
 	if got != want {
 		t.Errorf("Load = %+v, want %+v", got, want)
+	}
+}
+
+func TestCompaniesAreSeededUnlessTurnedOff(t *testing.T) {
+	for name, got := range map[string]struct {
+		env  map[string]string
+		args []string
+		want bool
+	}{
+		"default":  {want: true},
+		"flag":     {args: []string{"-seed-companies=false"}},
+		"variable": {env: map[string]string{"REXXAR_SEED_COMPANIES": "false"}},
+	} {
+		c, err := load(got.env, got.args...)
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if c.SeedCompanies != got.want {
+			t.Errorf("%s: SeedCompanies = %v, want %v", name, c.SeedCompanies, got.want)
+		}
 	}
 }
 

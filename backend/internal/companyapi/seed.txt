@@ -1,0 +1,237 @@
+# The Companies that a server with none starts with. Each board was checked.
+# Each line is: ATS, slug of the job board, name.
+lever      15five                 15Five
+ashby      1password              1Password
+greenhouse acquia                 Acquia
+lever      activecampaign         ActiveCampaign
+ashby      airbyte                Airbyte
+ashby      airgarage              AirGarage
+greenhouse algolia                Algolia
+greenhouse alphasights            AlphaSights
+ashby      amplitude              Amplitude
+lever      angellist              AngelList
+lever      anomali                Anomali
+ashby      anyscale               Anyscale
+greenhouse apartmenttherapymedia  Apartment Therapy Media
+greenhouse appinio                Appinio
+ashby      aptible                Aptible
+lever      articulate             Articulate
+greenhouse asana                  Asana
+ashby      astronomer             Astronomer
+greenhouse auviknetworks          Auvik Networks
+greenhouse axios                  Axios
+ashby      baseten                Baseten
+lever      bazaarvoice            Bazaarvoice
+ashby      betterup               BetterUp
+greenhouse beyond                 Beyond
+greenhouse beyondtrust            BeyondTrust
+lever      bighealth              Big Health
+ashby      blacksmith             Blacksmith
+lever      bluecatnetworks        BlueCat
+lever      bounteous              Bounteous
+greenhouse braze                  Braze
+greenhouse bugcrowd               Bugcrowd
+greenhouse smartbear              BugSnag
+greenhouse buildkite              Buildkite
+greenhouse canonical              Canonical
+ashby      capchase               Capchase
+ashby      caremessage            CareMessage
+greenhouse chainguard             Chainguard
+lever      charitywater           charity: water
+ashby      checkly                Checkly
+ashby      chromatic              Chromatic
+greenhouse circleci               CircleCI
+greenhouse cityswift              CitySwift
+greenhouse civicactions           CivicActions
+ashby      clerk                  Clerk
+ashby      clickhouse             ClickHouse
+ashby      clickup                ClickUp
+greenhouse cloudflare             Cloudflare
+ashby      cloudzero              CloudZero
+greenhouse cockroachlabs          Cockroach Labs
+ashby      coder                  Coder
+ashby      coderabbit             CodeRabbit
+ashby      cognition              Cognition
+lever      collabora              Collabora
+greenhouse consensys              Consensys
+greenhouse contentful             Contentful
+greenhouse coreweave              CoreWeave
+greenhouse cortex                 Cortex
+lever      coupa                  Coupa
+greenhouse coursera               Coursera
+ashby      cribl                  Cribl
+ashby      crusoe                 Crusoe
+greenhouse customerio             Customer.io
+greenhouse cypressio              Cypress
+greenhouse dashlane               Dashlane
+greenhouse databricks             Databricks
+greenhouse datacamp               DataCamp
+greenhouse datadog                Datadog
+ashby      depot                  Depot
+greenhouse descope                Descope
+greenhouse digitalocean98         DigitalOcean
+greenhouse discord                Discord
+ashby      docker                 Docker
+ashby      doppler                Doppler
+greenhouse doximity               Doximity
+greenhouse dremio                 Dremio
+greenhouse dropbox                Dropbox
+greenhouse elastic                Elastic
+lever      emburse                Emburse
+greenhouse endorlabs              Endor Labs
+lever      envato-2               Envato
+ashby      envoy                  Envoy
+greenhouse epicgames              Epic Games
+greenhouse ergeon                 Ergeon
+greenhouse fastly                 Fastly
+greenhouse fingerprint            Fingerprint
+ashby      fireworks              Fireworks AI
+greenhouse fivetran               Fivetran
+greenhouse flipdish               Flipdish
+greenhouse generalassembly        General Assembly
+greenhouse gitlab                 GitLab
+greenhouse godaddy                GoDaddy
+greenhouse gradle                 Gradle
+greenhouse grafanalabs            Grafana Labs
+greenhouse greenhouse             Greenhouse
+greenhouse gremlin                Gremlin
+ashby      hackerone              HackerOne
+greenhouse harnessinc             Harness
+greenhouse hellofresh             HelloFresh
+ashby      helpscout              Help Scout
+ashby      hex                    Hex
+greenhouse honeycomb              Honeycomb
+ashby      hopper                 Hopper
+ashby      incident               incident.io
+ashby      infisical              Infisical
+ashby      instructure            Instructure
+greenhouse intercom               Intercom
+greenhouse jetbrains              Jetbrains
+lever      justwatch              JustWatch
+greenhouse keepersecurity         Keeper Security
+lever      kinsta                 Kinsta
+greenhouse klaviyo                Klaviyo
+greenhouse knowbe4                KnowBe4
+ashby      kong                   Kong
+greenhouse labelbox               Labelbox
+ashby      lambda                 Lambda
+greenhouse launchdarkly           LaunchDarkly
+greenhouse learnupon              LearnUpon
+ashby      lifen                  Lifen
+greenhouse lightrun               Lightrun
+ashby      lightspeedhq           Lightspeed
+ashby      linear                 Linear
+greenhouse liquibase              Liquibase
+ashby      litmus                 Litmus
+ashby      livekit                LiveKit
+ashby      localstack             LocalStack
+lever      logz                   Logz.io
+ashby      mapbox                 Mapbox
+ashby      materialize            Materialize
+greenhouse mattermost             Mattermost
+ashby      meridianlink           MeridianLink
+greenhouse metalab                MetaLab
+ashby      mintlify               Mintlify
+greenhouse mixpanel               Mixpanel
+ashby      modal                  Modal
+greenhouse modernhealth           Modern Health
+greenhouse mongodb                MongoDB
+lever      morningbrew            Morning Brew
+ashby      motherduck             MotherDuck
+greenhouse mozilla                Mozilla
+greenhouse muckrack               Muck Rack
+ashby      mux                    Mux
+ashby      n8n                    n8n
+greenhouse nearform               Nearform
+ashby      nerdwallet             NerdWallet
+greenhouse netlify                Netlify
+greenhouse netskope               Netskope
+greenhouse newrelic               New Relic
+ashby      notion                 Notion
+greenhouse octopusdeploy          Octopus Deploy
+greenhouse oddball                Oddball
+greenhouse opentable              OpenTable
+ashby      opslevel               OpsLevel
+greenhouse orcasecurity           Orca Security
+greenhouse pagerduty              PagerDuty
+greenhouse pandadoc               PandaDoc
+ashby      pinecone               Pinecone
+greenhouse pinterest              Pinterest
+greenhouse planetscale            PlanetScale
+greenhouse platformsh             Platform.sh
+greenhouse poppulo                Poppulo
+ashby      posthog                PostHog
+ashby      prefect                Prefect
+greenhouse raft                   Raft
+ashby      railway                Railway
+ashby      rasa                   Rasa
+ashby      redis                  Redis
+lever      redoxengine            Redox
+ashby      render                 Render
+greenhouse renttherunway          Rent the Runway
+ashby      replit                 Replit
+ashby      resend                 Resend
+ashby      runpod                 RunPod
+ashby      sanity                 Sanity
+greenhouse saucelabs              Sauce Labs
+lever      scaleway               Scaleway
+greenhouse seatgeek               SeatGeek
+ashby      semgrep                Semgrep
+ashby      sentry                 Sentry
+ashby      signoz                 SigNoz
+greenhouse singlestore            SingleStore
+ashby      snyk                   Snyk
+ashby      socket                 Socket
+lever      sonatype               Sonatype
+greenhouse soundcloud71           SoundCloud
+greenhouse sourcegraph91          Sourcegraph
+ashby      speakeasy              Speakeasy
+ashby      spruce                 Spruce
+greenhouse squarespace            Squarespace
+greenhouse stackblitz             StackBlitz
+greenhouse starburst              Starburst
+ashby      stickermule            Sticker Mule
+greenhouse stitchfix              Stitch Fix
+greenhouse streamnative           StreamNative
+greenhouse stripe                 Stripe
+ashby      supabase               Supabase
+ashby      surveymonkey           SurveyMonkey
+lever      swapcard               Swapcard
+lever      sysdig                 Sysdig
+greenhouse tailscale              Tailscale
+greenhouse tanium                 Tanium
+lever      teamsnap               TeamSnap
+ashby      goteleport             Teleport
+ashby      temporal               Temporal
+greenhouse thorn                  Thorn
+ashby      thoughtworks           Thoughtworks
+ashby      thumbtack              Thumbtack
+greenhouse tigera                 Tigera
+greenhouse tines                  Tines
+greenhouse toast                  Toast
+greenhouse togetherai             Together AI
+greenhouse togetherwork           Togetherwork
+lever      toptal                 Toptal
+greenhouse tripadvisor            Tripadvisor
+greenhouse trivago                trivago
+greenhouse trustpilot             Trustpilot
+greenhouse twilio                 Twilio
+lever      twingate               Twingate
+greenhouse twitch                 Twitch
+greenhouse udacity                Udacity
+greenhouse upbound                Upbound
+ashby      vantage                Vantage
+greenhouse vercel                 Vercel
+ashby      virtahealth            Virta Health
+greenhouse voxmedia               Vox Media
+ashby      vultr                  Vultr
+ashby      wayflyer               Wayflyer
+ashby      weaviate               Weaviate
+greenhouse wikimedia              Wikimedia
+greenhouse wizinc                 Wiz
+ashby      workos                 WorkOS
+greenhouse xapo61                 Xapo
+greenhouse yugabyte               Yugabyte
+ashby      zapier                 Zapier
+lever      zerotier               ZeroTier
+lever      zilliz                 Zilliz

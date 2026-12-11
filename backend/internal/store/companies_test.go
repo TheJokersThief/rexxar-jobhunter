@@ -113,3 +113,33 @@ func TestSetCompanyMissing(t *testing.T) {
 		t.Errorf("SetCompanyMaturity(999) error = %v, want ErrNotFound", err)
 	}
 }
+
+func TestSeedCompaniesOnlyFillsAnEmptyList(t *testing.T) {
+	s := openTestStore(t)
+	list := []store.NewCompany{
+		{Name: "One", ATSKind: store.Greenhouse, Slug: "one"},
+		{Name: "Two", ATSKind: store.Lever, Slug: "two"},
+	}
+	for i, want := range []int{2, 0} {
+		n, err := s.SeedCompanies(t.Context(), list)
+		if err != nil || n != want {
+			t.Fatalf("call %d: SeedCompanies = %d, %v, want %d", i, n, err, want)
+		}
+	}
+	got, err := s.ListCompanies(t.Context())
+	if err != nil || len(got) != 2 || !got[0].Enabled {
+		t.Errorf("ListCompanies = %+v, %v, want two enabled", got, err)
+	}
+}
+
+func TestSeedCompaniesAddsAllOrNone(t *testing.T) {
+	s := openTestStore(t)
+	c := store.NewCompany{Name: "One", ATSKind: store.Greenhouse, Slug: "one"}
+	if _, err := s.SeedCompanies(t.Context(), []store.NewCompany{c, c}); !errors.Is(err, store.ErrDuplicate) {
+		t.Fatalf("SeedCompanies = %v, want ErrDuplicate", err)
+	}
+	got, err := s.ListCompanies(t.Context())
+	if err != nil || len(got) != 0 {
+		t.Errorf("ListCompanies = %+v, %v, want none", got, err)
+	}
+}

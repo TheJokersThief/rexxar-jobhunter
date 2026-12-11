@@ -37,6 +37,8 @@ type Config struct {
 	PollInterval time.Duration
 	Embeddings   bool
 	ModelPath    string
+	// SeedCompanies adds the starting list when there are no Companies.
+	SeedCompanies bool
 	// MCP serves the Model Context Protocol at /mcp.
 	MCP bool
 	// ClusterSimilarity and ClusterMinSize cut the clusters of similar Jobs.
@@ -68,6 +70,7 @@ func Load(args []string, lookup func(string) (string, bool), output io.Writer) (
 	flags.IntVar(&c.PerHostLimit, "per-host-limit", 1, "requests to one host at the same time")
 	flags.DurationVar(&c.PollInterval, "poll-interval", 6*time.Hour, "poll interval of a Company that has none")
 	flags.BoolVar(&c.Embeddings, "embeddings", false, "turn on embeddings (off by default); the first start downloads the model (about 135 MB)")
+	flags.BoolVar(&c.SeedCompanies, "seed-companies", true, "add the starting list of Companies when there are none")
 	flags.StringVar(&c.ModelPath, "model-path", "", `directory of the embedding model (default "models/bge-small-en-v1.5" next to the database)`)
 	flags.BoolVar(&c.MCP, "mcp", false, "serve MCP at /mcp (off by default)")
 	flags.Float64Var(&c.ClusterSimilarity, "cluster-similarity", 0.8, "mean similarity that joins Jobs into a cluster, above 0 and up to 1 (needs embeddings)")
