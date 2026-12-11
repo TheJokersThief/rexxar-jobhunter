@@ -43,8 +43,8 @@ func TestSeedNeverHasPalantir(t *testing.T) {
 func TestSeedFillsAnEmptyServer(t *testing.T) {
 	db := openStore(t)
 	companies := seeded(t, db)
-	if len(companies) != 236 {
-		t.Fatalf("%d Companies, want 236", len(companies))
+	if len(companies) != 237 {
+		t.Fatalf("%d Companies, want 237", len(companies))
 	}
 	// These names are written this way by their owners.
 	lowercase := map[string]bool{"charity: water": true, "incident.io": true, "n8n": true, "trivago": true}
@@ -69,8 +69,8 @@ func TestSeedFillsAnEmptyServer(t *testing.T) {
 	if err != nil || stats.Depth != 0 {
 		t.Errorf("queue depth = %d, %v, want 0", stats.Depth, err)
 	}
-	if again := seeded(t, db); len(again) != 236 {
-		t.Errorf("%d Companies after a second start, want 236", len(again))
+	if again := seeded(t, db); len(again) != 237 {
+		t.Errorf("%d Companies after a second start, want 237", len(again))
 	}
 }
 
