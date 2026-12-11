@@ -146,8 +146,6 @@ For the Anthropic API, you need an API key:
 REXXAR_LLM_API_KEY_FILE=/path/to/key rexxar-server -llm-provider anthropic -llm-model claude-opus-5-5
 ```
 
-Do not use a token from `claude setup-token`. It is a Claude subscription credential for Claude Code, and Anthropic does not allow other apps to use it. See [Legal and compliance](https://code.claude.com/docs/en/legal-and-compliance). Rexxar also sends the value as an API key, so the token does not work.
-
 Use a model that supports structured outputs. For some models, the API can use a different model if the first one refuses a request. Each Assessment shows the model that gave the answer.
 
 For an OpenAI-compatible API, set the base URL. This example uses a local [Ollama](https://ollama.com/) model, and no data leaves your computer:
