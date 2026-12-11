@@ -145,9 +145,20 @@ const click = (name: string) => fireEvent.click(button(name));
 const type = (label: string | RegExp, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
-async function openEditor() {
+async function openCollapsed() {
   await screen.findByRole("article");
   click("Edit rules");
+}
+
+const toggles = () =>
+  within(screen.getByRole("list", { name: "Rules" })).queryAllByRole<HTMLButtonElement>("button", {
+    expanded: false,
+  });
+
+// Opens the editor with every Rule expanded.
+async function openEditor() {
+  await openCollapsed();
+  for (const toggle of toggles()) fireEvent.click(toggle);
 }
 
 // The Rules of the last request that previewed an unsaved definition.
@@ -574,4 +585,120 @@ test("shows why a broken Rule Set cannot be deleted while the editor is open", a
   click("Delete Rule Set");
 
   await screen.findByText(/cannot delete/);
+});
+
+// Not the Remove button of the same Rule.
+const summary = (name: RegExp) =>
+  screen
+    .getAllByRole<HTMLButtonElement>("button", { name })
+    .find((found) => found.hasAttribute("aria-expanded")) as HTMLButtonElement;
+const expanded = (name: RegExp) => summary(name).getAttribute("aria-expanded");
+
+test("shows each saved Rule as one line that expands and collapses", async () => {
+  const rules = [weight(20, "staff"), weight(-5, "sales")];
+  renderApp({ sets: [ruleSet(1n, "Main", rules, { isDefault: true })] });
+  await openCollapsed();
+
+  expect(toggles().map((toggle) => toggle.textContent)).toEqual([
+    '+20  title has "staff"',
+    '-5  title has "sales"',
+  ]);
+  expect(screen.queryByLabelText("Weight")).toBeNull();
+  fireEvent.click(summary(/staff/));
+  fireEvent.click(summary(/sales/));
+  expect(screen.getAllByLabelText("Weight")).toHaveLength(2);
+
+  fireEvent.change(screen.getAllByLabelText("Weight")[0] as HTMLElement, {
+    target: { value: "35" },
+  });
+  fireEvent.click(summary(/staff/));
+  expect(expanded(/staff/)).toBe("false");
+  expect(summary(/staff/).textContent).toBe('+35  title has "staff"');
+  fireEvent.click(summary(/staff/));
+  expect(screen.getAllByLabelText<HTMLInputElement>("Weight")[0]?.value).toBe("35");
+});
+
+test("names a Rule, and uses the name in the editor", async () => {
+  const { calls, requests } = renderApp();
+  await openEditor();
+  const sent = requests.length;
+
+  type("Rule name (optional)", " Seniority ");
+
+  expect(summary(/Seniority/).textContent).toBe('+20 Seniority title has "staff"');
+  expect(button("Remove Rule: Seniority")).toBeDefined();
+  // A name changes no match, so there is nothing to preview.
+  await new Promise((resolve) => setTimeout(resolve, 600));
+  expect(requests.length).toBe(sent);
+  click("Save");
+  await waitFor(() => expect(calls.update).toMatchObject([{ rules: [{ name: "Seniority" }] }]));
+});
+
+test("keeps the page when only the name of a Rule changes", async () => {
+  renderApp({ path: "/jobs?rules=1&page=t2" });
+  await openEditor();
+
+  type("Rule name (optional)", "Seniority");
+
+  expect(location).toBe("?rules=1&page=t2");
+});
+
+test("names the Rule in the match chips", async () => {
+  renderApp({
+    sets: [
+      ruleSet(1n, "Main", [{ ...weight(20, "staff"), name: "Seniority" }], { isDefault: true }),
+    ],
+    listJobs: () => ({
+      ruleSetId: 1n,
+      jobs: [{ id: 1n, matches: [{ outcome: RuleOutcome.MATCHED, applied: true, points: 20 }] }],
+    }),
+  });
+
+  const chips = await screen.findByRole("list", { name: "Rule matches" });
+  expect(chips.textContent).toBe("+20 Seniority");
+});
+
+test("opens a new Rule, and never hides a Rule with an error", async () => {
+  renderApp();
+  await openCollapsed();
+  click("Add Rule");
+  const added = () => summary(/title (Rule|has "go")/);
+  expect(added().getAttribute("aria-expanded")).toBe("true");
+
+  fireEvent.click(added());
+  expect(added().getAttribute("aria-expanded")).toBe("true");
+  expect(screen.getByText("Enter a title word.")).toBeDefined();
+
+  // A fix keeps the Rule open, and then the user can collapse it.
+  type(/Title words/, "go");
+  expect(added().getAttribute("aria-expanded")).toBe("true");
+  fireEvent.click(added());
+  expect(added().getAttribute("aria-expanded")).toBe("false");
+});
+
+const handle = () => screen.getByRole("separator", { name: "Width of the Rule Set editor" });
+const width = () => handle().getAttribute("aria-valuenow");
+
+test("resizes the drawer with the keyboard and remembers the width", async () => {
+  localStorage.clear();
+  renderApp();
+  await openCollapsed();
+  expect(width()).toBe("420");
+
+  fireEvent.keyDown(handle(), { key: "ArrowLeft" });
+  expect(width()).toBe("436");
+  fireEvent.keyDown(handle(), { key: "Home" });
+  fireEvent.keyDown(handle(), { key: "ArrowRight" });
+  expect(width()).toBe(handle().getAttribute("aria-valuemin"));
+  fireEvent.keyDown(handle(), { key: "End" });
+  const widest = width();
+  expect(widest).toBe(handle().getAttribute("aria-valuemax"));
+
+  click("Close");
+  click("Edit rules");
+  expect(width()).toBe(widest);
+  expect(screen.getByRole("complementary").style.getPropertyValue("--drawer-width")).toBe(
+    `${widest}px`,
+  );
+  localStorage.clear();
 });

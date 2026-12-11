@@ -55,6 +55,9 @@ func Validate(set *rulesv1.RuleSet) error {
 	}
 	for i, rule := range set.GetRules() {
 		if err := validateRule(rule); err != nil {
+			if name := rule.GetName(); name != "" {
+				return fmt.Errorf("rule %d (%q): %w", i+1, name, err)
+			}
 			return fmt.Errorf("rule %d: %w", i+1, err)
 		}
 	}
@@ -62,6 +65,9 @@ func Validate(set *rulesv1.RuleSet) error {
 }
 
 func validateRule(rule *rulesv1.Rule) error {
+	if name := rule.GetName(); name != strings.TrimSpace(name) || len(name) > maxNameLength {
+		return fmt.Errorf("a name has no space at its ends and at most %d bytes", maxNameLength)
+	}
 	switch rule.GetKind() {
 	case rulesv1.RuleKind_RULE_KIND_REQUIRE, rulesv1.RuleKind_RULE_KIND_EXCLUDE:
 		if rule.GetWeight() != 0 {

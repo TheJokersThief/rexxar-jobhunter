@@ -36,7 +36,7 @@ export function WhyScore({ job, rules }: { job: Job; rules: Rule[] }) {
               <span className="visually-hidden">{word}: </span>
               <span>
                 {kinds[rule.kind]}
-                {describe(rule)}
+                {rule.name ? `${rule.name} (${describe(rule)})` : describe(rule)}
               </span>
               <span className="points">
                 {rule.kind === RuleKind.WEIGHT ? signed(match.points) : ""}

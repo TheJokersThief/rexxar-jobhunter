@@ -83,6 +83,7 @@ test("without embeddings, a saved similarity Rule stays and says why it is idle"
   await screen.findByRole("link", { name: "Engineer" });
   await loaded();
   fireEvent.click(screen.getByRole("button", { name: "Edit rules" }));
+  fireEvent.click(screen.getByRole("button", { name: /similar to shortlisted/ }));
 
   expect(await screen.findByText(/Embeddings are off/)).toBeDefined();
   expect(screen.getByLabelText<HTMLSelectElement>("Type").value).toBe("similarToStarred");

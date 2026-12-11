@@ -9,7 +9,7 @@ import { CompanyInitial, FitMark } from "./marks";
 import { openRow } from "./openRow";
 import { PostingLink } from "./PostingLink";
 import { RowsContext } from "./rowsContext";
-import { describe } from "./ruleDraft";
+import { describe, ruleName } from "./ruleDraft";
 import { ScoreMark } from "./ScoreMark";
 import { StarButton } from "./StarButton";
 import { useSwipe } from "./useSwipe";
@@ -160,15 +160,17 @@ function RuleMatches({ job, rules }: Pick<Props, "job" | "rules">) {
     if (rule?.kind !== RuleKind.WEIGHT || (!unknown && match.points === 0)) return [];
     const points = match.points > 0 ? `+${match.points}` : String(match.points);
     const text = match.points
-      ? `${points} ${describe(rule)}${unknown ? " ?" : ""}`
-      : `? ${describe(rule)}`;
-    return [{ i, unknown, text }];
+      ? `${points} ${ruleName(rule)}${unknown ? " ?" : ""}`
+      : `? ${ruleName(rule)}`;
+    // A named chip still tells what the Rule matches.
+    const help = [rule.name && describe(rule), unknown && "Unknown: the Job lacks the data"];
+    return [{ i, unknown, text, help: help.filter(Boolean).join(". ") || undefined }];
   });
 
   if (chips.length === 0) return null;
   return (
     <ul className="line plain-list" aria-label="Rule matches">
-      {chips.map(({ i, unknown, text }) => (
+      {chips.map(({ i, unknown, text, help }) => (
         <Badge
           key={i}
           component="li"
@@ -178,7 +180,7 @@ function RuleMatches({ job, rules }: Pick<Props, "job" | "rules">) {
           color="gray"
           tt="none"
           fw={500}
-          title={unknown ? "Unknown: the Job lacks the data" : undefined}
+          title={help}
         >
           {text}
         </Badge>

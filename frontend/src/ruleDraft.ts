@@ -22,6 +22,8 @@ export type RuleType =
 export interface DraftRule {
   // Identifies the input row of the Rule. It is not part of the Rule.
   id: string;
+  // Empty for a Rule without a name.
+  name: string;
   kind: RuleKind;
   type: RuleType;
   includeUnknown: boolean;
@@ -74,6 +76,7 @@ export function newRule(): DraftRule {
   lastId += 1;
   return {
     id: `new-${lastId}`,
+    name: "",
     kind: RuleKind.WEIGHT,
     type: "title",
     includeUnknown: false,
@@ -98,6 +101,7 @@ export function newRule(): DraftRule {
 
 export function toDraft(rule: Rule): DraftRule {
   const draft = newRule();
+  draft.name = rule.name;
   draft.kind = rule.kind;
   draft.includeUnknown = rule.includeUnknown;
   if (rule.kind === RuleKind.WEIGHT) draft.weight = String(rule.weight);
@@ -239,13 +243,35 @@ export function toRule(draft: DraftRule): Rule | string {
       return "Enter a weight: a whole number that is not 0.";
     }
   }
+  const name = draft.name.trim();
+  if (bytes(name) > 100) return "The Rule name is too long.";
   const criterion = criteria[draft.type](draft);
   if (typeof criterion === "string") return criterion;
   const { kind, includeUnknown } = draft;
-  return create(RuleSchema, { kind, includeUnknown, weight, criterion });
+  return create(RuleSchema, { name, kind, includeUnknown, weight, criterion });
 }
 
-// A short text of the criterion, for a match chip.
+// What the app calls a Rule: its name, else what it matches.
+export const ruleName = (rule: Rule) => rule.name || describe(rule);
+
+const typeNames: Record<RuleType, string> = {
+  age: "age",
+  location: "location",
+  title: "title",
+  salary: "salary",
+  category: "category",
+  redFlag: "red flag",
+  similarToStarred: "similarity",
+};
+
+// What a Rule in the editor matches. A Rule that is not complete has only a type.
+export function describeDraft(draft: DraftRule): string {
+  // The weight and the name do not change what a Rule matches.
+  const rule = toRule({ ...draft, name: "", weight: "1" });
+  return typeof rule === "string" ? `incomplete ${typeNames[draft.type]} Rule` : describe(rule);
+}
+
+// A short text of the criterion.
 export function describe({ criterion }: Rule): string {
   switch (criterion.case) {
     case "age":

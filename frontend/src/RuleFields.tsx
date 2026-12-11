@@ -15,7 +15,7 @@ import {
   type RedFlagSeverity,
   RuleKind,
 } from "./gen/rexxar/rules/v1/rules_pb";
-import { type DraftRule, dimensions, type RuleType, severities } from "./ruleDraft";
+import { type DraftRule, describeDraft, dimensions, type RuleType, severities } from "./ruleDraft";
 import { useEmbeddings } from "./useEmbeddings";
 
 const unknownHelp: Partial<Record<RuleKind, string>> = {
@@ -25,22 +25,31 @@ const unknownHelp: Partial<Record<RuleKind, string>> = {
 };
 
 type Props = {
-  number: number;
+  // What the app calls the Rule.
+  label: string;
   rule: DraftRule;
   error: string | undefined;
   onChange: (rule: DraftRule) => void;
   onRemove: () => void;
 };
 
-export function RuleFields({ number, rule, error, onChange, onRemove }: Props) {
+export function RuleFields({ label, rule, error, onChange, onRemove }: Props) {
   const id = useId();
   const set = (fields: Partial<DraftRule>) => onChange({ ...rule, ...fields });
   const embeddings = useEmbeddings();
   const similarity = rule.type === "similarToStarred";
 
   return (
-    <Fieldset legend={`Rule ${number}`} p="sm" aria-describedby={error ? `${id}-error` : undefined}>
+    <Fieldset aria-label={label} p="sm" aria-describedby={error ? `${id}-error` : undefined}>
       <Stack gap="sm" align="start">
+        <TextInput
+          w="100%"
+          label="Rule name (optional)"
+          placeholder={describeDraft(rule)}
+          maxLength={100}
+          value={rule.name}
+          onChange={(e) => set({ name: e.currentTarget.value })}
+        />
         <Group gap="xs" align="end">
           <NativeSelect
             w={84}
@@ -83,7 +92,7 @@ export function RuleFields({ number, rule, error, onChange, onRemove }: Props) {
             mb={3}
             variant="subtle"
             color="gray"
-            aria-label={`Remove Rule ${number}`}
+            aria-label={`Remove Rule: ${label}`}
             onClick={onRemove}
           >
             Remove

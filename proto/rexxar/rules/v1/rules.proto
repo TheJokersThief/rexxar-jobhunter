@@ -27,6 +27,8 @@ message Rule {
     RedFlagCriterion red_flag = 9;
     SimilarityCriterion similar_to_starred = 10;
   }
+  // An optional name that the user gives the Rule. It changes no match.
+  string name = 11;
 }
 
 enum RuleKind {

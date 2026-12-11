@@ -132,6 +132,18 @@ func TestCreatedRuleSetIsListed(t *testing.T) {
 	}
 }
 
+func TestACreatedRuleKeepsItsName(t *testing.T) {
+	_, _, session := serve(t)
+	text, failed := call(t, session, "create_rule_set", map[string]any{
+		"rule_set": map[string]any{"name": "remote", "schema_version": 1, "rules": []any{map[string]any{
+			"kind": "RULE_KIND_REQUIRE", "name": "Fresh", "age": map[string]any{"max_days": 7},
+		}}},
+	})
+	if failed || !strings.Contains(text, `"Fresh"`) {
+		t.Errorf("create_rule_set = %s", text)
+	}
+}
+
 func TestInvalidRuleSetGivesTheMessageOfTheClient(t *testing.T) {
 	server, _, session := serve(t)
 	client := rulesetv1connect.NewRuleSetServiceClient(server.Client(), server.URL)

@@ -261,14 +261,75 @@
   min-width: 0;
 }
 .drawer {
-  width: 420px;
+  display: flex;
+  flex: none;
+  width: var(--drawer-width, 420px);
+  /* A window that got narrower keeps room for the list. */
+  max-width: 60vw;
   position: sticky;
   top: 8px;
   max-height: calc(100vh - 16px);
-  overflow-y: auto;
   border-left: 1px solid var(--mantine-color-default-border);
+}
+.drawer-body {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
   /* Room for the focus ring, which the scroll container would clip. */
-  padding: 2px 4px 2px 12px;
+  padding: 2px 4px 2px 6px;
+}
+.resizer {
+  flex: none;
+  width: 8px;
+  border-radius: var(--mantine-radius-sm);
+  cursor: col-resize;
+  touch-action: none;
+}
+.resizer:hover,
+.resizer:active {
+  background: var(--mantine-color-default-border);
+}
+.rules > li.rule {
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+.rules {
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+.rule-summary {
+  display: flex;
+  width: 100%;
+  min-height: 32px;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  color: var(--mantine-color-text);
+  font: inherit;
+  font-size: var(--mantine-font-size-sm);
+  text-align: left;
+  cursor: pointer;
+}
+.rule-summary:hover {
+  background: var(--mantine-color-default-hover);
+}
+.rule-summary svg {
+  flex: none;
+}
+.rule-summary[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+.rule-line {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rule-line {
+  word-spacing: 2px;
+}
+.rule-line.invalid {
+  color: var(--mantine-color-red-text);
 }
 .rule-sets > * {
   padding: 6px 0;
@@ -286,11 +347,21 @@
   .drawer {
     order: -1;
     width: 100%;
+    max-width: none;
     position: static;
     max-height: none;
     border-left: 0;
     border-bottom: 1px solid var(--mantine-color-default-border);
+  }
+  .drawer-body {
+    overflow-y: visible;
     padding: 0 0 8px;
+  }
+  .resizer {
+    display: none;
+  }
+  .rule-summary {
+    min-height: 44px;
   }
 }
 

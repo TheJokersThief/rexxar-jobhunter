@@ -260,7 +260,9 @@ type Rule struct {
 	//	*Rule_Category
 	//	*Rule_RedFlag
 	//	*Rule_SimilarToStarred
-	Criterion     isRule_Criterion `protobuf_oneof:"criterion"`
+	Criterion isRule_Criterion `protobuf_oneof:"criterion"`
+	// An optional name that the user gives the Rule. It changes no match.
+	Name          string `protobuf:"bytes,11,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -384,6 +386,13 @@ func (x *Rule) GetSimilarToStarred() *SimilarityCriterion {
 		}
 	}
 	return nil
+}
+
+func (x *Rule) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
 }
 
 type isRule_Criterion interface {
@@ -857,7 +866,7 @@ const file_rexxar_rules_v1_rules_proto_rawDesc = "" +
 	"\aRuleSet\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12%\n" +
 	"\x0eschema_version\x18\x02 \x01(\x05R\rschemaVersion\x12+\n" +
-	"\x05rules\x18\x03 \x03(\v2\x15.rexxar.rules.v1.RuleR\x05rules\"\xc5\x04\n" +
+	"\x05rules\x18\x03 \x03(\v2\x15.rexxar.rules.v1.RuleR\x05rules\"\xd9\x04\n" +
 	"\x04Rule\x12-\n" +
 	"\x04kind\x18\x01 \x01(\x0e2\x19.rexxar.rules.v1.RuleKindR\x04kind\x12'\n" +
 	"\x0finclude_unknown\x18\x02 \x01(\bR\x0eincludeUnknown\x12\x16\n" +
@@ -869,7 +878,8 @@ const file_rexxar_rules_v1_rules_proto_rawDesc = "" +
 	"\bcategory\x18\b \x01(\v2\".rexxar.rules.v1.CategoryCriterionH\x00R\bcategory\x12>\n" +
 	"\bred_flag\x18\t \x01(\v2!.rexxar.rules.v1.RedFlagCriterionH\x00R\aredFlag\x12T\n" +
 	"\x12similar_to_starred\x18\n" +
-	" \x01(\v2$.rexxar.rules.v1.SimilarityCriterionH\x00R\x10similarToStarredB\v\n" +
+	" \x01(\v2$.rexxar.rules.v1.SimilarityCriterionH\x00R\x10similarToStarred\x12\x12\n" +
+	"\x04name\x18\v \x01(\tR\x04nameB\v\n" +
 	"\tcriterion\"<\n" +
 	"\x13SimilarityCriterion\x12%\n" +
 	"\x0emin_similarity\x18\x01 \x01(\x01R\rminSimilarity\")\n" +

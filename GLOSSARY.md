@@ -37,7 +37,7 @@ A warning raised on a Job, with a reason and the evidence text. A Job has zero o
 _Avoid_: Warning, Concern
 
 **Rule**:
-One deterministic test or weighted criterion on a Job, such as age, location, title contains, salary listed, or Category.
+One deterministic test or weighted criterion on a Job, such as age, location, title contains, salary listed, or Category. It can have a name.
 _Avoid_: Filter, Condition
 
 **Rule Set**:

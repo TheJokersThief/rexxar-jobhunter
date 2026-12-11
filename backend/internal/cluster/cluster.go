@@ -189,8 +189,8 @@ func (s *Service) set(snapshot *Snapshot) {
 	s.snapshot = snapshot
 }
 
-// ruleSet identifies the Rules of the default Rule Set. Its name does not
-// change the result, so it is not part of that.
+// ruleSet identifies the Rules of the default Rule Set. Its name and the names
+// of the Rules do not change the result, so they are not part of that.
 func (s *Service) ruleSet(ctx context.Context) (key string, broken bool, err error) {
 	saved, err := s.Store.GetDefaultRuleSet(ctx)
 	switch {
@@ -201,7 +201,13 @@ func (s *Service) ruleSet(ctx context.Context) (key string, broken bool, err err
 	case err != nil:
 		return "", false, err
 	}
-	content, err := proto.MarshalOptions{Deterministic: true}.Marshal(&rulesv1.RuleSet{Rules: saved.RuleSet.GetRules()})
+	unnamed := &rulesv1.RuleSet{}
+	for _, rule := range saved.RuleSet.GetRules() {
+		clone := proto.CloneOf(rule)
+		clone.Name = ""
+		unnamed.Rules = append(unnamed.Rules, clone)
+	}
+	content, err := proto.MarshalOptions{Deterministic: true}.Marshal(unnamed)
 	if err != nil {
 		return "", false, fmt.Errorf("encode rule set: %w", err)
 	}
