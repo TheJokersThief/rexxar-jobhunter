@@ -49,3 +49,20 @@ func TestSmartRecruiters(t *testing.T) {
 		t.Errorf("without detail: %+v %v", n, err)
 	}
 }
+
+func TestWorkday(t *testing.T) {
+	item := []byte(`{"title":"PM","externalPath":"/job/x/PM_R1","locationsText":"2 Locations"}`)
+	n, err := normalize.Workday(item, []byte(`{"jobDescription":"<p>Plan.</p>","location":"Remote, USA",
+		"additionalLocations":["Cork, Ireland"],"startDate":"2026-11-30","timeType":"Full time","remoteType":"Remote"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n.Title != "PM" || n.Description != "Plan." || rawLocations(n) != "Remote, USA; Cork, Ireland" ||
+		n.EmploymentType != "full_time" || n.BoardCreatedAt == nil || len(n.Candidates) != 1 {
+		t.Errorf("job = %+v", n)
+	}
+	// A count of locations is not a location.
+	if n, err = normalize.Workday(item, nil); err != nil || len(n.Locations) != 0 {
+		t.Errorf("without detail: %+v %v", n, err)
+	}
+}

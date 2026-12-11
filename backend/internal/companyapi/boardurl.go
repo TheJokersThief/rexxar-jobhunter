@@ -11,10 +11,10 @@ import (
 )
 
 var (
-	errBoardURL = errors.New("enter a Greenhouse, Lever, Ashby, Personio, Workable or SmartRecruiters " +
-		"job board address such as https://boards.greenhouse.io/acme, https://jobs.lever.co/acme, " +
-		"https://jobs.ashbyhq.com/acme, https://acme.jobs.personio.de, https://apply.workable.com/acme " +
-		"or https://jobs.smartrecruiters.com/acme")
+	errBoardURL = errors.New("enter a Greenhouse, Lever, Ashby, Personio, Workable, SmartRecruiters or " +
+		"Workday job board address such as https://boards.greenhouse.io/acme, https://jobs.lever.co/acme, " +
+		"https://jobs.ashbyhq.com/acme, https://acme.jobs.personio.de, https://apply.workable.com/acme, " +
+		"https://jobs.smartrecruiters.com/acme or https://acme.wd5.myworkdayjobs.com/Careers")
 
 	errBoardSlug = errors.New("choose an ATS and enter the slug of its job board, such as acme, " +
 		"or give an address, not both")
@@ -24,6 +24,8 @@ var (
 	// An Ashby name may also have single dots and spaces inside it. It cannot
 	// start or end with one, or have two together, so it is never a dot segment.
 	ashbyName = regexp.MustCompile(`^[A-Za-z0-9_-]+(?:[ .][A-Za-z0-9_-]+)*$`)
+	// The language part of a Workday address, such as en-US.
+	locale = regexp.MustCompile(`^[a-z]{2}-[A-Z]{2}$`)
 )
 
 type boardRef struct {
@@ -53,6 +55,10 @@ func parseBoardURL(raw string) (boardRef, error) {
 			}
 			return board, nil
 		}
+	}
+
+	if name, ok := strings.CutSuffix(host, ".myworkdayjobs.com"); ok {
+		return parseWorkdayURL(name, path)
 	}
 
 	var kind store.ATSKind
@@ -101,6 +107,22 @@ func parseBoardURL(raw string) (boardRef, error) {
 	return board, nil
 }
 
+// parseWorkdayURL reads the address of a careers site. name is the host without
+// its domain, such as "acme.wd5".
+func parseWorkdayURL(name, path string) (boardRef, error) {
+	tenant, host, _ := strings.Cut(name, ".")
+	parts := strings.Split(strings.TrimPrefix(path, "/"), "/")
+	if len(parts) == 2 && locale.MatchString(parts[0]) {
+		parts = parts[1:]
+	}
+	if len(parts) == 1 && !locale.MatchString(parts[0]) {
+		if board, ok := newBoard(store.Workday, tenant+"/"+host+"/"+parts[0], false); ok {
+			return board, nil
+		}
+	}
+	return boardRef{}, errBoardURL
+}
+
 // parseBoardSlug reads a board that the user typed as a kind and a slug.
 func parseBoardSlug(kind store.ATSKind, slug string) (boardRef, error) {
 	token, eu := strings.TrimSpace(slug), false
@@ -127,12 +149,20 @@ func newBoard(kind store.ATSKind, token string, eu bool) (boardRef, bool) {
 	case store.Workable, store.SmartRecruiters:
 		// Both ignore case, so one board must not make two Companies.
 		token, valid = strings.ToLower(token), ats.AccountSlug
+	case store.Workday:
+		// The tenant and the host are parts of a host name. The site is a path.
+		if parts := strings.Split(token, "/"); len(parts) == 3 {
+			token = strings.ToLower(parts[0]) + "/" + strings.ToLower(parts[1]) + "/" + parts[2]
+		}
+		valid = func(s string) bool { _, ok := ats.ParseWorkdaySlug(s); return ok }
 	}
 	if !valid(token) {
 		return boardRef{}, false
 	}
 	board := boardRef{kind: kind, slug: token, name: token}
 	switch {
+	case kind == store.Workday:
+		board.name, _, _ = strings.Cut(token, "/")
 	case kind == store.Ashby:
 		// Ashby ignores case, so one board must not make two Companies.
 		board.slug = strings.ToLower(token)

@@ -105,6 +105,8 @@ func (n *Normalizer) fields(ctx context.Context, snap store.Snapshot, detail []b
 		out, err = Greenhouse(snap.Payload, detail)
 	case store.SmartRecruiters:
 		out, err = SmartRecruiters(snap.Payload, detail)
+	case store.Workday:
+		out, err = Workday(snap.Payload, detail)
 	default:
 		out, err = fromPayload(company.ATSKind, snap.Payload)
 	}
@@ -130,6 +132,8 @@ func fromPayload(kind store.ATSKind, payload []byte) (store.NormalizedJob, error
 		return Workable(payload)
 	case store.SmartRecruiters:
 		return SmartRecruiters(payload, nil)
+	case store.Workday:
+		return Workday(payload, nil)
 	}
 	return store.NormalizedJob{}, fmt.Errorf("no normalizer for kind %s", kind)
 }

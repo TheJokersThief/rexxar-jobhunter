@@ -3,6 +3,7 @@ package ats_test
 import (
 	"context"
 	_ "embed"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -22,6 +23,10 @@ var (
 	smartRecruitersBoard string
 	//go:embed testdata/smartrecruiters_posting.json
 	smartRecruitersPosting string
+	//go:embed testdata/workday.json
+	workdayBoard string
+	//go:embed testdata/workday_posting.json
+	workdayPosting string
 )
 
 // recording serves answer and records each request with its body.
@@ -33,7 +38,7 @@ func recording(t *testing.T, answer func(r *http.Request, body string) string) (
 		*requests = append(*requests, strings.TrimSpace(r.Method+" "+r.URL.RequestURI()+" "+string(b)))
 		_, _ = io.WriteString(w, answer(r, string(b)))
 	})
-	c.WorkableURL, c.SmartRecruitersURL = c.BaseURL, c.BaseURL
+	c.WorkableURL, c.SmartRecruitersURL, c.WorkdayURL = c.BaseURL, c.BaseURL, c.BaseURL+"/{tenant}.{host}"
 	return c, requests
 }
 
@@ -129,6 +134,103 @@ func TestSmartRecruitersDetail(t *testing.T) {
 	}
 	if _, err := c.Detail(context.Background(), "smartrecruiters", "acme", "../x"); err == nil || len(*requests) != 1 {
 		t.Errorf("a bad id was fetched: %v", *requests)
+	}
+}
+
+func TestWorkdayJobs(t *testing.T) {
+	c, requests := recording(t, fixed(workdayBoard))
+	got, err := c.Jobs(context.Background(), "workday", "acme/wd5/External_Careers")
+	if err != nil || len(got) != 2 {
+		t.Fatalf("%d postings, %v", len(got), err)
+	}
+	if got[0].ExternalID != "/job/San-Jose/Senior-Software-Engineer_R100001" ||
+		got[0].URL != "https://acme.wd5.myworkdayjobs.com/External_Careers/job/San-Jose/Senior-Software-Engineer_R100001" {
+		t.Errorf("posting = %q %q", got[0].ExternalID, got[0].URL)
+	}
+	// "Posted Today" changes each day, and must not make a new Snapshot.
+	if s := string(got[0].Payload); strings.Contains(s, "Posted") {
+		t.Errorf("payload = %s", s)
+	}
+	want := []string{`POST /acme.wd5/wday/cxs/acme/External_Careers/jobs {"appliedFacets":{},"limit":20,"offset":0,"searchText":""}`}
+	if !slices.Equal(*requests, want) {
+		t.Errorf("requests = %q", *requests)
+	}
+}
+
+func wdPage(total, from, n int) string {
+	items := []string{}
+	for i := from; i < from+n; i++ {
+		items = append(items, fmt.Sprintf(`{"title":"Job","externalPath":"/job/x/Job_%d"}`, i))
+	}
+	return fmt.Sprintf(`{"total":%d,"jobPostings":[%s]}`, total, strings.Join(items, ","))
+}
+
+func wdPages(t *testing.T, pages map[int]string) *ats.Client {
+	c, _ := recording(t, func(_ *http.Request, body string) string {
+		var q struct{ Offset int }
+		_ = json.Unmarshal([]byte(body), &q)
+		return pages[q.Offset]
+	})
+	return c
+}
+
+// Only the first page of a Workday list states the total.
+func TestWorkdayPages(t *testing.T) {
+	c := wdPages(t, map[int]string{0: wdPage(45, 0, 20), 20: wdPage(0, 20, 20), 40: wdPage(0, 40, 5)})
+	got, err := c.Jobs(context.Background(), "workday", "acme/wd1/x")
+	if err != nil || len(got) != 45 {
+		t.Fatalf("%d postings, %v", len(got), err)
+	}
+}
+
+func TestWorkdayRefusesPartialLists(t *testing.T) {
+	for name, second := range map[string]string{
+		"empty page":    wdPage(0, 0, 0),
+		"short":         wdPage(0, 20, 2),
+		"repeated jobs": wdPage(0, 0, 5),
+		"total changed": wdPage(26, 20, 5),
+		"error page":    `<html></html>`,
+		"leaves site":   `{"total":0,"jobPostings":[{"externalPath":"/job/../../x"}]}`,
+	} {
+		c := wdPages(t, map[int]string{0: wdPage(25, 0, 20), 20: second})
+		if _, err := c.Jobs(context.Background(), "workday", "acme/wd1/x"); !errors.Is(err, ats.ErrIncomplete) {
+			t.Errorf("%s: err %v", name, err)
+		}
+	}
+	c := wdPages(t, map[int]string{0: wdPage(2000, 0, 20)})
+	if _, err := c.Jobs(context.Background(), "workday", "acme/wd1/x"); !errors.Is(err, ats.ErrTooLarge) {
+		t.Errorf("capped board: err %v", err)
+	}
+}
+
+func TestWorkdaySlugCannotChooseTheHost(t *testing.T) {
+	c, requests := recording(t, fixed(workdayBoard))
+	for _, slug := range []string{
+		"", "acme", "acme/wd5", "acme/wd5/a/b", "evil.com/wd5/x", "a@b/wd5/x", "acme/evil.com/x", "acme/wd/x",
+		"acme/wd05/x", "acme/wd5/..", "acme/wd5/a?b", "ACME/wd5/x", "acme/wd5/", "-a/wd5/x",
+	} {
+		if _, err := c.Jobs(context.Background(), "workday", slug); err == nil {
+			t.Errorf("slug %q was fetched", slug)
+		}
+	}
+	for _, path := range []string{"", "/x", "/job/..", "/job/a/%2e%2e/b", "/job/a%2Fb", "/job/a?b", "//evil.com/job/a"} {
+		if _, err := c.Detail(context.Background(), "workday", "acme/wd5/x", path); err == nil {
+			t.Errorf("path %q was fetched", path)
+		}
+	}
+	if len(*requests) != 0 {
+		t.Errorf("requests = %q", *requests)
+	}
+}
+
+func TestWorkdayDetail(t *testing.T) {
+	c, requests := recording(t, fixed(workdayPosting))
+	got, err := c.Detail(context.Background(), "workday", "acme/wd5/x", "/job/Remote-USA/Product-Manager_R100002-1")
+	if err != nil || !strings.Contains(string(got), "jobDescription") || strings.Contains(string(got), "hiringOrganization") {
+		t.Fatalf("%s %v", got, err)
+	}
+	if want := []string{"GET /acme.wd5/wday/cxs/acme/x/job/Remote-USA/Product-Manager_R100002-1"}; !slices.Equal(*requests, want) {
+		t.Errorf("requests = %q", *requests)
 	}
 }
 

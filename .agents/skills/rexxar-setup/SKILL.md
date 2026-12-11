@@ -103,7 +103,7 @@ One question each, in this sequence. "No preference" means no Rule.
 Then ask:
 
 - **Goals** (only with an LLM provider): a few sentences about the ideal job, at most 8000 characters. Only the Assessment reads them. Put wishes there that no Rule can test, such as the domain or the team culture.
-- **Companies**: which Companies to switch off, and which to add. Recommend: keep the list and add favorites. Only Greenhouse, Lever, Ashby, Personio, Workable and SmartRecruiters job boards work.
+- **Companies**: which Companies to switch off, and which to add. Recommend: keep the list and add favorites. Only Greenhouse, Lever, Ashby, Personio, Workable, SmartRecruiters and Workday job boards work.
 
 ### How Rules work
 
