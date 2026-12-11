@@ -11,7 +11,7 @@ type Block =
 type List = Extract<Block, { items: string[] }>;
 
 function toBlock(raw: string, line: number): Block {
-  const [, mark, number, text = ""] = /^(## |- |(\d+)\. )?(.*)$/.exec(raw) ?? [];
+  const [, mark, number, text = ""] = /^(## |- |(\d+)\. )?(.*)$/s.exec(raw) ?? [];
   if (!mark) return { kind: "paragraph", line, text };
   if (mark === "## ") return { kind: "heading", line, text };
   const kind = number ? "numbers" : "bullets";

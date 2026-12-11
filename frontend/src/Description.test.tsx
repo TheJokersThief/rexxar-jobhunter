@@ -63,6 +63,12 @@ test("shows headings as headings, and no button when all is shown", () => {
   expect(screen.queryByRole("button")).toBeNull();
 });
 
+test("keeps a line that holds a line separator", () => {
+  show("Build\u2028things.");
+
+  expect(content()).toContain("things.");
+});
+
 test("says when there is no description", () => {
   show("");
 
