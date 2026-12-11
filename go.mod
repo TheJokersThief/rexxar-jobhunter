@@ -5,6 +5,7 @@ go 1.27.4
 require (
 	connectrpc.com/connect v1.21.1
 	github.com/anthropics/anthropic-sdk-go/v2 v2.20.0
+	github.com/gomlx/compute v0.1.41
 	github.com/gomlx/go-huggingface v0.4.49
 	github.com/knights-analytics/hugot v0.9.0
 	github.com/modelcontextprotocol/go-sdk v1.9.1
@@ -24,7 +25,6 @@ require (
 	github.com/go-logr/logr v1.4.4 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect
 	github.com/gofrs/flock v0.13.2 // indirect
-	github.com/gomlx/compute v0.1.41 // indirect
 	github.com/gomlx/compute-onnx v0.1.42 // indirect
 	github.com/gomlx/exceptions v0.0.3 // indirect
 	github.com/gomlx/go-xla v0.4.41 // indirect

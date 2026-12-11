@@ -3,15 +3,19 @@ load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
 go_library(
     name = "bge",
     srcs = [
+        "cores.go",
         "download.go",
         "model.go",
     ],
     importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/internal/bge",
     visibility = ["//backend:__subpackages__"],
     deps = [
+        "@com_github_gomlx_compute//:compute",
+        "@com_github_gomlx_compute//gobackend",
         "@com_github_gomlx_go_huggingface//tokenizers/api",
         "@com_github_gomlx_go_huggingface//tokenizers/hftokenizer",
         "@com_github_knights_analytics_hugot//:hugot",
+        "@com_github_knights_analytics_hugot//backends",
         "@com_github_knights_analytics_hugot//pipelines",
     ],
 )
@@ -19,6 +23,7 @@ go_library(
 go_test(
     name = "bge_test",
     srcs = [
+        "bench_test.go",
         "download_test.go",
         "model_test.go",
     ],
