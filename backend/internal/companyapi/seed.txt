@@ -84,7 +84,7 @@ greenhouse dropbox                Dropbox
 greenhouse duolingo               Duolingo
 greenhouse elastic                Elastic
 lever      emburse                Emburse
-greenhouse emnify                 emnify
+greenhouse emnify                 Emnify
 greenhouse endorlabs              Endor Labs
 lever      envato-2               Envato
 ashby      envoy                  Envoy
