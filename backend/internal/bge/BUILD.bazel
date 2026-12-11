@@ -24,8 +24,14 @@ go_test(
     name = "bge_test",
     srcs = [
         "bench_test.go",
+        "cores_test.go",
         "download_test.go",
         "model_test.go",
     ],
     embed = [":bge"],
+    deps = [
+        "@com_github_gomlx_compute//:compute",
+        "@com_github_gomlx_compute//gobackend",
+        "@com_github_knights_analytics_hugot//backends",
+    ],
 )
