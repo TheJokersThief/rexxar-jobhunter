@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.0](https://github.com/TheJokersThief/rexxar-jobhunter/compare/v0.6.0...v0.7.0) (2026-12-13)
+
+
+### Features
+
+* add 38 more companies to the starting list ([#108](https://github.com/TheJokersThief/rexxar-jobhunter/issues/108)) ([9b168aa](https://github.com/TheJokersThief/rexxar-jobhunter/commit/9b168aa042767a0b5d008b3c84ff4316f2d695c90792a2a1d3d5a8f564a911f0))
+* **frontend:** show a zero count on the Inbox tab when it is empty ([#110](https://github.com/TheJokersThief/rexxar-jobhunter/issues/110)) ([b91ddfc](https://github.com/TheJokersThief/rexxar-jobhunter/commit/b91ddfc4e5ca47eb84b9e5cc03281557af441b299071fb5df893b01183ea6be7))
+
 ## [0.6.0](https://github.com/TheJokersThief/rexxar-jobhunter/compare/v0.5.0...v0.6.0) (2026-12-11)
 
 
