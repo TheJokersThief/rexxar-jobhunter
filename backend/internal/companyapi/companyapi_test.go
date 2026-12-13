@@ -596,3 +596,153 @@ func TestCompanyByKindAndSlugRejects(t *testing.T) {
 		t.Errorf("board requests = %q, want none", paths)
 	}
 }
+
+// careersSite answers each request of a careers site from a map of paths. A
+// path that it does not have is not found.
+type careersSite struct {
+	pages  map[string]string
+	status map[string]int
+}
+
+func (s careersSite) RoundTrip(r *http.Request) (*http.Response, error) {
+	w := httptest.NewRecorder()
+	body, ok := s.pages[r.URL.Path]
+	switch {
+	case s.status[r.URL.Path] != 0:
+		w.WriteHeader(s.status[r.URL.Path])
+	case ok:
+		_, _ = w.WriteString(body)
+	default:
+		w.WriteHeader(http.StatusNotFound)
+	}
+	return w.Result(), nil
+}
+
+const (
+	jobPage = `<script type="application/ld+json">{"@type":"JobPosting","title":"Data Engineer",` +
+		`"description":"<p>x</p>"}</script>`
+	jobSitemap = `<urlset><url><loc>https://careers.acme.com/job/R1/Data-Engineer</loc></url></urlset>`
+)
+
+func setupCareers(t *testing.T, site careersSite) companyv1connect.CompanyServiceClient {
+	t.Helper()
+	db, err := store.Open(t.Context(), filepath.Join(t.TempDir(), "test.db"))
+	if err != nil {
+		t.Fatalf("Open: %v", err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	mux := http.NewServeMux()
+	mux.Handle(companyapi.Handler(db, &ats.Client{CareerSiteTransport: site}))
+	server := httptest.NewServer(mux)
+	t.Cleanup(server.Close)
+	return companyv1connect.NewCompanyServiceClient(server.Client(), server.URL)
+}
+
+func TestParseCareersURL(t *testing.T) {
+	for _, tt := range []struct {
+		in         *companyv1.AddCompanyRequest
+		slug, name string
+	}{
+		{&companyv1.AddCompanyRequest{Url: "https://Careers.Acme.com/sitemap.xml"}, "careers.acme.com/sitemap.xml", "acme"},
+		{&companyv1.AddCompanyRequest{Url: "https://jobs.acme.com/us/en/sitemap.xml"}, "jobs.acme.com/us/en/sitemap.xml", "acme"},
+		{&companyv1.AddCompanyRequest{Url: "https://www.acme.io/Sitemap.xml"}, "www.acme.io/Sitemap.xml", "acme"},
+		{
+			&companyv1.AddCompanyRequest{AtsKind: companyv1.AtsKind_ATS_KIND_CAREERS, Slug: " Careers.Acme.com/sitemap.xml "},
+			"careers.acme.com/sitemap.xml", "acme",
+		},
+	} {
+		host, path, _ := strings.Cut(tt.slug, "/")
+		client := setupCareers(t, careersSite{pages: map[string]string{
+			"/" + path:              strings.ReplaceAll(jobSitemap, "careers.acme.com", host),
+			"/job/R1/Data-Engineer": jobPage,
+		}})
+		res, err := client.AddCompany(t.Context(), connect.NewRequest(tt.in))
+		if err != nil {
+			t.Fatalf("AddCompany(%v): %v", tt.in, err)
+		}
+		got := res.Msg.GetCompany()
+		if got.GetSlug() != tt.slug || got.GetName() != tt.name || got.GetAtsKind() != companyv1.AtsKind_ATS_KIND_CAREERS {
+			t.Errorf("%v: company = %v", tt.in, got)
+		}
+	}
+}
+
+func TestWorkdayURLExplains(t *testing.T) {
+	const want = "the server cannot read a Workday address, because Workday blocks automated access. " +
+		"Give the sitemap address of the company's own careers site instead, such as https://careers.acme.com/sitemap.xml"
+	for _, in := range []*companyv1.AddCompanyRequest{
+		{Url: "https://acme.wd5.myworkdayjobs.com/en-US/External"},
+		{Url: "https://acme.wd5.myworkdayjobs.com/en-US/jobs"},
+		{Url: "https://Acme.wd1.MyWorkdayJobs.com/sitemap.xml"},
+		{Url: "https://wd3.myworkdaysite.com/recruiting/acme/External"},
+		{AtsKind: companyv1.AtsKind_ATS_KIND_CAREERS, Slug: "acme.wd5.myworkdayjobs.com/sitemap.xml"},
+		{AtsKind: companyv1.AtsKind_ATS_KIND_TEAMTAILOR, Slug: "Acme.wd5.myworkdayjobs.com"},
+	} {
+		client := setupCareers(t, careersSite{})
+		_, err := client.AddCompany(t.Context(), connect.NewRequest(in))
+		if connect.CodeOf(err) != connect.CodeInvalidArgument || !strings.HasSuffix(err.Error(), want) {
+			t.Errorf("AddCompany(%v): %v", in, err)
+		}
+	}
+}
+
+func TestCareersURLRejected(t *testing.T) {
+	client := setupCareers(t, careersSite{})
+	for _, url := range []string{
+		"http://careers.acme.com/sitemap.xml",
+		"https://careers.acme.com/sitemap.xml?page=1",
+		"https://careers.acme.com:8443/sitemap.xml",
+		"https://user@careers.acme.com/sitemap.xml",
+		"https://10.0.0.1/sitemap.xml",
+		"https://boards.greenhouse.io/sitemap.xml",
+	} {
+		_, err := add(t, client, url, "")
+		if connect.CodeOf(err) != connect.CodeInvalidArgument {
+			t.Errorf("%s: %v", url, err)
+		}
+	}
+}
+
+func TestAddCareersCompany(t *testing.T) {
+	const sitemap, job = "/sitemap.xml", "/job/R1/Data-Engineer"
+	for name, tt := range map[string]struct {
+		site    careersSite
+		code    connect.Code
+		message string
+	}{
+		"success": {site: careersSite{pages: map[string]string{sitemap: jobSitemap, job: jobPage}}},
+		"no job pages": {
+			careersSite{pages: map[string]string{sitemap: `<urlset></urlset>`}},
+			connect.CodeNotFound, "no job pages in this sitemap",
+		},
+		"pages without data": {
+			careersSite{pages: map[string]string{sitemap: jobSitemap, job: `<p>hi</p>`}},
+			connect.CodeFailedPrecondition, "the job pages have no job data that can be read",
+		},
+		"sitemap refused": {
+			careersSite{status: map[string]int{sitemap: http.StatusForbidden}},
+			connect.CodeFailedPrecondition, "the site does not allow automated access",
+		},
+		"job page refused": {
+			careersSite{pages: map[string]string{sitemap: jobSitemap}, status: map[string]int{job: http.StatusForbidden}},
+			connect.CodeFailedPrecondition, "the site does not allow automated access",
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			client := setupCareers(t, tt.site)
+			res, err := add(t, client, "https://careers.acme.com/sitemap.xml", "")
+			if tt.code == 0 {
+				if err != nil || res.GetPostingsFound() != 1 {
+					t.Fatalf("AddCompany = %v, %v", res, err)
+				}
+				return
+			}
+			if connect.CodeOf(err) != tt.code || !strings.HasSuffix(err.Error(), tt.message) {
+				t.Errorf("err = %v, want %v %q", err, tt.code, tt.message)
+			}
+			if got := companies(t, client); len(got) != 0 {
+				t.Errorf("companies = %v, want none", got)
+			}
+		})
+	}
+}

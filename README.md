@@ -24,7 +24,7 @@ The same list and Jobs fit a narrow screen. See [Use it from a phone](docs/opera
 
 ### Start with companies already there
 
-A new server starts with approximately 260 companies. Add the companies that you want, and disable the ones that you do not want. See [Job boards](docs/job-boards.md).
+A new server starts with approximately 310 companies. Add the companies that you want, and disable the ones that you do not want. See [Job boards](docs/job-boards.md).
 
 ![The Companies screen, with a form to add a job board and the status of each Poll.](.github/screenshots/companies.png)
 

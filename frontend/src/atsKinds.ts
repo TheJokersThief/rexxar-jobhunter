@@ -9,4 +9,5 @@ export const atsKinds: Record<AtsKind, string> = {
   [AtsKind.WORKABLE]: "Workable",
   [AtsKind.SMARTRECRUITERS]: "SmartRecruiters",
   [AtsKind.TEAMTAILOR]: "Teamtailor",
+  [AtsKind.CAREERS]: "Careers site",
 };

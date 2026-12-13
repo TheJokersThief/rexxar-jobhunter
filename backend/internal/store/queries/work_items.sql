@@ -4,6 +4,8 @@ VALUES (sqlc.arg(kind), sqlc.arg(payload), sqlc.arg(run_after), sqlc.narg(dedupe
 ON CONFLICT (dedupe_key) DO NOTHING;
 
 -- name: ClaimWorkItem :one
+-- Detail items go last: a large board queues thousands of them, and each one
+-- waits its turn at the board, so they would hold up all other work.
 UPDATE work_items
 SET status = 'leased',
     attempts = attempts + 1,
@@ -14,7 +16,7 @@ WHERE id = (
     AND w.run_after <= ?
     AND (w.status = 'queued'
          OR (w.status = 'leased' AND w.lease_expires_at <= ?))
-  ORDER BY w.run_after, w.id
+  ORDER BY w.kind = 'detail', w.run_after, w.id
   LIMIT 1
 )
 RETURNING *;

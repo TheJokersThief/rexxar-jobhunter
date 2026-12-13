@@ -70,6 +70,21 @@ func (s *service) readBoard(ctx context.Context, in boardInput) (boardRef, []ats
 		return boardRef{}, nil, connect.NewError(connect.CodeNotFound,
 			errors.New("no job board with open jobs exists at this address"))
 	}
+	if board.kind == store.Careers {
+		if err == nil && len(postings) == 0 {
+			return boardRef{}, nil, connect.NewError(connect.CodeNotFound, errors.New("no job pages in this sitemap"))
+		}
+		if err == nil {
+			err = s.readJobPage(ctx, board, postings[0])
+		}
+		if errors.Is(err, ats.ErrBlocked) {
+			return boardRef{}, nil, connect.NewError(connect.CodeFailedPrecondition,
+				errors.New("the site does not allow automated access"))
+		}
+		if errors.Is(err, errJobData) {
+			return boardRef{}, nil, connect.NewError(connect.CodeFailedPrecondition, errJobData)
+		}
+	}
 	if errors.Is(err, ats.ErrNotFound) {
 		return boardRef{}, nil, connect.NewError(connect.CodeNotFound, errors.New("no job board exists at this address"))
 	}
@@ -78,6 +93,19 @@ func (s *service) readBoard(ctx context.Context, in boardInput) (boardRef, []ats
 		return boardRef{}, nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("could not read the job board, try again later"))
 	}
 	return board, postings, nil
+}
+
+var errJobData = errors.New("the job pages have no job data that can be read")
+
+// readJobPage checks that the job data of a careers site can be read, because a
+// sitemap does not show this.
+func (s *service) readJobPage(ctx context.Context, board boardRef, p ats.Posting) error {
+	_, err := s.ats.Detail(ctx, string(board.kind), board.slug, p.ExternalID)
+	if err == nil || errors.Is(err, ats.ErrBlocked) {
+		return err
+	}
+	slog.WarnContext(ctx, "test read of job page failed", "slug", board.slug, "error", err)
+	return errJobData
 }
 
 func (s *service) PreviewCompany(
@@ -306,6 +334,7 @@ var atsKinds = map[store.ATSKind]companyv1.AtsKind{
 	store.Workable:        companyv1.AtsKind_ATS_KIND_WORKABLE,
 	store.SmartRecruiters: companyv1.AtsKind_ATS_KIND_SMARTRECRUITERS,
 	store.Teamtailor:      companyv1.AtsKind_ATS_KIND_TEAMTAILOR,
+	store.Careers:         companyv1.AtsKind_ATS_KIND_CAREERS,
 }
 
 func toProto(c store.Company) *companyv1.Company {

@@ -51,6 +51,15 @@ func (e *RateLimitedError) Error() string {
 	return fmt.Sprintf("ats: rate limited, retry after %s", e.After)
 }
 
+// statusError is an answer that is not a success.
+type statusError struct {
+	code int
+	// challenge says that the site wants proof of a browser.
+	challenge bool
+}
+
+func (e *statusError) Error() string { return fmt.Sprintf("ats: unexpected status %d", e.code) }
+
 // Client talks to the public job board APIs.
 type Client struct {
 	HTTP       *http.Client // nil means a client with a 30s timeout
@@ -73,6 +82,12 @@ type Client struct {
 
 	paceMu sync.Mutex
 	next   map[string]time.Time
+
+	robotsMu    sync.Mutex
+	robotsCache map[string]cachedRobots // by host
+
+	holdMu sync.Mutex
+	held   map[string]hold // careers sites that refused, by host
 }
 
 // GreenhouseJobs fetches all postings of one board. It returns an error
@@ -130,19 +145,24 @@ func (c *Client) GreenhouseJobDetail(ctx context.Context, token string, external
 
 // pace waits for the turn of a request to a board of this kind.
 func (c *Client) pace(ctx context.Context, kind string) error {
-	every := c.Pace[kind]
+	return c.paceEvery(ctx, kind, c.Pace[kind])
+}
+
+// paceEvery waits for the turn of a request. Requests with the same key are at
+// least every apart.
+func (c *Client) paceEvery(ctx context.Context, key string, every time.Duration) error {
 	if every <= 0 {
 		return nil
 	}
 	c.paceMu.Lock()
 	at := time.Now()
-	if c.next[kind].After(at) {
-		at = c.next[kind]
+	if c.next[key].After(at) {
+		at = c.next[key]
 	}
 	if c.next == nil {
 		c.next = map[string]time.Time{}
 	}
-	c.next[kind] = at.Add(every)
+	c.next[key] = at.Add(every)
 	c.paceMu.Unlock()
 	timer := time.NewTimer(time.Until(at))
 	defer timer.Stop()
@@ -151,6 +171,21 @@ func (c *Client) pace(ctx context.Context, kind string) error {
 		return ctx.Err()
 	case <-timer.C:
 		return nil
+	}
+}
+
+// holdOff keeps the next request with this key at least this far from now.
+func (c *Client) holdOff(key string, wait time.Duration) {
+	if wait <= 0 {
+		return
+	}
+	c.paceMu.Lock()
+	defer c.paceMu.Unlock()
+	if at := time.Now().Add(wait); at.After(c.next[key]) {
+		if c.next == nil {
+			c.next = map[string]time.Time{}
+		}
+		c.next[key] = at
 	}
 }
 
@@ -183,6 +218,11 @@ func (c *Client) getWith(ctx context.Context, hc *http.Client, target string) ([
 		return nil, err
 	}
 	defer func() { _ = resp.Body.Close() }()
+	// AWS WAF can send its challenge with a status that reads as a success.
+	// https://docs.aws.amazon.com/waf/latest/developerguide/waf-captcha-and-challenge-actions.html
+	if resp.Header.Get("x-amzn-waf-action") == "challenge" {
+		return nil, &statusError{code: resp.StatusCode, challenge: true}
+	}
 	if resp.StatusCode == http.StatusTooManyRequests {
 		after := defaultRetryAfter
 		if s, err := strconv.Atoi(resp.Header.Get("Retry-After")); err == nil && s > 0 {
@@ -194,7 +234,7 @@ func (c *Client) getWith(ctx context.Context, hc *http.Client, target string) ([
 		return nil, ErrNotFound
 	}
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("ats: unexpected status %d", resp.StatusCode)
+		return nil, &statusError{code: resp.StatusCode, challenge: resp.Header.Get("cf-mitigated") == "challenge"}
 	}
 	data, err := io.ReadAll(io.LimitReader(resp.Body, maxBytes+1))
 	if err != nil {

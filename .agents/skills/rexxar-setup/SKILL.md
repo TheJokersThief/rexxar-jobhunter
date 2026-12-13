@@ -90,7 +90,7 @@ bazel-bin/backend/cmd/server/server_/server -db "$PWD/.data/<name>/rexxar.db" -m
 
 Add the options from step 2. Give the command to the person to run in their own terminal, because the server must continue to run to collect Jobs. If they want you to run it, run it in the background, keep its PID, and stop only that PID. If port 8080 is in use, add `-addr 127.0.0.1:<free port>` and change `BASE`. For Docker Compose, see [Operations](https://github.com/TheJokersThief/rexxar-jobhunter/blob/main/docs/operations.md#run-with-docker-compose).
 
-A server with no Companies adds a starting list of about 260 and polls them in the first 10 minutes. `-seed-companies=false` prevents this.
+A server with no Companies adds a starting list of about 310 and polls them in the first 10 minutes. `-seed-companies=false` prevents this.
 
 To connect an AI client (ask first, because this changes the person's client settings), use one of:
 
@@ -118,7 +118,7 @@ One question each, in this sequence. "No preference" means no Rule.
 Then ask:
 
 - **Goals** (only with an LLM provider): a few sentences about the ideal job, at most 8000 characters. Only the Assessment reads them. Put wishes there that no Rule can test, such as the domain or the team culture.
-- **Companies**: which Companies to switch off, and which to add. Recommend: keep the list and add favorites. Only Greenhouse, Lever, Ashby, Personio, Workable, SmartRecruiters and Teamtailor job boards work.
+- **Companies**: which Companies to switch off, and which to add. Recommend: keep the list and add favorites. Only Greenhouse, Lever, Ashby, Personio, Workable, SmartRecruiters and Teamtailor job boards work, and careers sites that publish their job data. For a careers site, give the sitemap address that its `robots.txt` lists. Workday addresses do not work.
 
 ### How Rules work
 

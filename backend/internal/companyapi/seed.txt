@@ -1,8 +1,10 @@
 # The Companies that a server with none starts with. Each board was checked.
 # Each line is: ATS, slug of the job board, name.
 lever      15five                 15Five
+careers    careers.acuityinc.com/sitemap.xml Acuity
 ashby      1password              1Password
 greenhouse acquia                 Acquia
+careers    careers.adobe.com/us/en/sitemap.xml Adobe
 lever      activecampaign         ActiveCampaign
 ashby      airbyte                Airbyte
 ashby      airgarage              AirGarage
@@ -41,6 +43,7 @@ greenhouse braze                  Braze
 lever      brevo                  Brevo
 greenhouse bugcrowd               Bugcrowd
 greenhouse celonis                Celonis
+careers    careers.cencora.com/us/en/sitemap_index.xml Cencora
 greenhouse cloudbeds              Cloudbeds
 ashby      cohere                 Cohere
 greenhouse coinbase               Coinbase
@@ -112,11 +115,13 @@ greenhouse dremio                 Dremio
 greenhouse dropbox                Dropbox
 greenhouse duolingo               Duolingo
 greenhouse elastic                Elastic
+careers    careers.lilly.com/us/en/sitemap_index.xml Eli Lilly
 lever      emburse                Emburse
 greenhouse emnify                 Emnify
 greenhouse endorlabs              Endor Labs
 lever      envato-2               Envato
 ashby      envoy                  Envoy
+careers    careers.equinix.com/sitemap.xml Equinix
 greenhouse epicgames              Epic Games
 greenhouse ergeon                 Ergeon
 greenhouse fastly                 Fastly
@@ -141,6 +146,7 @@ ashby      helpscout              Help Scout
 ashby      hex                    Hex
 greenhouse honeycomb              Honeycomb
 ashby      hopper                 Hopper
+careers    careers.hpe.com/us/en/sitemap_index.xml HPE
 workable   humanmade              Human Made
 ashby      incident               incident.io
 ashby      infisical              Infisical
@@ -192,12 +198,14 @@ smartrecruiters nagarro1               Nagarro
 smartrecruiters nclouds                nClouds
 greenhouse nearform               Nearform
 ashby      nerdwallet             NerdWallet
+careers    careers.netapp.com/sitemap.xml NetApp
 ashby      netgear                Netgear
 greenhouse netlify                Netlify
 greenhouse netskope               Netskope
 greenhouse newrelic               New Relic
 ashby      notion                 Notion
 smartrecruiters numberly               Numberly
+careers    jobs.nvidia.com/careers/sitemap.xml NVIDIA
 greenhouse octopusdeploy          Octopus Deploy
 greenhouse oddball                Oddball
 greenhouse okta                   Okta

@@ -76,13 +76,25 @@ func (s *Store) NormalizedState(ctx context.Context, jobID int64) (int, string, 
 }
 
 // SaveNormalized replaces the normalized fields and locations of a Job in one
-// transaction. It returns ErrNotFound when the Job does not exist.
+// transaction. The first save of a careers Job also moves its first seen time to
+// now. It returns ErrNotFound when the Job does not exist.
 func (s *Store) SaveNormalized(ctx context.Context, jobID int64, version int, input string, n NormalizedJob) error {
 	tx, err := s.conn.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("begin save normalized: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
+
+	// A careers Job is hidden until its first save. With the time of its Poll, a
+	// list that was marked as seen in between would never show it as New. The
+	// transaction holds the write lock, so this time follows earlier commits.
+	// This must run before the update below changes normalizer_version.
+	if _, err := tx.ExecContext(ctx,
+		`UPDATE jobs SET first_seen_at = ? WHERE id = ? AND normalizer_version = 0
+		   AND company_id IN (SELECT id FROM companies WHERE ats_kind = 'careers')`,
+		formatTime(time.Now()), jobID); err != nil {
+		return fmt.Errorf("save first seen: %w", err)
+	}
 
 	res, err := tx.ExecContext(ctx,
 		`UPDATE jobs SET title = ?, department = ?, team = ?, description = ?, description_markup = ?,

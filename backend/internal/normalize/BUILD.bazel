@@ -4,6 +4,7 @@ go_library(
     name = "normalize",
     srcs = [
         "ashby.go",
+        "careers.go",
         "changes.go",
         "greenhouse.go",
         "lever.go",
@@ -28,6 +29,7 @@ go_test(
     name = "normalize_test",
     srcs = [
         "boards_test.go",
+        "careers_test.go",
         "categorise_test.go",
         "greenhouse_test.go",
         "markup_test.go",

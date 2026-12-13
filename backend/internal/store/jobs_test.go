@@ -212,3 +212,43 @@ func TestGetJobNotFound(t *testing.T) {
 		t.Errorf("LatestSnapshot = %v", err)
 	}
 }
+
+func TestCareersJobIsFirstSeenAtFirstNormalize(t *testing.T) {
+	s := openJobsStore(t)
+	cid := addCompany(t, s, "a")
+	if _, err := s.conn.ExecContext(t.Context(), `UPDATE companies SET ats_kind = 'careers' WHERE id = ?`, cid); err != nil {
+		t.Fatal(err)
+	}
+	job := FetchedJob{"a1", "u", []byte("v1")}
+	res, err := s.UpsertJob(t.Context(), cid, job, t0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	save := func() {
+		t.Helper()
+		if err := s.SaveNormalized(t.Context(), res.JobID, 1, "k", NormalizedJob{Title: "T"}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// The user marks a list as seen after the Poll, before the detail arrives.
+	mark := t0.Add(time.Hour)
+	save()
+	isNew, err := s.JobsSeenAfter(t.Context(), mark)
+	if err != nil || !isNew[res.JobID] {
+		t.Fatalf("new = %v, %v, want the Job", isNew, err)
+	}
+
+	// A fixed time shows a move that the one second resolution would hide.
+	if _, err := s.conn.ExecContext(t.Context(),
+		`UPDATE jobs SET first_seen_at = ?, state = 'closed' WHERE id = ?`, formatTime(mark), res.JobID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.UpsertJob(t.Context(), cid, job, mark.Add(time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	save()
+	j, err := s.GetJob(t.Context(), res.JobID)
+	if err != nil || j.State != "open" || !j.FirstSeen.Equal(mark) {
+		t.Fatalf("after reopen: %s first seen %v, %v, want %v", j.State, j.FirstSeen, err, mark)
+	}
+}

@@ -1,10 +1,13 @@
 package poll_test
 
 import (
+	"context"
 	"errors"
 	"fmt"
+	"net"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -263,5 +266,73 @@ func TestFirstSeenIsAfterTheRequest(t *testing.T) {
 	job, err := e.s.GetJob(t.Context(), 1)
 	if err != nil || !job.FirstSeen.Equal(before.Add(time.Minute)) {
 		t.Fatalf("first seen = %v, %v", job.FirstSeen, err)
+	}
+}
+
+func TestPollRevivesCareersDetails(t *testing.T) {
+	e := newEnv(t, store.Careers)
+	const sitemap = `<urlset><url><loc>https://careers.example.com/job/1/One</loc></url>` +
+		`<url><loc>https://careers.example.com/job/2/Two</loc></url>` +
+		`<url><loc>https://careers.example.com/job/3/Three</loc></url></urlset>`
+	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/sitemap.xml" {
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
+		_, _ = w.Write([]byte(sitemap))
+	}))
+	t.Cleanup(srv.Close)
+	transport := srv.Client().Transport.(*http.Transport).Clone()
+	transport.TLSClientConfig.InsecureSkipVerify = true
+	transport.DialContext = func(ctx context.Context, network, _ string) (net.Conn, error) {
+		return (&net.Dialer{}).DialContext(ctx, network, srv.Listener.Addr().String())
+	}
+	e.p.ATS.CareerSiteTransport = transport
+	var err error
+	e.company, err = e.s.CreateCompany(t.Context(), store.NewCompany{
+		Name: "Careers", ATSKind: store.Careers, Slug: "careers.example.com/sitemap.xml",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.mustHandle()
+
+	// One item died of a refusal, one of an outage, and one of a page without
+	// job data.
+	causes := []string{ats.ErrBlocked.Error(), "dial tcp: timeout", ats.ErrIncomplete.Error() + ": no job posting"}
+	claim := func() (store.WorkItem, error) {
+		return e.s.ClaimWorkItem(t.Context(), []string{"detail"}, e.now, time.Hour)
+	}
+	for _, cause := range causes {
+		item, err := claim()
+		if err != nil {
+			t.Fatal(err)
+		}
+		for dead := false; !dead; {
+			if dead, err = e.s.FailWorkItem(t.Context(), item.ID, cause, e.now); err != nil {
+				t.Fatal(err)
+			}
+			if !dead {
+				if item, err = claim(); err != nil {
+					t.Fatal(err)
+				}
+			}
+		}
+	}
+	e.mustHandle()
+	var got []int64
+	for {
+		item, err := claim()
+		if err != nil {
+			break
+		}
+		got = append(got, item.Attempts)
+		if err := e.s.CompleteWorkItem(t.Context(), item.ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// The refused one starts again, the outage gets one try.
+	if !slices.Equal(got, []int64{1, 5}) {
+		t.Errorf("attempts = %v", got)
 	}
 }

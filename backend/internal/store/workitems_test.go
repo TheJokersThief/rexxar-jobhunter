@@ -80,13 +80,14 @@ func TestTwoClaimsDistinct(t *testing.T) {
 	}
 }
 
+// A detail item goes after all other work, also when it is older.
 func TestClaimTwoKinds(t *testing.T) {
 	s := openTestStore(t)
-	first, _ := s.Enqueue(t.Context(), "detail", `{}`, "d1", t0, t0)
-	second, _ := s.Enqueue(t.Context(), "poll", `{}`, "p1", t0.Add(time.Second), t0)
+	detail, _ := s.Enqueue(t.Context(), "detail", `{}`, "d1", t0, t0)
+	poll, _ := s.Enqueue(t.Context(), "poll", `{}`, "p1", t0.Add(time.Second), t0)
 	kinds := []string{"poll", "detail"}
 	now := t0.Add(time.Minute)
-	for _, want := range []int64{first, second} {
+	for _, want := range []int64{poll, detail} {
 		got, err := s.ClaimWorkItem(t.Context(), kinds, now, time.Hour)
 		if err != nil || got.ID != want {
 			t.Fatalf("claim = %d, %v, want %d", got.ID, err, want)

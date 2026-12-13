@@ -89,23 +89,24 @@ func (n *Normalizer) normalize(ctx context.Context, snapshotID int64) error {
 	ctx, op := telemetry.Start(ctx, "normalize", "rexxar.normalize.duration", []attribute.KeyValue{
 		attribute.Bool("rexxar.normalize.detail", detail.Payload != nil),
 	})
-	job, err := n.fields(ctx, snap, detail.Payload)
+	job, ready, err := n.fields(ctx, snap, detail.Payload)
 	op.Done(ctx, err)
-	if err != nil {
+	if err != nil || !ready {
 		return err
 	}
 	return n.Store.SaveNormalized(ctx, snap.JobID, Version, input, job)
 }
 
-// fields applies the rules of the board system that the Snapshot came from.
-func (n *Normalizer) fields(ctx context.Context, snap store.Snapshot, detail []byte) (store.NormalizedJob, error) {
+// fields applies the rules of the board system that the Snapshot came from. It
+// says false when the Job has nothing to save yet.
+func (n *Normalizer) fields(ctx context.Context, snap store.Snapshot, detail []byte) (store.NormalizedJob, bool, error) {
 	job, err := n.Store.GetJob(ctx, snap.JobID)
 	if err != nil {
-		return store.NormalizedJob{}, err
+		return store.NormalizedJob{}, false, err
 	}
 	company, err := n.Store.GetCompany(ctx, job.CompanyID)
 	if err != nil {
-		return store.NormalizedJob{}, err
+		return store.NormalizedJob{}, false, err
 	}
 	var out store.NormalizedJob
 	switch company.ATSKind {
@@ -113,14 +114,21 @@ func (n *Normalizer) fields(ctx context.Context, snap store.Snapshot, detail []b
 		out, err = Greenhouse(snap.Payload, detail)
 	case store.SmartRecruiters:
 		out, err = SmartRecruiters(snap.Payload, detail)
+	case store.Careers:
+		// The sitemap gives only a title. A Job saved from that alone would be
+		// assessed without its text.
+		if detail == nil {
+			return store.NormalizedJob{}, false, nil
+		}
+		out, err = Careers(snap.Payload, detail)
 	default:
 		out, err = fromPayload(company.ATSKind, snap.Payload)
 	}
 	if err != nil {
-		return store.NormalizedJob{}, err
+		return store.NormalizedJob{}, false, err
 	}
 	categorize(&out)
-	return out, nil
+	return out, true, nil
 }
 
 // fromPayload reads the fields of a Snapshot payload alone.
@@ -140,6 +148,8 @@ func fromPayload(kind store.ATSKind, payload []byte) (store.NormalizedJob, error
 		return SmartRecruiters(payload, nil)
 	case store.Teamtailor:
 		return Teamtailor(payload)
+	case store.Careers:
+		return Careers(payload, nil)
 	}
 	return store.NormalizedJob{}, fmt.Errorf("no normalizer for kind %s", kind)
 }

@@ -22,7 +22,7 @@ WHERE id = (
     AND w.run_after <= ?
     AND (w.status = 'queued'
          OR (w.status = 'leased' AND w.lease_expires_at <= ?))
-  ORDER BY w.run_after, w.id
+  ORDER BY w.kind = 'detail', w.run_after, w.id
   LIMIT 1
 )
 RETURNING id, kind, payload, status, attempts, max_attempts, run_after, lease_expires_at, last_error, dedupe_key, created_at
@@ -35,6 +35,8 @@ type ClaimWorkItemParams struct {
 	LeaseExpiresAt_2 sql.NullString
 }
 
+// Detail items go last: a large board queues thousands of them, and each one
+// waits its turn at the board, so they would hold up all other work.
 func (q *Queries) ClaimWorkItem(ctx context.Context, arg ClaimWorkItemParams) (WorkItem, error) {
 	query := claimWorkItem
 	var queryParams []interface{}
