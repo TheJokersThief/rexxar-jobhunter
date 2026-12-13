@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/TheJokersThief/rexxar-jobhunter/compare/v0.7.0...v0.8.0) (2026-12-13)
+
+
+### Features
+
+* add careers site job boards ([#112](https://github.com/TheJokersThief/rexxar-jobhunter/issues/112)) ([f9cf681](https://github.com/TheJokersThief/rexxar-jobhunter/commit/f9cf6810728dd3e4b4a2b897ec919a3b7289b644811da0c62817148c2cf5c834))
+
 ## [0.7.0](https://github.com/TheJokersThief/rexxar-jobhunter/compare/v0.6.0...v0.7.0) (2026-12-13)
 
 
