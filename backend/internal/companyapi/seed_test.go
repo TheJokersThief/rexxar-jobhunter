@@ -6,6 +6,7 @@ import (
 	"testing"
 	"unicode"
 
+	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/ats"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/companyapi"
 	"github.com/TheJokersThief/rexxar-jobhunter/backend/internal/store"
 )
@@ -40,11 +41,29 @@ func TestSeedNeverHasPalantir(t *testing.T) {
 	}
 }
 
+// Workday blocks automated access, so such a board could never be read.
+func TestSeedHasNoWorkdayHost(t *testing.T) {
+	careers := 0
+	for _, c := range seeded(t, openStore(t)) {
+		if c.ATSKind != store.Careers {
+			continue
+		}
+		careers++
+		host, _, _ := strings.Cut(c.Slug, "/")
+		if ats.WorkdayHost(host) {
+			t.Errorf("the list has %q on the Workday host %s", c.Name, host)
+		}
+	}
+	if careers != 8 {
+		t.Errorf("%d careers sites, want 8", careers)
+	}
+}
+
 func TestSeedFillsAnEmptyServer(t *testing.T) {
 	db := openStore(t)
 	companies := seeded(t, db)
-	if len(companies) != 304 {
-		t.Fatalf("%d Companies, want 304", len(companies))
+	if len(companies) != 312 {
+		t.Fatalf("%d Companies, want 312", len(companies))
 	}
 	// These names are written this way by their owners.
 	lowercase := map[string]bool{"charity: water": true, "incident.io": true, "n8n": true, "nClouds": true, "trivago": true, "vCluster Labs": true}
@@ -60,6 +79,7 @@ func TestSeedFillsAnEmptyServer(t *testing.T) {
 		"ashby/goteleport": "Teleport", "ashby/incident": "incident.io", "lever/envato-2": "Envato",
 		"personio/cardmarket": "Cardmarket", "workable/zyte": "Zyte",
 		"teamtailor/careers.cloudsmith.com": "Cloudsmith", "teamtailor/careers.spacelift.io": "Spacelift", "smartrecruiters/nagarro1": "Nagarro",
+		"careers/careers.adobe.com/us/en/sitemap.xml": "Adobe", "careers/jobs.nvidia.com/careers/sitemap.xml": "NVIDIA",
 	} {
 		if names[board] != want {
 			t.Errorf("%s = %q, want %q", board, names[board], want)
@@ -70,8 +90,8 @@ func TestSeedFillsAnEmptyServer(t *testing.T) {
 	if err != nil || stats.Depth != 0 {
 		t.Errorf("queue depth = %d, %v, want 0", stats.Depth, err)
 	}
-	if again := seeded(t, db); len(again) != 304 {
-		t.Errorf("%d Companies after a second start, want 304", len(again))
+	if again := seeded(t, db); len(again) != 312 {
+		t.Errorf("%d Companies after a second start, want 312", len(again))
 	}
 }
 

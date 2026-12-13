@@ -179,6 +179,7 @@ func run(cfg config.Config, local *store.TelemetryDB) error {
 		SmartRecruitersURL: "https://api.smartrecruiters.com",
 		// These need many requests for a board, or limit them hard.
 		Pace: map[string]time.Duration{
+			"careers":         2 * time.Second,
 			"workable":        5 * time.Second,
 			"smartrecruiters": 500 * time.Millisecond,
 		},

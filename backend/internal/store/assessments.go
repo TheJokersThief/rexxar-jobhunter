@@ -187,6 +187,7 @@ func (s *Store) AssessmentUsage(ctx context.Context) (Usage, error) {
 
 // EnqueueAssess queues the Assessment of a Job, unless limit or more of them
 // wait or run. A dead item of the Job is put back. It reports whether it queued.
+// A Job that has no detail yet is not queued.
 // One statement does the count and the insert, so that two calls at once cannot
 // pass the limit.
 func (s *Store) EnqueueAssess(ctx context.Context, jobID int64, limit int, now time.Time) (bool, error) {
@@ -195,6 +196,8 @@ func (s *Store) EnqueueAssess(ctx context.Context, jobID int64, limit int, now t
 		`INSERT INTO work_items (kind, payload, run_after, dedupe_key, created_at)
 		 SELECT ?1, json_object('job_id', ?2), ?3, 'assess:' || ?2, ?3
 		 WHERE (SELECT COUNT(*) FROM work_items WHERE kind = ?1 AND status IN ('queued', 'leased')) < ?4
+		   AND NOT EXISTS (SELECT 1 FROM jobs j JOIN companies c ON c.id = j.company_id
+		     WHERE j.id = ?2 AND NOT `+hasDetail+`)
 		 ON CONFLICT (dedupe_key) DO UPDATE SET status = 'queued', attempts = 0,
 		   run_after = excluded.run_after, lease_expires_at = NULL
 		 WHERE work_items.status = 'dead'`,

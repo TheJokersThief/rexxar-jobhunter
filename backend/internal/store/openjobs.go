@@ -78,11 +78,35 @@ const jobTables = ` FROM jobs j
 	JOIN companies c ON c.id = j.company_id
 	LEFT JOIN job_overrides o ON o.job_id = j.id `
 
+// A careers Job has no title and no text until the normalizer saves its detail,
+// so there is nothing to show or to assess before that. Reads companies AS c
+// and jobs AS j.
+const hasDetail = `(c.ats_kind <> 'careers' OR j.normalizer_version > 0)`
+
+// ReviveDetails puts back the dead detail items of the open Jobs of a Company
+// that have no detail to show. A refusal can use up all attempts, so those, whose
+// error is blocked or a rate limit, get all of them again. Other failures get one
+// more. An item that failed with an error that starts with skip stays dead.
+func (s *Store) ReviveDetails(ctx context.Context, companyID int64, blocked, skip string, now time.Time) error {
+	_, err := s.conn.ExecContext(ctx,
+		`UPDATE work_items SET status = 'queued', run_after = ?1, lease_expires_at = NULL,
+		   attempts = CASE WHEN instr(last_error, 'rate limited') > 0 OR instr(last_error, ?4) > 0 THEN 0 ELSE max_attempts - 1 END
+		 WHERE kind = 'detail' AND status = 'dead' AND instr(last_error, ?2) <> 1
+		   AND json_extract(payload, '$.job_id') IN (SELECT id FROM jobs
+		     WHERE company_id = ?3 AND state = 'open' AND normalizer_version = 0)`,
+		formatTime(now), skip, companyID, blocked)
+	if err != nil {
+		return fmt.Errorf("revive details: %w", err)
+	}
+	return nil
+}
+
 // The parameters are those that JobFilter.args gives.
 const jobFilter = ` WHERE (?1 OR j.state = 'open')
 	AND (?2 OR COALESCE(o.ignored, 0) = 0)
 	AND (?3 OR c.enabled = 1)
-	AND j.id BETWEEN ?4 AND ?5 `
+	AND j.id BETWEEN ?4 AND ?5
+	AND ` + hasDetail + ` `
 
 // DataVersion returns a number that moves when anything that a Job list shows
 // changes.
@@ -117,7 +141,8 @@ func (s *Store) JobsSeenAfter(ctx context.Context, since time.Time) (map[int64]b
 // when there is no Job.
 func (s *Store) NewestFirstSeen(ctx context.Context) (time.Time, error) {
 	var at string
-	err := s.conn.QueryRowContext(ctx, `SELECT COALESCE(MAX(first_seen_at), '') FROM jobs`).Scan(&at)
+	err := s.conn.QueryRowContext(ctx, `SELECT COALESCE(MAX(j.first_seen_at), '') FROM jobs j
+		JOIN companies c ON c.id = j.company_id WHERE `+hasDetail).Scan(&at)
 	if err != nil {
 		return time.Time{}, fmt.Errorf("newest first seen: %w", err)
 	}

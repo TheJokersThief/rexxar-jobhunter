@@ -5,10 +5,14 @@ go_library(
     srcs = [
         "ashby.go",
         "boards.go",
+        "careers.go",
         "careersite.go",
+        "careersslug.go",
         "greenhouse.go",
+        "jobpage.go",
         "lever.go",
         "personio.go",
+        "robots.go",
         "smartrecruiters.go",
         "teamtailor.go",
         "workable.go",
@@ -18,6 +22,7 @@ go_library(
     deps = [
         "//backend/internal/telemetry",
         "//backend/internal/useragent",
+        "@org_golang_x_net//html",
     ],
 )
 
@@ -25,10 +30,14 @@ go_test(
     name = "ats_test",
     srcs = [
         "boards_test.go",
+        "careers_test.go",
         "careersite_test.go",
+        "careersslug_test.go",
         "greenhouse_test.go",
+        "jobpage_test.go",
         "moreboards_test.go",
         "personio_test.go",
+        "robots_test.go",
         "teamtailor_test.go",
         "useragent_test.go",
     ],

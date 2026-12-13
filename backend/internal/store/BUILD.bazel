@@ -41,6 +41,7 @@ go_library(
         "migrations/00013_personio.sql",
         "migrations/00014_more_boards.sql",
         "migrations/00015_teamtailor.sql",
+        "migrations/00016_careers.sql",
     ],
     importpath = "github.com/TheJokersThief/rexxar-jobhunter/backend/internal/store",
     visibility = ["//backend:__subpackages__"],
@@ -65,6 +66,7 @@ go_test(
     srcs = [
         "applypoll_test.go",
         "backup_test.go",
+        "careers_migration_test.go",
         "categories_test.go",
         "companies_test.go",
         "concurrency_test.go",

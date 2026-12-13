@@ -43,6 +43,9 @@ enum AtsKind {
   ATS_KIND_WORKABLE = 5;
   ATS_KIND_SMARTRECRUITERS = 6;
   ATS_KIND_TEAMTAILOR = 7;
+  // A company's own careers site. The slug is the address of its sitemap
+  // without "https://".
+  ATS_KIND_CAREERS = 8;
 }
 
 message Company {
@@ -76,7 +79,8 @@ message PollStatus {
 // Give url, or ats_kind and slug.
 message PreviewCompanyRequest {
   // Address of the job board: a Greenhouse, Lever, Ashby, Personio,
-  // Workable or SmartRecruiters board.
+  // Workable, SmartRecruiters or Teamtailor board, or the sitemap of a
+  // company's own careers site.
   string url = 1;
   AtsKind ats_kind = 2;
   // As in Company.
@@ -95,7 +99,8 @@ message PreviewCompanyResponse {
 // Give url, or ats_kind and slug.
 message AddCompanyRequest {
   // Address of the job board: a Greenhouse, Lever, Ashby, Personio,
-  // Workable or SmartRecruiters board.
+  // Workable, SmartRecruiters or Teamtailor board, or the sitemap of a
+  // company's own careers site.
   string url = 1;
   // Empty means that the slug is the name.
   string name = 2;

@@ -10,7 +10,7 @@ import (
 var tableNotes = map[string]string{
 	"companies":               "Followed Companies. enabled=0 means not polled.",
 	"company_poll_status":     "Only the latest Poll state of each Company; no Poll history.",
-	"jobs":                    "One row per Job. state is open or closed. Times are RFC 3339 UTC. first_seen_at is when a Poll first saw it.",
+	"jobs":                    "One row per Job. state is open or closed. Times are RFC 3339 UTC. first_seen_at is when a Poll first saw it, or for a careers Job when its page was first read.",
 	"job_locations":           "Locations of a Job, as written (raw) and parsed.",
 	"job_attributes":          "Category values by source (ats, keyword, llm). job_overrides.work_mode wins over them.",
 	"job_red_flags":           "Red Flags by source (rule, llm). Hide those in job_dismissed_red_flags.",

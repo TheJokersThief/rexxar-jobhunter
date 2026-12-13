@@ -33,6 +33,7 @@ go_test(
     name = "jobapi_test",
     srcs = [
         "boards_e2e_test.go",
+        "careers_e2e_test.go",
         "clusters_test.go",
         "detail_test.go",
         "e2e_test.go",

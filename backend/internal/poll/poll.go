@@ -80,6 +80,13 @@ func (p *Poller) HandlePoll(ctx context.Context, item store.WorkItem) error {
 	if _, err := p.Store.ApplyPoll(ctx, company.ID, jobs, now, true, detail); err != nil {
 		return err
 	}
+	// A careers Job stays hidden without its detail, and the sitemap rarely
+	// changes, so no new Snapshot would queue it again.
+	if company.ATSKind == store.Careers {
+		if err := p.Store.ReviveDetails(ctx, company.ID, ats.ErrBlocked.Error(), ats.ErrIncomplete.Error(), now); err != nil {
+			return err
+		}
+	}
 	return p.Store.RecordPoll(ctx, company.ID, now, len(postings), "")
 }
 

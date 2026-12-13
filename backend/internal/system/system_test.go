@@ -22,7 +22,7 @@ func TestGetStatus(t *testing.T) {
 		wantUp     bool
 		wantSchema int64
 	}{
-		{name: "database up", wantUp: true, wantSchema: 15},
+		{name: "database up", wantUp: true, wantSchema: 16},
 		{name: "database down", closeDB: true},
 	}
 

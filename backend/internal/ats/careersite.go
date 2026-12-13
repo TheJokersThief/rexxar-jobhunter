@@ -92,19 +92,23 @@ func newGuardedTransport() *http.Transport {
 
 // careerSiteGet is get for a host that the user chose.
 func (c *Client) careerSiteGet(ctx context.Context, target string) ([]byte, error) {
+	return c.careerSiteDo(ctx, target, func(req *http.Request, via []*http.Request) error {
+		// A Host with a port or an IP address is not a career site.
+		if len(via) >= 5 || req.URL.Scheme != "https" || req.URL.User != nil || !CareerSite(strings.ToLower(req.URL.Host)) {
+			return errRedirect
+		}
+		return nil
+	})
+}
+
+// careerSiteDo connects to a host that the user chose. The caller says which
+// redirects to follow.
+func (c *Client) careerSiteDo(
+	ctx context.Context, target string, redirect func(*http.Request, []*http.Request) error,
+) ([]byte, error) {
 	transport := c.CareerSiteTransport
 	if transport == nil {
 		transport = guardedTransport
 	}
-	return c.getWith(ctx, &http.Client{
-		Transport: transport,
-		Timeout:   defaultTimeout,
-		CheckRedirect: func(req *http.Request, via []*http.Request) error {
-			// A Host with a port or an IP address is not a career site.
-			if len(via) >= 5 || req.URL.Scheme != "https" || req.URL.User != nil || !CareerSite(strings.ToLower(req.URL.Host)) {
-				return errRedirect
-			}
-			return nil
-		},
-	}, target)
+	return c.getWith(ctx, &http.Client{Transport: transport, Timeout: defaultTimeout, CheckRedirect: redirect}, target)
 }

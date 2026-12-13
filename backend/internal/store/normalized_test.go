@@ -4,6 +4,7 @@ import (
 	"errors"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"testing"
 	"time"
 
@@ -53,4 +54,61 @@ func TestSaveNormalizedSurvivesPoll(t *testing.T) {
 	if err := s.SaveNormalized(t.Context(), 999, 1, "k", want); !errors.Is(err, store.ErrNotFound) {
 		t.Errorf("missing job err = %v", err)
 	}
+}
+
+func TestCareersJobWaitsForDetail(t *testing.T) {
+	s, err := store.Open(t.Context(), filepath.Join(t.TempDir(), "c.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = s.Close() })
+	now := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	add := func(kind store.ATSKind, at time.Time) int64 {
+		c, err := s.CreateCompany(t.Context(), store.NewCompany{Name: string(kind), ATSKind: kind, Slug: "acme"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		res, err := s.UpsertJob(t.Context(), c.ID, store.FetchedJob{ExternalID: "1", Payload: []byte(`{}`)}, at)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return res.JobID
+	}
+	greenhouse := add(store.Greenhouse, now)
+	careers := add("careers", now.Add(time.Hour))
+
+	check := func(want []int64, newest time.Time, queued bool) {
+		t.Helper()
+		jobs, err := s.ScoringJobs(t.Context(), store.JobFilter{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got []int64
+		for _, j := range jobs {
+			got = append(got, j.ID)
+		}
+		slices.Sort(got)
+		if !slices.Equal(got, want) {
+			t.Errorf("listed = %v, want %v", got, want)
+		}
+		if at, err := s.NewestFirstSeen(t.Context()); err != nil || !at.Equal(newest) {
+			t.Errorf("newest = %v, %v, want %v", at, err, newest)
+		}
+		if added, err := s.EnqueueAssess(t.Context(), careers, 10, now); err != nil || added != queued {
+			t.Errorf("careers queued = %t, %v, want %t", added, err, queued)
+		}
+	}
+	check([]int64{greenhouse}, now, false)
+	if added, err := s.EnqueueAssess(t.Context(), greenhouse, 10, now); err != nil || !added {
+		t.Errorf("greenhouse queued = %t, %v", added, err)
+	}
+	if err := s.SaveNormalized(t.Context(), careers, 1, "k", store.NormalizedJob{Title: "T"}); err != nil {
+		t.Fatal(err)
+	}
+	// The first save moves the first seen time of the careers Job.
+	saved, err := s.GetJob(t.Context(), careers)
+	if err != nil {
+		t.Fatal(err)
+	}
+	check([]int64{greenhouse, careers}, saved.FirstSeen, true)
 }

@@ -13,8 +13,8 @@ import (
 const LeverEUPrefix = "eu:"
 
 // Jobs fetches all postings of one board. kind is "greenhouse", "lever",
-// "ashby", "personio", "workable", "smartrecruiters" or "teamtailor". It returns
-// an error unless the response is complete.
+// "ashby", "personio", "workable", "smartrecruiters", "teamtailor" or
+// "careers". It returns an error unless the response is complete.
 func (c *Client) Jobs(ctx context.Context, kind, slug string) ([]Posting, error) {
 	ctx = telemetry.WithBoard(ctx, kind, slug, Host(kind, slug))
 	switch kind {
@@ -32,6 +32,8 @@ func (c *Client) Jobs(ctx context.Context, kind, slug string) ([]Posting, error)
 		return c.smartRecruitersJobs(ctx, slug)
 	case "teamtailor":
 		return c.teamtailorJobs(ctx, slug)
+	case "careers":
+		return c.careersJobs(ctx, slug)
 	}
 	return nil, fmt.Errorf("ats: no fetcher for kind %s", kind)
 }
@@ -45,6 +47,8 @@ func (c *Client) Detail(ctx context.Context, kind, slug, externalID string) ([]b
 		return c.GreenhouseJobDetail(ctx, slug, externalID)
 	case "smartrecruiters":
 		return c.smartRecruitersDetail(ctx, slug, externalID)
+	case "careers":
+		return c.careersDetail(ctx, slug, externalID)
 	}
 	return nil, fmt.Errorf("ats: no detail fetcher for kind %s", kind)
 }
@@ -52,11 +56,11 @@ func (c *Client) Detail(ctx context.Context, kind, slug, externalID string) ([]b
 // NeedsDetail says that a board of this kind needs a request for each Job. The
 // others send all of it in the list.
 func NeedsDetail(kind string) bool {
-	return kind == "greenhouse" || kind == "smartrecruiters"
+	return kind == "greenhouse" || kind == "smartrecruiters" || kind == "careers"
 }
 
-// Host returns the public API host that serves a board, or an empty string for
-// an unknown kind.
+// Host returns the public host that serves a board, or an empty string for an
+// unknown kind.
 func Host(kind, slug string) string {
 	switch kind {
 	case "greenhouse":
@@ -79,6 +83,9 @@ func Host(kind, slug string) string {
 	case "teamtailor":
 		// One service serves every career site, whatever its domain.
 		return "teamtailor.com"
+	case "careers":
+		host, _, _ := strings.Cut(slug, "/")
+		return host
 	}
 	return ""
 }

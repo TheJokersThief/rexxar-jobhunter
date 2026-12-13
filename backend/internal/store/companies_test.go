@@ -49,6 +49,14 @@ func TestDuplicateCompany(t *testing.T) {
 	}
 }
 
+func TestCareersCompany(t *testing.T) {
+	s := openTestStore(t)
+	c := store.NewCompany{Name: "Acme", ATSKind: store.Careers, Slug: "careers.acme.com/sitemap.xml"}
+	if _, err := s.CreateCompany(t.Context(), c); err != nil {
+		t.Fatalf("CreateCompany: %v", err)
+	}
+}
+
 func TestInvalidKind(t *testing.T) {
 	s := openTestStore(t)
 	_, err := s.CreateCompany(t.Context(), store.NewCompany{Name: "X", ATSKind: "workday", Slug: "x"})
