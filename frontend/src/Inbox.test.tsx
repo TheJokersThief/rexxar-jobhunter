@@ -75,6 +75,15 @@ test("opens on the New Jobs and counts them in the navigation", async () => {
   expect(document.title).toBe("Inbox · Rexxar Jobhunter");
 });
 
+test("counts zero in the navigation when the Inbox is empty", async () => {
+  renderRoute("/", ({ service }) => {
+    service(RuleSetService, { listRuleSets: () => ({}) });
+    service(JobService, { listJobs: () => ({}) });
+  });
+
+  await waitFor(() => expect(inbox().textContent).toBe("Inbox0 new"));
+});
+
 test("marks the Jobs as seen, says that all is done, and can undo", async () => {
   const { routes, marks } = backend();
   renderRoute("/", routes);
@@ -85,7 +94,7 @@ test("marks the Jobs as seen, says that all is done, and can undo", async () => 
   const main = within(screen.getByRole("main"));
   expect(main.getByRole("link", { name: "Shortlist" }).getAttribute("href")).toBe("/shortlist");
   expect(main.getByRole("link", { name: "All Jobs" }).getAttribute("href")).toBe("/jobs");
-  expect(inbox().textContent).toBe("Inbox");
+  expect(inbox().textContent).toBe("Inbox0 new");
   // The time of the list, so that a Job that came later stays New.
   expect(marks).toEqual(["2026-01-10"]);
 
