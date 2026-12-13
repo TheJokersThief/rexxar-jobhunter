@@ -18,6 +18,10 @@ dev:
     just frontend &
     wait
 
+# Run the personal instance from .data/personal (port 8080)
+personal:
+    "{{justfile_directory()}}/.data/personal/run.sh"
+
 backend:
     {{bazel}} run //backend/cmd/server -- -db "{{justfile_directory()}}/.data/rexxar.db"
 
