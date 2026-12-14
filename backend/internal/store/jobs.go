@@ -132,6 +132,12 @@ func upsertJobTx(ctx context.Context, q *db.Queries, companyID int64, j FetchedJ
 		}
 		res.NewSnapshot = true
 		res.SnapshotID = snap.ID
+	} else if res.Reopened {
+		snap, err := q.GetLatestSnapshot(ctx, job.ID)
+		if err != nil {
+			return res, fmt.Errorf("read latest snapshot: %w", err)
+		}
+		res.SnapshotID = snap.ID
 	}
 
 	return res, nil

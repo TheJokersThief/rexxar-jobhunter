@@ -145,3 +145,14 @@ func TestDetail500IsError(t *testing.T) {
 		t.Fatalf("err = %v", err)
 	}
 }
+
+func TestDetailSkipsClosedJob(t *testing.T) {
+	e, item := detailEnv(t)
+	e.serveJobs(0)
+	e.mustHandle()
+	e.hits.Store(0)
+	e.serveDetail(`{}`)
+	if err := e.p.HandleDetail(t.Context(), item); err != nil || e.hits.Load() != 0 {
+		t.Fatalf("err = %v hits = %d", err, e.hits.Load())
+	}
+}

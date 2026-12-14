@@ -130,3 +130,32 @@ func TestApplyPollAtomicRollback(t *testing.T) {
 		}
 	}
 }
+
+// The detail item of a closed Job ends without a fetch, and an unchanged page
+// gives no new Snapshot, so the reopen itself must queue the detail.
+func TestApplyPollReopenQueuesDetail(t *testing.T) {
+	s := openJobsStore(t)
+	cid := addCompany(t, s, "a")
+	jobs := []FetchedJob{{"a1", "u", []byte("a")}}
+	poll := func(j []FetchedJob) {
+		t.Helper()
+		if _, err := s.ApplyPoll(t.Context(), cid, j, t0, true, true); err != nil {
+			t.Fatal(err)
+		}
+	}
+	poll(jobs)
+	for range 2 {
+		item, err := s.ClaimWorkItem(t.Context(), []string{"normalize", "detail"}, t0, time.Minute)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := s.CompleteWorkItem(t.Context(), item.ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	poll(nil)
+	poll(jobs)
+	if n := countKind(t, s, "detail"); n != 2 {
+		t.Fatalf("detail items = %d, want 2", n)
+	}
+}
