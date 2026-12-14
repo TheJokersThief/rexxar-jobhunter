@@ -20,8 +20,8 @@ type detailPayload struct {
 }
 
 // HandleDetail fetches the per-job detail once for each changed Snapshot. It
-// skips a stale Snapshot, a detail that is already current and a job that the
-// board no longer serves.
+// skips a stale Snapshot, a closed Job, a detail that is already current and a job
+// that the board no longer serves.
 func (p *Poller) HandleDetail(ctx context.Context, item store.WorkItem) error {
 	var pl detailPayload
 	if err := json.Unmarshal([]byte(item.Payload), &pl); err != nil {
@@ -43,6 +43,10 @@ func (p *Poller) HandleDetail(ctx context.Context, item store.WorkItem) error {
 	}
 	if err != nil {
 		return err
+	}
+	// A reopened Job queues its detail again.
+	if job.State == "closed" {
+		return nil
 	}
 	company, err := p.Store.GetCompany(ctx, job.CompanyID)
 	if errors.Is(err, store.ErrNotFound) {

@@ -18,7 +18,7 @@ type PollResult struct {
 // ApplyPoll upserts every job of one Poll in a single transaction. When
 // closeMissing is true it then closes the Company's Open Jobs that are not in
 // jobs. When queueDetail is true it queues a detail work item for each new
-// Snapshot. On any error nothing is written.
+// Snapshot and each reopened Job. On any error nothing is written.
 func (s *Store) ApplyPoll(ctx context.Context, companyID int64, jobs []FetchedJob, now time.Time, closeMissing bool, queueDetail bool) (PollResult, error) {
 	tx, err := s.conn.BeginTx(ctx, nil)
 	if err != nil {
@@ -43,7 +43,7 @@ func (s *Store) ApplyPoll(ctx context.Context, companyID int64, jobs []FetchedJo
 	// the board, so all of them go after the normalize items, which give each Job
 	// its title at once.
 	for _, res := range out.Results {
-		if queueDetail && res.NewSnapshot {
+		if queueDetail && (res.NewSnapshot || res.Reopened) {
 			// Raw SQL on the tx, like Enqueue, so the item commits with the poll.
 			payload := fmt.Sprintf(`{"job_id":%d,"snapshot_id":%d}`, res.JobID, res.SnapshotID)
 			if _, err := tx.ExecContext(ctx,
