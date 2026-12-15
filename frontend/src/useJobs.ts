@@ -22,6 +22,7 @@ type Request = {
   sort: JobSort;
   newOnly?: boolean;
   starredOnly?: boolean;
+  appliedOnly?: boolean;
   // An unsaved definition wins over a saved id. Neither means the default.
   definition: Rule[] | undefined;
   ruleSetId: bigint | undefined;

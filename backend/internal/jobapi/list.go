@@ -45,6 +45,9 @@ func (s *service) ListJobs(
 	if msg.GetSort() == jobv1.JobSort_JOB_SORT_STARRED && !msg.GetStarredOnly() {
 		return nil, api.Invalid("sort by star needs starred_only")
 	}
+	if msg.GetSort() == jobv1.JobSort_JOB_SORT_APPLIED && !msg.GetAppliedOnly() {
+		return nil, api.Invalid("sort by applied needs applied_only")
+	}
 	set, saved, err := s.ruleSet(ctx, msg)
 	if err != nil {
 		return nil, err
@@ -63,11 +66,18 @@ func (s *service) ListJobs(
 	if err != nil {
 		return nil, api.Internal(ctx, "list jobs", err)
 	}
+	// An Applied Job is done, so it is not New, in the count or in the Inbox.
+	var applied map[int64]time.Time
+	if isNew != nil {
+		if applied, err = s.db.AppliedTimes(ctx); err != nil {
+			return nil, api.Internal(ctx, "list jobs", err)
+		}
+	}
 	var newCount int
 	// all is shared with the cache, so the New Jobs go to a slice of their own.
 	var unseen []ranked
 	for _, r := range all {
-		if isNew[r.id] {
+		if _, done := applied[r.id]; isNew[r.id] && !done {
 			newCount++
 			if msg.GetNewOnly() {
 				unseen = append(unseen, r)
@@ -103,7 +113,8 @@ func (s *service) ListJobs(
 		out := toProto(j)
 		r := byID[j.ID]
 		out.Score = int64(r.score)
-		out.IsNew = isNew[j.ID]
+		_, done := applied[j.ID]
+		out.IsNew = isNew[j.ID] && !done
 		for i, m := range r.matches {
 			out.Matches = append(out.Matches, matchProto(set.GetRules()[i], m))
 		}
@@ -196,16 +207,24 @@ func (s *service) ranked(ctx context.Context, set *rulesv1.RuleSet, msg *jobv1.L
 		Ignored:           msg.GetShowIgnored(),
 		DisabledCompanies: msg.GetShowDisabledCompanies(),
 	}
-	// The user chose each Job of the Shortlist, so nothing hides one.
-	starredOnly := msg.GetStarredOnly()
-	if starredOnly {
+	// The user chose each Job of the Shortlist and of Applied, so nothing hides one.
+	starredOnly, appliedOnly := msg.GetStarredOnly(), msg.GetAppliedOnly()
+	if starredOnly || appliedOnly {
 		filter = store.JobFilter{Closed: true, Ignored: true, DisabledCompanies: true}
 	}
 	order := msg.GetSort()
 	if order == jobv1.JobSort_JOB_SORT_UNSPECIFIED {
 		order = jobv1.JobSort_JOB_SORT_SCORE
 	}
-	key := fmt.Sprintf("%x:%v:%d:%t", sha256.Sum256(content), filter, order, starredOnly)
+	// The mode is in the key, because the same filter can come from two modes.
+	mode := "all"
+	switch {
+	case appliedOnly:
+		mode = "applied"
+	case starredOnly:
+		mode = "starred"
+	}
+	key := fmt.Sprintf("%x:%v:%d:%s", sha256.Sum256(content), filter, order, mode)
 
 	// The version is read first, so a write during the load makes the result out
 	// of date at the next request.
@@ -226,15 +245,30 @@ func (s *service) ranked(ctx context.Context, set *rulesv1.RuleSet, msg *jobv1.L
 		return nil, api.Internal(ctx, "list jobs", err)
 	}
 	evaluate := rules.Evaluate
-	var stars map[int64]time.Time
-	if starredOnly {
+	var stars, applied map[int64]time.Time
+	if starredOnly || appliedOnly {
 		evaluate = rules.ScoreAll
+	}
+	if starredOnly || appliedOnly {
+		if applied, err = s.db.AppliedTimes(ctx); err != nil {
+			return nil, api.Internal(ctx, "list jobs", err)
+		}
+	}
+	switch {
+	case appliedOnly:
+		loaded = slices.DeleteFunc(loaded, func(j rules.Job) bool {
+			_, ok := applied[j.ID]
+			return !ok
+		})
+	case starredOnly:
+		// A Job that is Applied leaves the Shortlist.
 		if stars, err = s.db.StarTimes(ctx); err != nil {
 			return nil, api.Internal(ctx, "list jobs", err)
 		}
 		loaded = slices.DeleteFunc(loaded, func(j rules.Job) bool {
 			_, ok := stars[j.ID]
-			return !ok
+			_, done := applied[j.ID]
+			return !ok || done
 		})
 	}
 	results, err := evaluate(set, loaded, now)
@@ -242,6 +276,11 @@ func (s *service) ranked(ctx context.Context, set *rulesv1.RuleSet, msg *jobv1.L
 		return nil, api.Internal(ctx, "score jobs", err)
 	}
 	sortBy(order, results)
+	if order == jobv1.JobSort_JOB_SORT_APPLIED {
+		slices.SortFunc(results, func(a, b rules.Result) int {
+			return cmp.Or(applied[b.Job.ID].Compare(applied[a.Job.ID]), cmp.Compare(b.Job.ID, a.Job.ID))
+		})
+	}
 	if order == jobv1.JobSort_JOB_SORT_STARRED {
 		slices.SortFunc(results, func(a, b rules.Result) int {
 			return cmp.Or(stars[b.Job.ID].Compare(stars[a.Job.ID]), cmp.Compare(b.Job.ID, a.Job.ID))

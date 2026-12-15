@@ -1,9 +1,11 @@
 import { Anchor, Badge, Button, Group, Text, VisuallyHidden } from "@mantine/core";
 import { useContext } from "react";
 import { Link, useLocation } from "react-router";
+import { AppliedButton } from "./AppliedButton";
 import { age, salary, since, workModes } from "./format";
 import { type Job, RuleOutcome } from "./gen/rexxar/job/v1/job_pb";
 import { type Rule, RuleKind } from "./gen/rexxar/rules/v1/rules_pb";
+import { AppliedContext } from "./JobDecide";
 import { keepPlace } from "./listPlace";
 import { CompanyInitial, FitMark, SeverityMark } from "./marks";
 import { openRow } from "./openRow";
@@ -40,7 +42,6 @@ export function JobCard({ job, rules, busy, leaving, error, onIgnore, onUnshortl
     () => !job.ignored && onIgnore(true),
     () => !job.starred && rows.onShortlist(job),
   );
-  const word = job.ignored ? "Bring back" : "Not for me";
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: the keyboard opens the Job with the title link
     <article
@@ -65,22 +66,44 @@ export function JobCard({ job, rules, busy, leaving, error, onIgnore, onUnshortl
       </div>
       {/* The reading pane has the buttons of a wide window. */}
       {!rows.split && (
-        <Group gap="xs" className="actions">
-          <Button
-            size="compact-xs"
-            variant="subtle"
-            color="gray"
-            disabled={busy}
-            aria-label={`${word}: ${title}`}
-            onClick={() => onIgnore(!job.ignored)}
-          >
-            {word}
-          </Button>
-          <PostingLink url={job.url} title={title} />
-          <StarButton job={job} onChanged={(starred) => !starred && onUnshortlist?.()} />
-        </Group>
+        <CardActions
+          job={job}
+          title={title}
+          busy={busy}
+          onIgnore={onIgnore}
+          onUnshortlist={onUnshortlist}
+        />
       )}
     </article>
+  );
+}
+
+// The buttons of a row.
+function CardActions({
+  job,
+  title,
+  busy,
+  onIgnore,
+  onUnshortlist,
+}: Pick<Props, "job" | "busy" | "onIgnore" | "onUnshortlist"> & { title: string }) {
+  const onApplied = useContext(AppliedContext);
+  const word = job.ignored ? "Bring back" : "Not for me";
+  return (
+    <Group gap="xs" className="actions">
+      <Button
+        size="compact-xs"
+        variant="subtle"
+        color="gray"
+        disabled={busy}
+        aria-label={`${word}: ${title}`}
+        onClick={() => onIgnore(!job.ignored)}
+      >
+        {word}
+      </Button>
+      <PostingLink url={job.url} title={title} />
+      <StarButton job={job} onChanged={(starred) => !starred && onUnshortlist?.()} />
+      <AppliedButton job={job} onChanged={(applied) => onApplied(job, applied)} />
+    </Group>
   );
 }
 
@@ -95,6 +118,11 @@ function Headline({ job, title, rules }: Pick<Props, "job" | "rules"> & { title:
         <JobLink job={job} title={title} />
       </h3>
       {isNew && <Badge size="xs">New</Badge>}
+      {job.applied && (
+        <Badge size="xs" color="teal" variant="light">
+          Applied
+        </Badge>
+      )}
       {job.closed && (
         <Badge size="xs" color="gray">
           Closed

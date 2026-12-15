@@ -1,6 +1,7 @@
 import { Anchor, Group } from "@mantine/core";
 import { useState } from "react";
 import { Link, Navigate, NavLink, Route, Routes } from "react-router";
+import { AppliedPage } from "./AppliedPage";
 import { AssessRoute } from "./AssessPage";
 import { BackendStatus } from "./BackendStatus";
 import { ClustersRoute } from "./ClustersPage";
@@ -50,6 +51,7 @@ export function App() {
         <nav aria-label="Main" className="nav">
           <InboxLink />
           <NavLink to="/shortlist">Shortlist</NavLink>
+          <NavLink to="/applied">Applied</NavLink>
           <NavLink to="/jobs" end>
             All Jobs
           </NavLink>
@@ -70,6 +72,7 @@ export function App() {
           <Route path="/jobs" element={<JobsPage drafts={drafts} />} />
           <Route path="/rule-sets" element={<RuleSetsPage drafts={drafts} />} />
           <Route path="/shortlist" element={<ShortlistPage />} />
+          <Route path="/applied" element={<AppliedPage />} />
           <Route path="/jobs/:id" element={<JobDetailPage />} />
           <Route path="/clusters" element={<ClustersRoute />} />
           <Route path="/assess" element={<AssessRoute />} />

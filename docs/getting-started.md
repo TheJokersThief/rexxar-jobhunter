@@ -44,7 +44,8 @@ Select **Inbox**. The first Jobs arrive in some minutes; reload the page to see 
 
 1. Select a Job to read it. "Why this Score" shows what each Rule found.
 2. Select **☆ Shortlist** to keep the Job, or **Not for me** to hide it.
-3. Select **I'm done for now**. These Jobs are not New any more. **Undo** takes this back.
+3. Select **Mark applied** when you apply. The Job leaves the Inbox and the Shortlist and shows on the Applied tab.
+4. Select **I'm done for now**. These Jobs are not New any more. **Undo** takes this back.
 
 ### 5. Choose your Companies
 
@@ -56,6 +57,7 @@ Select **Companies**. Add the ones that you want and disable the ones that you d
 | --------- | ------------------------------------------------------------------------------------ |
 | Inbox     | The New Jobs that are Open and not marked "Not for me", best Score first.            |
 | Shortlist | The Jobs that you kept. It also shows Jobs that are Closed or ignored.               |
+| Applied   | The Jobs that you applied for. They leave the Inbox and the Shortlist.               |
 | All Jobs  | Every Job, with the Rule editor.                                                     |
 | Rule Sets | Your saved Rule Sets.                                                                |
 | Clusters  | Groups of similar Jobs. Only with [embeddings](configuration.md#turn-on-embeddings). |

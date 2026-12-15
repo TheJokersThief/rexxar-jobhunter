@@ -17,11 +17,18 @@ import { useTitle } from "./useTitle";
 import { useWide } from "./useWide";
 
 // The last decision, which Undo takes back.
-type Offer = { id: bigint; title: string; what: "ignored" | "shortlisted" };
+// restar: the Job was on the Shortlist when it was marked Applied.
+type Offer = {
+  id: bigint;
+  title: string;
+  what: "ignored" | "shortlisted" | "applied";
+  restar?: boolean;
+};
 
 const messages = {
   ignored: (title: string) => `Marked "${title}" not for me.`,
   shortlisted: (title: string) => `Added "${title}" to your Shortlist.`,
+  applied: (title: string) => `Marked "${title}" Applied.`,
 };
 
 // The lists other than All Jobs that a Job opens from.
@@ -43,14 +50,15 @@ function useDecisions(id: string) {
     movePlace(BigInt(next));
     navigate(`/jobs/${next}${search}`, { replace: true, state });
   };
-  const decided = (job: Job, what: Offer["what"]) => {
-    setOffer({ id: job.id, title: job.title || "Untitled posting", what });
+  const decided = (job: Job, what: Offer["what"], restar = false) => {
+    setOffer({ id: job.id, title: job.title || "Untitled posting", what, restar });
     const next = at < 0 ? undefined : queue?.ids[at + 1];
     if (next) go(next);
   };
 
   const ignore = useMutation(JobService.method.setJobIgnored, { onSuccess: refresh });
   const unstar = useMutation(JobService.method.setJobStarred, { onSuccess: refresh });
+  const unapply = useMutation(JobService.method.setJobApplied, { onSuccess: refresh });
   const reverted = (jobId: bigint) => {
     setOffer(undefined);
     if (String(jobId) !== id) go(String(jobId));
@@ -59,8 +67,8 @@ function useDecisions(id: string) {
   return {
     offer,
     position: queue && at >= 0 ? `${queue.start + at + 1} of ${queue.total}` : undefined,
-    busy: ignore.isPending || unstar.isPending,
-    error: ignore.error ?? unstar.error,
+    busy: ignore.isPending || unstar.isPending || unapply.isPending,
+    error: ignore.error ?? unstar.error ?? unapply.error,
     close: () => setOffer(undefined),
     setIgnored: (job: Job, ignored: boolean) => {
       unstar.reset();
@@ -72,10 +80,21 @@ function useDecisions(id: string) {
     // The Shortlist button made the change already.
     starred: (job: Job, starred: boolean) =>
       starred ? decided(job, "shortlisted") : setOffer(undefined),
-    undo: ({ id: jobId, what }: Offer) => {
+    // The Applied button made the change already.
+    applied: (job: Job, applied: boolean) =>
+      applied ? decided(job, "applied", job.starred) : setOffer(undefined),
+    undo: ({ id: jobId, what, restar }: Offer) => {
       const done = { onSuccess: () => reverted(jobId) };
       if (what === "ignored") ignore.mutate({ id: jobId, ignored: false }, done);
-      else unstar.mutate({ id: jobId, starred: false }, done);
+      else if (what === "applied") {
+        unapply.mutate(
+          { id: jobId, applied: false },
+          {
+            onSuccess: () =>
+              restar ? unstar.mutate({ id: jobId, starred: true }, done) : done.onSuccess(),
+          },
+        );
+      } else unstar.mutate({ id: jobId, starred: false }, done);
     },
   };
 }
@@ -162,6 +181,7 @@ export function JobDetailPage() {
               busy={decide.busy}
               onIgnore={(ignored) => decide.setIgnored(job, ignored)}
               onStar={(starred) => decide.starred(job, starred)}
+              onApply={(applied) => decide.applied(job, applied)}
             />
           )}
         />

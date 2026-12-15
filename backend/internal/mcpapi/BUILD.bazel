@@ -21,7 +21,10 @@ go_library(
 
 go_test(
     name = "mcpapi_test",
-    srcs = ["mcpapi_test.go"],
+    srcs = [
+        "mcpapi_test.go",
+        "tools_test.go",
+    ],
     data = ["//:GLOSSARY.md"],
     deps = [
         ":mcpapi",

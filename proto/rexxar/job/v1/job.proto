@@ -30,6 +30,11 @@ service JobService {
     option idempotency_level = IDEMPOTENT;
   }
 
+  // SetJobApplied marks a Job as Applied, or removes the mark.
+  rpc SetJobApplied(SetJobAppliedRequest) returns (SetJobAppliedResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
+
   // ListSimilarJobs returns the Open Jobs nearest to one Job. It needs
   // embeddings.
   rpc ListSimilarJobs(ListSimilarJobsRequest) returns (ListSimilarJobsResponse) {
@@ -89,6 +94,8 @@ message Job {
   // "strong", "ok", "weak" or "poor" from the stored Assessment. Empty when the
   // Job has none.
   string fit = 23;
+  // The user marked the Job as Applied.
+  bool applied = 24;
 }
 
 // RuleMatch is what one Rule found on one Job.
@@ -139,6 +146,9 @@ message ListJobsRequest {
   // and disabled-Company Jobs too, and the Rule Set gives the Score but hides
   // no Job.
   bool starred_only = 10;
+  // Only the Applied Jobs. It shows closed, ignored and disabled-Company Jobs
+  // too, and the Rule Set gives the Score but hides no Job.
+  bool applied_only = 11;
 }
 
 enum JobSort {
@@ -151,6 +161,8 @@ enum JobSort {
   JOB_SORT_TITLE = 3;
   // Newest star first. Only with starred_only.
   JOB_SORT_STARRED = 4;
+  // Newest Applied mark first. Only with applied_only.
+  JOB_SORT_APPLIED = 5;
 }
 
 message ListJobsResponse {
@@ -305,3 +317,10 @@ message Cluster {
   // now are left out.
   repeated Job jobs = 3;
 }
+
+message SetJobAppliedRequest {
+  int64 id = 1;
+  bool applied = 2;
+}
+
+message SetJobAppliedResponse {}

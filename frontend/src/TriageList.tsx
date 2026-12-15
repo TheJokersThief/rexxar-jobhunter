@@ -7,6 +7,7 @@ import { useSearchParams } from "react-router";
 import { webUrl } from "./format";
 import { type Job, JobService } from "./gen/rexxar/job/v1/job_pb";
 import { IgnoredToast } from "./IgnoredToast";
+import { AppliedContext } from "./JobDecide";
 import { Pages } from "./JobResults";
 import type { JobsUrl } from "./jobsUrl";
 import { KeyHelp } from "./KeyHelp";
@@ -62,10 +63,18 @@ function useSelection(jobs: Job[] | undefined, split: boolean) {
   return { selected, select, isSelected: (id: bigint) => latest.current.selected === id };
 }
 
-type Offer = Named & { added: boolean };
+// applied: the change is of the Applied mark and not of the Shortlist. restar: the
+// Job was on the Shortlist when it was marked Applied, and Undo puts it back.
+type Offer = Named & { added: boolean; applied?: boolean; restar?: boolean };
 
-const offerMessage = (added: boolean) => (title: string) =>
-  added ? `Added "${title}" to your Shortlist.` : `Removed "${title}" from your Shortlist.`;
+const offerMessage = (offer: Offer) => (title: string) => {
+  if (offer.applied) {
+    return offer.added ? `Marked "${title}" Applied.` : `Removed "${title}" from Applied.`;
+  }
+  return offer.added
+    ? `Added "${title}" to your Shortlist.`
+    : `Removed "${title}" from your Shortlist.`;
+};
 
 // Changes of the Shortlist, and the offer to undo the last one. Only one offer
 // to undo shows.
@@ -88,16 +97,18 @@ function useShortlist(onChanged: (id: bigint) => void, onRestored: (id: bigint) 
       else onChanged(request.id ?? 0n);
     },
   });
-  const show = (job: Named, added: boolean) => {
+  const restoreApplied = useMutation(JobService.method.setJobApplied, { onSuccess: refresh });
+  const show = (job: Named, added: boolean, extra: Pick<Offer, "applied" | "restar"> = {}) => {
     restore.reset();
-    setOffer({ ...job, added });
+    restoreApplied.reset();
+    setOffer({ ...job, added, ...extra });
   };
   return {
     offer,
     show,
     clear: () => setOffer(undefined),
-    error: change.error ?? restore.error,
-    busy: restore.isPending,
+    error: change.error ?? restore.error ?? restoreApplied.error,
+    busy: restore.isPending || restoreApplied.isPending,
     toggle: (job: Job) => {
       if (change.isPending) return;
       change.mutate(
@@ -105,7 +116,28 @@ function useShortlist(onChanged: (id: bigint) => void, onRestored: (id: bigint) 
         { onSuccess: () => show(named(job), !job.starred) },
       );
     },
-    undo: () => offer && restore.mutate({ id: offer.id, starred: !offer.added }),
+    undo: () => {
+      if (!offer) return;
+      if (!offer.applied) {
+        restore.mutate({ id: offer.id, starred: !offer.added });
+        return;
+      }
+      // Only an Applied mark that is undone has a Job to go back to. Removing the
+      // mark never touches the Shortlist.
+      restoreApplied.mutate(
+        { id: offer.id, applied: !offer.added },
+        {
+          onSuccess: () => {
+            if (offer.added && offer.restar) restore.mutate({ id: offer.id, starred: true });
+            else {
+              setOffer(undefined);
+              if (offer.added) onRestored(offer.id);
+              else onChanged(offer.id);
+            }
+          },
+        },
+      );
+    },
   };
 }
 
@@ -172,10 +204,16 @@ function useDecisions(
     onStar: (job: Job, starred: boolean) =>
       onShortlist(() => shortlist.show(named(job), starred))(undefined),
     onToggle: onShortlist(shortlist.toggle),
+    // The Applied button made the change already.
+    onApplied: onShortlist((change: { job: Job; applied: boolean }) => {
+      const { job, applied } = change;
+      shortlist.show(named(job), applied, { applied: true, restar: applied && job.starred });
+      triage.refocus(job.id);
+    }),
     error: shortlist.error,
     busy,
     offered: offer ?? actions.ignored,
-    message: offer && offerMessage(offer.added),
+    message: offer && offerMessage(offer),
     undo: () => {
       if (busy) return;
       if (offer) shortlist.undo();
@@ -271,23 +309,27 @@ export function TriageList(props: Props) {
       <div className={split ? "split" : undefined}>
         <div className="split-list">
           <section ref={listRef} tabIndex={-1} aria-label="Job list">
-            <RowsContext value={rows}>
-              {children(decide.onIgnore, decide.onUnshortlist)}
-            </RowsContext>
+            <AppliedContext value={(job, applied) => decide.onApplied({ job, applied })}>
+              <RowsContext value={rows}>
+                {children(decide.onIgnore, decide.onUnshortlist)}
+              </RowsContext>
+            </AppliedContext>
           </section>
           <Pages url={url} next={response?.nextPageToken} list={listRef} />
           {split && <KeyHelp open={help.open} onToggle={help.toggle} />}
         </div>
         {split && selected !== undefined && (
           // A new Job starts at its top.
-          <ReadingPane
-            key={String(selected)}
-            id={selected}
-            unsaved={unsaved}
-            busy={actions.busy}
-            onIgnore={(job, ignored) => decide.onIgnore(named(job), ignored)}
-            onStar={decide.onStar}
-          />
+          <AppliedContext value={(job, applied) => decide.onApplied({ job, applied })}>
+            <ReadingPane
+              key={String(selected)}
+              id={selected}
+              unsaved={unsaved}
+              busy={actions.busy}
+              onIgnore={(job, ignored) => decide.onIgnore(named(job), ignored)}
+              onStar={decide.onStar}
+            />
+          </AppliedContext>
         )}
       </div>
       <IgnoredToast

@@ -1,13 +1,12 @@
 // The starred Jobs, Closed ones too.
 import { Anchor, Group, NativeSelect, Text, Title } from "@mantine/core";
 import { Link } from "react-router";
-import { loadFailure } from "./errors";
 import { Filters } from "./Filters";
 import { JobSort } from "./gen/rexxar/job/v1/job_pb";
 import { JobRows } from "./JobRows";
 import { useJobsUrl } from "./jobsUrl";
 import { ListCount } from "./ListCount";
-import { LoadError } from "./LoadError";
+import { listState } from "./listState";
 import { TriageList } from "./TriageList";
 import { useJobActions } from "./useJobActions";
 import { useJobs } from "./useJobs";
@@ -39,24 +38,21 @@ export function ShortlistPage() {
     onIgnore: (job: { id: bigint; title: string }, ignored: boolean) => void,
     onUnshortlist: (job: { id: bigint; title: string }) => void,
   ) {
-    if (jobs.error) {
-      return <LoadError message={loadFailure("Jobs", jobs.error)} onRetry={() => jobs.refetch()} />;
-    }
-    if (!response) return <Text c="dimmed">Loading Jobs…</Text>;
-    if (response.jobs.length === 0) {
-      if (url.trail.length > 0) return <Text>No Jobs on this page</Text>;
-      return (
-        <div>
-          <Text fw={600}>Your Shortlist is empty</Text>
-          <Text>
-            Seen one you like? Choose "☆ Shortlist" and it waits for you here.{" "}
-            <Anchor component={Link} to="/jobs" inherit>
-              Browse all Jobs
-            </Anchor>
-          </Text>
-        </div>
-      );
-    }
+    const state = listState(
+      jobs,
+      response,
+      url.trail.length > 0,
+      <div>
+        <Text fw={600}>Your Shortlist is empty</Text>
+        <Text>
+          Seen one you like? Choose "☆ Shortlist" and it waits for you here.{" "}
+          <Anchor component={Link} to="/jobs" inherit>
+            Browse all Jobs
+          </Anchor>
+        </Text>
+      </div>,
+    );
+    if (state || !response) return state;
     return (
       <JobRows
         jobs={response.jobs}
