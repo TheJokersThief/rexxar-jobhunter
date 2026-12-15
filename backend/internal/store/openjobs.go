@@ -37,6 +37,7 @@ type ListedJob struct {
 	Ignored         bool
 	CompanyDisabled bool
 	Starred         bool
+	Applied         bool
 	// Fit is from the stored Assessment, or empty.
 	Fit string
 }
@@ -233,13 +234,14 @@ func (s *Store) JobsByID(ctx context.Context, ids []int64) ([]ListedJob, error) 
 		COALESCE(j.board_created_at, j.first_seen_at), `+effectiveWorkMode+`,
 		j.state = 'closed', COALESCE(o.ignored, 0), c.enabled = 0,
 		EXISTS (SELECT 1 FROM job_stars s WHERE s.job_id = j.id),
+		EXISTS (SELECT 1 FROM job_applied ap WHERE ap.job_id = j.id),
 		COALESCE((SELECT a.fit FROM assessments a WHERE a.job_id = j.id), '')`+jobTables+`WHERE j.id IN`+in,
 		args, func(rows *sql.Rows) error {
 			var j ListedJob
 			var firstSeen, ageBasis string
 			if err := rows.Scan(&j.ID, &j.CompanyID, &j.CompanyName, &j.Title, &j.URL, &j.Department,
 				&j.SalaryMin, &j.SalaryMax, &j.SalaryCurrency, &j.EmploymentType, &firstSeen, &ageBasis,
-				&j.WorkMode, &j.Closed, &j.Ignored, &j.CompanyDisabled, &j.Starred, &j.Fit); err != nil {
+				&j.WorkMode, &j.Closed, &j.Ignored, &j.CompanyDisabled, &j.Starred, &j.Applied, &j.Fit); err != nil {
 				return err
 			}
 			var err error

@@ -88,6 +88,8 @@ const (
 	JobSort_JOB_SORT_TITLE JobSort = 3
 	// Newest star first. Only with starred_only.
 	JobSort_JOB_SORT_STARRED JobSort = 4
+	// Newest Applied mark first. Only with applied_only.
+	JobSort_JOB_SORT_APPLIED JobSort = 5
 )
 
 // Enum value maps for JobSort.
@@ -98,6 +100,7 @@ var (
 		2: "JOB_SORT_AGE",
 		3: "JOB_SORT_TITLE",
 		4: "JOB_SORT_STARRED",
+		5: "JOB_SORT_APPLIED",
 	}
 	JobSort_value = map[string]int32{
 		"JOB_SORT_UNSPECIFIED": 0,
@@ -105,6 +108,7 @@ var (
 		"JOB_SORT_AGE":         2,
 		"JOB_SORT_TITLE":       3,
 		"JOB_SORT_STARRED":     4,
+		"JOB_SORT_APPLIED":     5,
 	}
 )
 
@@ -173,7 +177,9 @@ type Job struct {
 	Starred         bool `protobuf:"varint,22,opt,name=starred,proto3" json:"starred,omitempty"`
 	// "strong", "ok", "weak" or "poor" from the stored Assessment. Empty when the
 	// Job has none.
-	Fit           string `protobuf:"bytes,23,opt,name=fit,proto3" json:"fit,omitempty"`
+	Fit string `protobuf:"bytes,23,opt,name=fit,proto3" json:"fit,omitempty"`
+	// The user marked the Job as Applied.
+	Applied       bool `protobuf:"varint,24,opt,name=applied,proto3" json:"applied,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -369,6 +375,13 @@ func (x *Job) GetFit() string {
 	return ""
 }
 
+func (x *Job) GetApplied() bool {
+	if x != nil {
+		return x.Applied
+	}
+	return false
+}
+
 // RuleMatch is what one Rule found on one Job.
 type RuleMatch struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
@@ -525,7 +538,10 @@ type ListJobsRequest struct {
 	// Only the starred Jobs, which are the Shortlist. It shows closed, ignored
 	// and disabled-Company Jobs too, and the Rule Set gives the Score but hides
 	// no Job.
-	StarredOnly   bool `protobuf:"varint,10,opt,name=starred_only,json=starredOnly,proto3" json:"starred_only,omitempty"`
+	StarredOnly bool `protobuf:"varint,10,opt,name=starred_only,json=starredOnly,proto3" json:"starred_only,omitempty"`
+	// Only the Applied Jobs. It shows closed, ignored and disabled-Company Jobs
+	// too, and the Rule Set gives the Score but hides no Job.
+	AppliedOnly   bool `protobuf:"varint,11,opt,name=applied_only,json=appliedOnly,proto3" json:"applied_only,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -637,6 +653,13 @@ func (x *ListJobsRequest) GetNewOnly() bool {
 func (x *ListJobsRequest) GetStarredOnly() bool {
 	if x != nil {
 		return x.StarredOnly
+	}
+	return false
+}
+
+func (x *ListJobsRequest) GetAppliedOnly() bool {
+	if x != nil {
+		return x.AppliedOnly
 	}
 	return false
 }
@@ -1913,11 +1936,99 @@ func (x *Cluster) GetJobs() []*Job {
 	return nil
 }
 
+type SetJobAppliedRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Applied       bool                   `protobuf:"varint,2,opt,name=applied,proto3" json:"applied,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetJobAppliedRequest) Reset() {
+	*x = SetJobAppliedRequest{}
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetJobAppliedRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetJobAppliedRequest) ProtoMessage() {}
+
+func (x *SetJobAppliedRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetJobAppliedRequest.ProtoReflect.Descriptor instead.
+func (*SetJobAppliedRequest) Descriptor() ([]byte, []int) {
+	return file_rexxar_job_v1_job_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *SetJobAppliedRequest) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *SetJobAppliedRequest) GetApplied() bool {
+	if x != nil {
+		return x.Applied
+	}
+	return false
+}
+
+type SetJobAppliedResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetJobAppliedResponse) Reset() {
+	*x = SetJobAppliedResponse{}
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetJobAppliedResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetJobAppliedResponse) ProtoMessage() {}
+
+func (x *SetJobAppliedResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_rexxar_job_v1_job_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetJobAppliedResponse.ProtoReflect.Descriptor instead.
+func (*SetJobAppliedResponse) Descriptor() ([]byte, []int) {
+	return file_rexxar_job_v1_job_proto_rawDescGZIP(), []int{27}
+}
+
 var File_rexxar_job_v1_job_proto protoreflect.FileDescriptor
 
 const file_rexxar_job_v1_job_proto_rawDesc = "" +
 	"\n" +
-	"\x17rexxar/job/v1/job.proto\x12\rrexxar.job.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1brexxar/rules/v1/rules.proto\"\xb7\x06\n" +
+	"\x17rexxar/job/v1/job.proto\x12\rrexxar.job.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1brexxar/rules/v1/rules.proto\"\xd1\x06\n" +
 	"\x03Job\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1d\n" +
 	"\n" +
@@ -1947,7 +2058,8 @@ const file_rexxar_job_v1_job_proto_rawDesc = "" +
 	"\aignored\x18\x14 \x01(\bR\aignored\x12)\n" +
 	"\x10company_disabled\x18\x15 \x01(\bR\x0fcompanyDisabled\x12\x18\n" +
 	"\astarred\x18\x16 \x01(\bR\astarred\x12\x10\n" +
-	"\x03fit\x18\x17 \x01(\tR\x03fitB\r\n" +
+	"\x03fit\x18\x17 \x01(\tR\x03fit\x12\x18\n" +
+	"\aapplied\x18\x18 \x01(\bR\aappliedB\r\n" +
 	"\v_salary_minB\r\n" +
 	"\v_salary_max\"s\n" +
 	"\tRuleMatch\x124\n" +
@@ -1958,7 +2070,7 @@ const file_rexxar_job_v1_job_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1a\n" +
 	"\bseverity\x18\x02 \x01(\tR\bseverity\x12\x16\n" +
 	"\x06reason\x18\x03 \x01(\tR\x06reason\x12\x1a\n" +
-	"\bevidence\x18\x04 \x01(\tR\bevidence\"\x9d\x03\n" +
+	"\bevidence\x18\x04 \x01(\tR\bevidence\"\xc0\x03\n" +
 	"\x0fListJobsRequest\x12\x1b\n" +
 	"\tpage_size\x18\x01 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
@@ -1974,7 +2086,8 @@ const file_rexxar_job_v1_job_proto_rawDesc = "" +
 	"\x04sort\x18\b \x01(\x0e2\x16.rexxar.job.v1.JobSortR\x04sort\x12\x19\n" +
 	"\bnew_only\x18\t \x01(\bR\anewOnly\x12!\n" +
 	"\fstarred_only\x18\n" +
-	" \x01(\bR\vstarredOnlyB\n" +
+	" \x01(\bR\vstarredOnly\x12!\n" +
+	"\fapplied_only\x18\v \x01(\bR\vappliedOnlyB\n" +
 	"\n" +
 	"\brule_set\"\xfd\x01\n" +
 	"\x10ListJobsResponse\x12&\n" +
@@ -2061,25 +2174,31 @@ const file_rexxar_job_v1_job_proto_rawDesc = "" +
 	"\aCluster\x12\x14\n" +
 	"\x05terms\x18\x01 \x03(\tR\x05terms\x12\x12\n" +
 	"\x04size\x18\x02 \x01(\x05R\x04size\x12&\n" +
-	"\x04jobs\x18\x03 \x03(\v2\x12.rexxar.job.v1.JobR\x04jobs*}\n" +
+	"\x04jobs\x18\x03 \x03(\v2\x12.rexxar.job.v1.JobR\x04jobs\"@\n" +
+	"\x14SetJobAppliedRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x18\n" +
+	"\aapplied\x18\x02 \x01(\bR\aapplied\"\x17\n" +
+	"\x15SetJobAppliedResponse*}\n" +
 	"\vRuleOutcome\x12\x1c\n" +
 	"\x18RULE_OUTCOME_UNSPECIFIED\x10\x00\x12\x1c\n" +
 	"\x18RULE_OUTCOME_NOT_MATCHED\x10\x01\x12\x18\n" +
 	"\x14RULE_OUTCOME_MATCHED\x10\x02\x12\x18\n" +
-	"\x14RULE_OUTCOME_UNKNOWN\x10\x03*s\n" +
+	"\x14RULE_OUTCOME_UNKNOWN\x10\x03*\x89\x01\n" +
 	"\aJobSort\x12\x18\n" +
 	"\x14JOB_SORT_UNSPECIFIED\x10\x00\x12\x12\n" +
 	"\x0eJOB_SORT_SCORE\x10\x01\x12\x10\n" +
 	"\fJOB_SORT_AGE\x10\x02\x12\x12\n" +
 	"\x0eJOB_SORT_TITLE\x10\x03\x12\x14\n" +
-	"\x10JOB_SORT_STARRED\x10\x042\xe3\x06\n" +
+	"\x10JOB_SORT_STARRED\x10\x04\x12\x14\n" +
+	"\x10JOB_SORT_APPLIED\x10\x052\xc4\a\n" +
 	"\n" +
 	"JobService\x12P\n" +
 	"\bListJobs\x12\x1e.rexxar.job.v1.ListJobsRequest\x1a\x1f.rexxar.job.v1.ListJobsResponse\"\x03\x90\x02\x01\x12J\n" +
 	"\x06GetJob\x12\x1c.rexxar.job.v1.GetJobRequest\x1a\x1d.rexxar.job.v1.GetJobResponse\"\x03\x90\x02\x01\x12_\n" +
 	"\rSetJobIgnored\x12#.rexxar.job.v1.SetJobIgnoredRequest\x1a$.rexxar.job.v1.SetJobIgnoredResponse\"\x03\x90\x02\x02\x12b\n" +
 	"\x0eSetJobWorkMode\x12$.rexxar.job.v1.SetJobWorkModeRequest\x1a%.rexxar.job.v1.SetJobWorkModeResponse\"\x03\x90\x02\x02\x12_\n" +
-	"\rSetJobStarred\x12#.rexxar.job.v1.SetJobStarredRequest\x1a$.rexxar.job.v1.SetJobStarredResponse\"\x03\x90\x02\x02\x12e\n" +
+	"\rSetJobStarred\x12#.rexxar.job.v1.SetJobStarredRequest\x1a$.rexxar.job.v1.SetJobStarredResponse\"\x03\x90\x02\x02\x12_\n" +
+	"\rSetJobApplied\x12#.rexxar.job.v1.SetJobAppliedRequest\x1a$.rexxar.job.v1.SetJobAppliedResponse\"\x03\x90\x02\x02\x12e\n" +
 	"\x0fListSimilarJobs\x12%.rexxar.job.v1.ListSimilarJobsRequest\x1a&.rexxar.job.v1.ListSimilarJobsResponse\"\x03\x90\x02\x01\x12\\\n" +
 	"\fListClusters\x12\".rexxar.job.v1.ListClustersRequest\x1a#.rexxar.job.v1.ListClustersResponse\"\x03\x90\x02\x01\x12b\n" +
 	"\x0eDismissRedFlag\x12$.rexxar.job.v1.DismissRedFlagRequest\x1a%.rexxar.job.v1.DismissRedFlagResponse\"\x03\x90\x02\x02\x12h\n" +
@@ -2099,7 +2218,7 @@ func file_rexxar_job_v1_job_proto_rawDescGZIP() []byte {
 }
 
 var file_rexxar_job_v1_job_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_rexxar_job_v1_job_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
+var file_rexxar_job_v1_job_proto_msgTypes = make([]protoimpl.MessageInfo, 28)
 var file_rexxar_job_v1_job_proto_goTypes = []any{
 	(RuleOutcome)(0),                 // 0: rexxar.job.v1.RuleOutcome
 	(JobSort)(0),                     // 1: rexxar.job.v1.JobSort
@@ -2129,54 +2248,58 @@ var file_rexxar_job_v1_job_proto_goTypes = []any{
 	(*ListClustersRequest)(nil),      // 25: rexxar.job.v1.ListClustersRequest
 	(*ListClustersResponse)(nil),     // 26: rexxar.job.v1.ListClustersResponse
 	(*Cluster)(nil),                  // 27: rexxar.job.v1.Cluster
-	(*timestamppb.Timestamp)(nil),    // 28: google.protobuf.Timestamp
-	(*v1.RuleSet)(nil),               // 29: rexxar.rules.v1.RuleSet
-	(*v1.Rule)(nil),                  // 30: rexxar.rules.v1.Rule
-	(v1.CategoryDimension)(0),        // 31: rexxar.rules.v1.CategoryDimension
+	(*SetJobAppliedRequest)(nil),     // 28: rexxar.job.v1.SetJobAppliedRequest
+	(*SetJobAppliedResponse)(nil),    // 29: rexxar.job.v1.SetJobAppliedResponse
+	(*timestamppb.Timestamp)(nil),    // 30: google.protobuf.Timestamp
+	(*v1.RuleSet)(nil),               // 31: rexxar.rules.v1.RuleSet
+	(*v1.Rule)(nil),                  // 32: rexxar.rules.v1.Rule
+	(v1.CategoryDimension)(0),        // 33: rexxar.rules.v1.CategoryDimension
 }
 var file_rexxar_job_v1_job_proto_depIdxs = []int32{
-	28, // 0: rexxar.job.v1.Job.first_seen_time:type_name -> google.protobuf.Timestamp
-	28, // 1: rexxar.job.v1.Job.age_basis_time:type_name -> google.protobuf.Timestamp
+	30, // 0: rexxar.job.v1.Job.first_seen_time:type_name -> google.protobuf.Timestamp
+	30, // 1: rexxar.job.v1.Job.age_basis_time:type_name -> google.protobuf.Timestamp
 	4,  // 2: rexxar.job.v1.Job.red_flags:type_name -> rexxar.job.v1.RedFlag
 	3,  // 3: rexxar.job.v1.Job.matches:type_name -> rexxar.job.v1.RuleMatch
 	0,  // 4: rexxar.job.v1.RuleMatch.outcome:type_name -> rexxar.job.v1.RuleOutcome
-	29, // 5: rexxar.job.v1.ListJobsRequest.definition:type_name -> rexxar.rules.v1.RuleSet
+	31, // 5: rexxar.job.v1.ListJobsRequest.definition:type_name -> rexxar.rules.v1.RuleSet
 	1,  // 6: rexxar.job.v1.ListJobsRequest.sort:type_name -> rexxar.job.v1.JobSort
 	2,  // 7: rexxar.job.v1.ListJobsResponse.jobs:type_name -> rexxar.job.v1.Job
-	28, // 8: rexxar.job.v1.ListJobsResponse.listed_time:type_name -> google.protobuf.Timestamp
+	30, // 8: rexxar.job.v1.ListJobsResponse.listed_time:type_name -> google.protobuf.Timestamp
 	2,  // 9: rexxar.job.v1.GetJobResponse.job:type_name -> rexxar.job.v1.Job
 	9,  // 10: rexxar.job.v1.GetJobResponse.categories:type_name -> rexxar.job.v1.Category
 	10, // 11: rexxar.job.v1.GetJobResponse.red_flags:type_name -> rexxar.job.v1.JobRedFlag
 	11, // 12: rexxar.job.v1.GetJobResponse.snapshots:type_name -> rexxar.job.v1.SnapshotEntry
-	30, // 13: rexxar.job.v1.GetJobResponse.rules:type_name -> rexxar.rules.v1.Rule
-	31, // 14: rexxar.job.v1.Category.dimension:type_name -> rexxar.rules.v1.CategoryDimension
+	32, // 13: rexxar.job.v1.GetJobResponse.rules:type_name -> rexxar.rules.v1.Rule
+	33, // 14: rexxar.job.v1.Category.dimension:type_name -> rexxar.rules.v1.CategoryDimension
 	4,  // 15: rexxar.job.v1.JobRedFlag.flag:type_name -> rexxar.job.v1.RedFlag
-	28, // 16: rexxar.job.v1.SnapshotEntry.fetched_time:type_name -> google.protobuf.Timestamp
+	30, // 16: rexxar.job.v1.SnapshotEntry.fetched_time:type_name -> google.protobuf.Timestamp
 	24, // 17: rexxar.job.v1.ListSimilarJobsResponse.jobs:type_name -> rexxar.job.v1.SimilarJob
 	2,  // 18: rexxar.job.v1.SimilarJob.job:type_name -> rexxar.job.v1.Job
 	27, // 19: rexxar.job.v1.ListClustersResponse.clusters:type_name -> rexxar.job.v1.Cluster
-	28, // 20: rexxar.job.v1.ListClustersResponse.computed_time:type_name -> google.protobuf.Timestamp
+	30, // 20: rexxar.job.v1.ListClustersResponse.computed_time:type_name -> google.protobuf.Timestamp
 	2,  // 21: rexxar.job.v1.Cluster.jobs:type_name -> rexxar.job.v1.Job
 	5,  // 22: rexxar.job.v1.JobService.ListJobs:input_type -> rexxar.job.v1.ListJobsRequest
 	7,  // 23: rexxar.job.v1.JobService.GetJob:input_type -> rexxar.job.v1.GetJobRequest
 	12, // 24: rexxar.job.v1.JobService.SetJobIgnored:input_type -> rexxar.job.v1.SetJobIgnoredRequest
 	14, // 25: rexxar.job.v1.JobService.SetJobWorkMode:input_type -> rexxar.job.v1.SetJobWorkModeRequest
 	20, // 26: rexxar.job.v1.JobService.SetJobStarred:input_type -> rexxar.job.v1.SetJobStarredRequest
-	22, // 27: rexxar.job.v1.JobService.ListSimilarJobs:input_type -> rexxar.job.v1.ListSimilarJobsRequest
-	25, // 28: rexxar.job.v1.JobService.ListClusters:input_type -> rexxar.job.v1.ListClustersRequest
-	16, // 29: rexxar.job.v1.JobService.DismissRedFlag:input_type -> rexxar.job.v1.DismissRedFlagRequest
-	18, // 30: rexxar.job.v1.JobService.UndismissRedFlag:input_type -> rexxar.job.v1.UndismissRedFlagRequest
-	6,  // 31: rexxar.job.v1.JobService.ListJobs:output_type -> rexxar.job.v1.ListJobsResponse
-	8,  // 32: rexxar.job.v1.JobService.GetJob:output_type -> rexxar.job.v1.GetJobResponse
-	13, // 33: rexxar.job.v1.JobService.SetJobIgnored:output_type -> rexxar.job.v1.SetJobIgnoredResponse
-	15, // 34: rexxar.job.v1.JobService.SetJobWorkMode:output_type -> rexxar.job.v1.SetJobWorkModeResponse
-	21, // 35: rexxar.job.v1.JobService.SetJobStarred:output_type -> rexxar.job.v1.SetJobStarredResponse
-	23, // 36: rexxar.job.v1.JobService.ListSimilarJobs:output_type -> rexxar.job.v1.ListSimilarJobsResponse
-	26, // 37: rexxar.job.v1.JobService.ListClusters:output_type -> rexxar.job.v1.ListClustersResponse
-	17, // 38: rexxar.job.v1.JobService.DismissRedFlag:output_type -> rexxar.job.v1.DismissRedFlagResponse
-	19, // 39: rexxar.job.v1.JobService.UndismissRedFlag:output_type -> rexxar.job.v1.UndismissRedFlagResponse
-	31, // [31:40] is the sub-list for method output_type
-	22, // [22:31] is the sub-list for method input_type
+	28, // 27: rexxar.job.v1.JobService.SetJobApplied:input_type -> rexxar.job.v1.SetJobAppliedRequest
+	22, // 28: rexxar.job.v1.JobService.ListSimilarJobs:input_type -> rexxar.job.v1.ListSimilarJobsRequest
+	25, // 29: rexxar.job.v1.JobService.ListClusters:input_type -> rexxar.job.v1.ListClustersRequest
+	16, // 30: rexxar.job.v1.JobService.DismissRedFlag:input_type -> rexxar.job.v1.DismissRedFlagRequest
+	18, // 31: rexxar.job.v1.JobService.UndismissRedFlag:input_type -> rexxar.job.v1.UndismissRedFlagRequest
+	6,  // 32: rexxar.job.v1.JobService.ListJobs:output_type -> rexxar.job.v1.ListJobsResponse
+	8,  // 33: rexxar.job.v1.JobService.GetJob:output_type -> rexxar.job.v1.GetJobResponse
+	13, // 34: rexxar.job.v1.JobService.SetJobIgnored:output_type -> rexxar.job.v1.SetJobIgnoredResponse
+	15, // 35: rexxar.job.v1.JobService.SetJobWorkMode:output_type -> rexxar.job.v1.SetJobWorkModeResponse
+	21, // 36: rexxar.job.v1.JobService.SetJobStarred:output_type -> rexxar.job.v1.SetJobStarredResponse
+	29, // 37: rexxar.job.v1.JobService.SetJobApplied:output_type -> rexxar.job.v1.SetJobAppliedResponse
+	23, // 38: rexxar.job.v1.JobService.ListSimilarJobs:output_type -> rexxar.job.v1.ListSimilarJobsResponse
+	26, // 39: rexxar.job.v1.JobService.ListClusters:output_type -> rexxar.job.v1.ListClustersResponse
+	17, // 40: rexxar.job.v1.JobService.DismissRedFlag:output_type -> rexxar.job.v1.DismissRedFlagResponse
+	19, // 41: rexxar.job.v1.JobService.UndismissRedFlag:output_type -> rexxar.job.v1.UndismissRedFlagResponse
+	32, // [32:42] is the sub-list for method output_type
+	22, // [22:32] is the sub-list for method input_type
 	22, // [22:22] is the sub-list for extension type_name
 	22, // [22:22] is the sub-list for extension extendee
 	0,  // [0:22] is the sub-list for field type_name
@@ -2198,7 +2321,7 @@ func file_rexxar_job_v1_job_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_rexxar_job_v1_job_proto_rawDesc), len(file_rexxar_job_v1_job_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   26,
+			NumMessages:   28,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

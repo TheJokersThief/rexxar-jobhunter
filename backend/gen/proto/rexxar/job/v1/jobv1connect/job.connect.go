@@ -46,6 +46,9 @@ const (
 	// JobServiceSetJobStarredProcedure is the fully-qualified name of the JobService's SetJobStarred
 	// RPC.
 	JobServiceSetJobStarredProcedure = "/rexxar.job.v1.JobService/SetJobStarred"
+	// JobServiceSetJobAppliedProcedure is the fully-qualified name of the JobService's SetJobApplied
+	// RPC.
+	JobServiceSetJobAppliedProcedure = "/rexxar.job.v1.JobService/SetJobApplied"
 	// JobServiceListSimilarJobsProcedure is the fully-qualified name of the JobService's
 	// ListSimilarJobs RPC.
 	JobServiceListSimilarJobsProcedure = "/rexxar.job.v1.JobService/ListSimilarJobs"
@@ -69,6 +72,8 @@ type JobServiceClient interface {
 	SetJobWorkMode(context.Context, *connect.Request[v1.SetJobWorkModeRequest]) (*connect.Response[v1.SetJobWorkModeResponse], error)
 	// SetJobStarred puts a Job on the Shortlist, or removes it.
 	SetJobStarred(context.Context, *connect.Request[v1.SetJobStarredRequest]) (*connect.Response[v1.SetJobStarredResponse], error)
+	// SetJobApplied marks a Job as Applied, or removes the mark.
+	SetJobApplied(context.Context, *connect.Request[v1.SetJobAppliedRequest]) (*connect.Response[v1.SetJobAppliedResponse], error)
 	// ListSimilarJobs returns the Open Jobs nearest to one Job. It needs
 	// embeddings.
 	ListSimilarJobs(context.Context, *connect.Request[v1.ListSimilarJobsRequest]) (*connect.Response[v1.ListSimilarJobsResponse], error)
@@ -125,6 +130,13 @@ func NewJobServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...
 			connect.WithIdempotency(connect.IdempotencyIdempotent),
 			connect.WithClientOptions(opts...),
 		),
+		setJobApplied: connect.NewClient[v1.SetJobAppliedRequest, v1.SetJobAppliedResponse](
+			httpClient,
+			baseURL+JobServiceSetJobAppliedProcedure,
+			connect.WithSchema(jobServiceMethods.ByName("SetJobApplied")),
+			connect.WithIdempotency(connect.IdempotencyIdempotent),
+			connect.WithClientOptions(opts...),
+		),
 		listSimilarJobs: connect.NewClient[v1.ListSimilarJobsRequest, v1.ListSimilarJobsResponse](
 			httpClient,
 			baseURL+JobServiceListSimilarJobsProcedure,
@@ -163,6 +175,7 @@ type jobServiceClient struct {
 	setJobIgnored    *connect.Client[v1.SetJobIgnoredRequest, v1.SetJobIgnoredResponse]
 	setJobWorkMode   *connect.Client[v1.SetJobWorkModeRequest, v1.SetJobWorkModeResponse]
 	setJobStarred    *connect.Client[v1.SetJobStarredRequest, v1.SetJobStarredResponse]
+	setJobApplied    *connect.Client[v1.SetJobAppliedRequest, v1.SetJobAppliedResponse]
 	listSimilarJobs  *connect.Client[v1.ListSimilarJobsRequest, v1.ListSimilarJobsResponse]
 	listClusters     *connect.Client[v1.ListClustersRequest, v1.ListClustersResponse]
 	dismissRedFlag   *connect.Client[v1.DismissRedFlagRequest, v1.DismissRedFlagResponse]
@@ -192,6 +205,11 @@ func (c *jobServiceClient) SetJobWorkMode(ctx context.Context, req *connect.Requ
 // SetJobStarred calls rexxar.job.v1.JobService.SetJobStarred.
 func (c *jobServiceClient) SetJobStarred(ctx context.Context, req *connect.Request[v1.SetJobStarredRequest]) (*connect.Response[v1.SetJobStarredResponse], error) {
 	return c.setJobStarred.CallUnary(ctx, req)
+}
+
+// SetJobApplied calls rexxar.job.v1.JobService.SetJobApplied.
+func (c *jobServiceClient) SetJobApplied(ctx context.Context, req *connect.Request[v1.SetJobAppliedRequest]) (*connect.Response[v1.SetJobAppliedResponse], error) {
+	return c.setJobApplied.CallUnary(ctx, req)
 }
 
 // ListSimilarJobs calls rexxar.job.v1.JobService.ListSimilarJobs.
@@ -224,6 +242,8 @@ type JobServiceHandler interface {
 	SetJobWorkMode(context.Context, *connect.Request[v1.SetJobWorkModeRequest]) (*connect.Response[v1.SetJobWorkModeResponse], error)
 	// SetJobStarred puts a Job on the Shortlist, or removes it.
 	SetJobStarred(context.Context, *connect.Request[v1.SetJobStarredRequest]) (*connect.Response[v1.SetJobStarredResponse], error)
+	// SetJobApplied marks a Job as Applied, or removes the mark.
+	SetJobApplied(context.Context, *connect.Request[v1.SetJobAppliedRequest]) (*connect.Response[v1.SetJobAppliedResponse], error)
 	// ListSimilarJobs returns the Open Jobs nearest to one Job. It needs
 	// embeddings.
 	ListSimilarJobs(context.Context, *connect.Request[v1.ListSimilarJobsRequest]) (*connect.Response[v1.ListSimilarJobsResponse], error)
@@ -276,6 +296,13 @@ func NewJobServiceHandler(svc JobServiceHandler, opts ...connect.HandlerOption) 
 		connect.WithIdempotency(connect.IdempotencyIdempotent),
 		connect.WithHandlerOptions(opts...),
 	)
+	jobServiceSetJobAppliedHandler := connect.NewUnaryHandler(
+		JobServiceSetJobAppliedProcedure,
+		svc.SetJobApplied,
+		connect.WithSchema(jobServiceMethods.ByName("SetJobApplied")),
+		connect.WithIdempotency(connect.IdempotencyIdempotent),
+		connect.WithHandlerOptions(opts...),
+	)
 	jobServiceListSimilarJobsHandler := connect.NewUnaryHandler(
 		JobServiceListSimilarJobsProcedure,
 		svc.ListSimilarJobs,
@@ -316,6 +343,8 @@ func NewJobServiceHandler(svc JobServiceHandler, opts ...connect.HandlerOption) 
 			jobServiceSetJobWorkModeHandler.ServeHTTP(w, r)
 		case JobServiceSetJobStarredProcedure:
 			jobServiceSetJobStarredHandler.ServeHTTP(w, r)
+		case JobServiceSetJobAppliedProcedure:
+			jobServiceSetJobAppliedHandler.ServeHTTP(w, r)
 		case JobServiceListSimilarJobsProcedure:
 			jobServiceListSimilarJobsHandler.ServeHTTP(w, r)
 		case JobServiceListClustersProcedure:
@@ -351,6 +380,10 @@ func (UnimplementedJobServiceHandler) SetJobWorkMode(context.Context, *connect.R
 
 func (UnimplementedJobServiceHandler) SetJobStarred(context.Context, *connect.Request[v1.SetJobStarredRequest]) (*connect.Response[v1.SetJobStarredResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("rexxar.job.v1.JobService.SetJobStarred is not implemented"))
+}
+
+func (UnimplementedJobServiceHandler) SetJobApplied(context.Context, *connect.Request[v1.SetJobAppliedRequest]) (*connect.Response[v1.SetJobAppliedResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("rexxar.job.v1.JobService.SetJobApplied is not implemented"))
 }
 
 func (UnimplementedJobServiceHandler) ListSimilarJobs(context.Context, *connect.Request[v1.ListSimilarJobsRequest]) (*connect.Response[v1.ListSimilarJobsResponse], error) {

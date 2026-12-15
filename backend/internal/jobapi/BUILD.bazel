@@ -3,6 +3,7 @@ load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
 go_library(
     name = "jobapi",
     srcs = [
+        "applied.go",
         "cache.go",
         "clusters.go",
         "detail.go",
@@ -32,6 +33,7 @@ go_library(
 go_test(
     name = "jobapi_test",
     srcs = [
+        "applied_test.go",
         "boards_e2e_test.go",
         "careers_e2e_test.go",
         "clusters_test.go",

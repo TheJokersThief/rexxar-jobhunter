@@ -75,3 +75,7 @@ _Avoid_: Feed, Queue, Unread
 **Shortlist**:
 The Jobs that the user starred. It keeps Closed Jobs. It has no stages and no notes.
 _Avoid_: Favourites, Bookmarks, Saved Jobs
+
+**Applied**:
+The Jobs that the user marked as applied for. It is one mark, not a stage. An Applied Job leaves the Inbox and the Shortlist. It keeps Closed Jobs.
+_Avoid_: Submitted, Sent

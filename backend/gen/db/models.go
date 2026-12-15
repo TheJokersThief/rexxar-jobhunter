@@ -90,6 +90,11 @@ type Job struct {
 	DescriptionMarkup string
 }
 
+type JobApplied struct {
+	JobID     int64
+	AppliedAt string
+}
+
 type JobAttribute struct {
 	JobID      int64
 	Dimension  string

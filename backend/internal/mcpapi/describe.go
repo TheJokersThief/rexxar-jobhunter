@@ -23,6 +23,7 @@ var tableNotes = map[string]string{
 	"data_version":            "Internal change counter.",
 	"job_embeddings":          "Vectors of Jobs, for similarity.",
 	"job_stars":               "The Shortlist: Jobs that the user starred. starred_at is empty for an old star.",
+	"job_applied":             "The Applied Jobs: Jobs that the user applied to. applied_at is the time of the mark.",
 	"assessment_goals":        "The user's Goals text.",
 	"assessments":             "The latest LLM Assessment of each Job.",
 	"assessment_usage":        "Token total of all LLM calls.",
@@ -47,7 +48,8 @@ Fit: the LLM's rating of how well a Job matches the Goals.
 Override: a value the user sets by hand. It always wins over computed values.
 Work Item: one unit of queued pipeline work.
 Inbox: the New Jobs that are Open and not ignored, best Score first. New means first seen after the Rule Set was last marked as seen (all Jobs for the first Rule Set until then), or in the last 3 days without a Rule Set.
-Shortlist: the Jobs that the user starred.`
+Shortlist: the Jobs that the user starred.
+Applied: the Jobs that the user applied to. An Applied Job leaves the Inbox and the Shortlist.`
 
 const historyLimits = `Reopen history, Score history and the poll success rate are not kept.
 The first Poll of a Company makes its whole backlog look new: leave that day out of "new Jobs" trends.`
