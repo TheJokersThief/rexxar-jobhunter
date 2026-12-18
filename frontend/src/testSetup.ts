@@ -1,3 +1,9 @@
+import { configure } from "@testing-library/react";
+
+// CI runs the tests next to the Go linter. A page that loads on demand can then
+// need more than the default 1 second.
+configure({ asyncUtilTimeout: 5000 });
+
 // jsdom does not have these browser APIs, and Mantine uses them. A test file
 // without jsdom has no window.
 if (typeof window !== "undefined") {

@@ -6,6 +6,8 @@ export default defineConfig({
   plugins: [react()],
   test: {
     setupFiles: ["./src/testSetup.ts"],
+    // Longer than the time that one query waits, so that the query reports.
+    testTimeout: 20_000,
     // Vitest empties stylesheets. Tests read these ones.
     css: { include: [/index\.css/, /look\.css/, /library\.css/] },
   },
