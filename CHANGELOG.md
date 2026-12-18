@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/TheJokersThief/rexxar-jobhunter/compare/v0.9.0...v0.10.0) (2026-12-18)
+
+
+### Features
+
+* show the card facts on similar Jobs ([#118](https://github.com/TheJokersThief/rexxar-jobhunter/issues/118)) ([f4e24cb](https://github.com/TheJokersThief/rexxar-jobhunter/commit/f4e24cbd65590f849756c1c859c6e285ca953d399b87963fdf9d369b4b7ba304))
+
 ## [0.9.0](https://github.com/TheJokersThief/rexxar-jobhunter/compare/v0.8.0...v0.9.0) (2026-12-18)
 
 
