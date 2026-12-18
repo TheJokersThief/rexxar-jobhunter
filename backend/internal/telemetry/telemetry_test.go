@@ -8,7 +8,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"strings"
-	"sync/atomic"
+	"sync"
 	"testing"
 	"time"
 
@@ -44,10 +44,13 @@ func TestSetupWithoutADestinationChangesNothing(t *testing.T) {
 
 func TestSetupSendsToTheEndpointOfTheEnvironment(t *testing.T) {
 	clearEnvironment(t)
-	var paths atomic.Value
-	paths.Store("")
+	// The signals shut down at the same time, so their requests can overlap.
+	var mu sync.Mutex
+	var paths string
 	collector := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
-		paths.Store(paths.Load().(string) + r.URL.Path + " ")
+		mu.Lock()
+		defer mu.Unlock()
+		paths += r.URL.Path + " "
 	}))
 	defer collector.Close()
 	t.Setenv("OTEL_EXPORTER_OTLP_ENDPOINT", collector.URL)
@@ -59,9 +62,11 @@ func TestSetupSendsToTheEndpointOfTheEnvironment(t *testing.T) {
 	span.End()
 	tel.Shutdown(t.Context())
 
+	mu.Lock()
+	defer mu.Unlock()
 	for _, path := range []string{"/v1/traces", "/v1/metrics", "/v1/logs"} {
-		if !strings.Contains(paths.Load().(string), path) {
-			t.Errorf("nothing sent to %s: %q", path, paths.Load())
+		if !strings.Contains(paths, path) {
+			t.Errorf("nothing sent to %s: %q", path, paths)
 		}
 	}
 }
