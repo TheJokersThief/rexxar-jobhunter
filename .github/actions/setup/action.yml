@@ -1,0 +1,38 @@
+name: Set up the tools and caches
+description: Installs the pinned tools, restores the caches and installs dependencies
+
+inputs:
+  disk-cache:
+    description: Name of the Bazel disk cache of this job
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - uses: jdx/mise-action@v5
+    # These tools run outside Bazel, so the Bazel caches do not help them.
+    # Without a cache they compile and type-check every dependency each time.
+    - name: Set the Go cache directories
+      shell: bash
+      run: |
+        {
+          echo "GOMODCACHE=$HOME/.cache/ci-go/mod"
+          echo "GOCACHE=$HOME/.cache/ci-go/build"
+          echo "GOLANGCI_LINT_CACHE=$HOME/.cache/ci-go/golangci-lint"
+        } >> "$GITHUB_ENV"
+    - uses: actions/cache@v6
+      with:
+        path: ~/.cache/ci-go
+        key: go-${{ runner.os }}-${{ github.job }}-${{ hashFiles('go.sum', 'mise.toml', '.golangci.yml', '.golangci.yaml') }}
+        restore-keys: go-${{ runner.os }}-${{ github.job }}-
+    - uses: bazel-contrib/setup-bazel@0.19.2
+      with:
+        bazelisk-cache: true
+        disk-cache: ${{ inputs.disk-cache }}
+        repository-cache: true
+        external-cache: true
+    - shell: bash
+      run: just setup
+    - name: Mark the start of the checks
+      shell: bash
+      run: touch "$RUNNER_TEMP/checks-start"

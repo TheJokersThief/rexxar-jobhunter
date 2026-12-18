@@ -12,17 +12,32 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# The two jobs together do what `just check` does, at the same time.
 jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          disk-cache: generate
+      - run: just gen-check
+      # A disk cache hit updates the time of its file. Files that this run did
+      # not use would fill the 10 GB cache limit of the repository.
+      - name: Drop unused Bazel disk cache entries
+        run: find "$HOME/.cache/bazel-disk" -type f ! -newer "$RUNNER_TEMP/checks-start" -delete
+
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
-      - uses: jdx/mise-action@v5
-      - uses: bazel-contrib/setup-bazel@0.19.2
+      - uses: ./.github/actions/setup
         with:
-          bazelisk-cache: true
           disk-cache: ${{ github.workflow }}
-          repository-cache: true
-      - run: just setup
-      - run: just check
+      - run: just verify
+      # A disk cache hit updates the time of its file. Files that this run did
+      # not use would fill the 10 GB cache limit of the repository.
+      - name: Drop unused Bazel disk cache entries
+        run: find "$HOME/.cache/bazel-disk" -type f ! -newer "$RUNNER_TEMP/checks-start" -delete
