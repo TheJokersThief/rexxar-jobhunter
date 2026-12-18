@@ -1,8 +1,11 @@
 package jobapi
 
 import (
+	"cmp"
 	"context"
 	"math"
+	"slices"
+	"time"
 
 	"connectrpc.com/connect"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -51,7 +54,12 @@ func (s *service) ListClusters(
 	}
 
 	start := int(min(offset, int64(len(snapshot.Clusters))))
-	page := snapshot.Clusters[start:min(start+size, len(snapshot.Clusters))]
+	applied, err := s.db.AppliedTimes(ctx)
+	if err != nil {
+		return nil, api.Internal(ctx, "list clusters", err)
+	}
+	ranked := rankByApplied(snapshot.Clusters, applied)
+	page := ranked[start:min(start+size, len(ranked))]
 	clustered := 0
 	for _, c := range snapshot.Clusters {
 		clustered += len(c.Jobs)
@@ -73,6 +81,27 @@ func (s *service) ListClusters(
 	return respond(res)
 }
 
+type rankedCluster struct {
+	cluster.Cluster
+	applied int
+}
+
+// rankByApplied puts the clusters with the most applied Jobs first. Equal
+// clusters keep their order. The snapshot is shared, so it is not sorted.
+func rankByApplied(clusters []cluster.Cluster, applied map[int64]time.Time) []rankedCluster {
+	out := make([]rankedCluster, len(clusters))
+	for i, c := range clusters {
+		out[i].Cluster = c
+		for _, id := range c.Jobs {
+			if _, ok := applied[id]; ok {
+				out[i].applied++
+			}
+		}
+	}
+	slices.SortStableFunc(out, func(a, b rankedCluster) int { return cmp.Compare(b.applied, a.applied) })
+	return out
+}
+
 // count fits a number of things into a response.
 func count(n int) int32 {
 	if n > math.MaxInt32 {
@@ -84,7 +113,7 @@ func count(n int) int32 {
 	return int32(n)
 }
 
-func (s *service) clusterProtos(ctx context.Context, page []cluster.Cluster) ([]*jobv1.Cluster, error) {
+func (s *service) clusterProtos(ctx context.Context, page []rankedCluster) ([]*jobv1.Cluster, error) {
 	var ids []int64
 	for _, c := range page {
 		ids = append(ids, c.Jobs[:min(readMembers, len(c.Jobs))]...)
@@ -99,7 +128,7 @@ func (s *service) clusterProtos(ctx context.Context, page []cluster.Cluster) ([]
 	}
 	out := make([]*jobv1.Cluster, len(page))
 	for i, c := range page {
-		out[i] = &jobv1.Cluster{Terms: c.Terms, Size: count(len(c.Jobs))}
+		out[i] = &jobv1.Cluster{Terms: c.Terms, Size: count(len(c.Jobs)), AppliedCount: count(c.applied)}
 		for _, id := range c.Jobs {
 			j, ok := byID[id]
 			if !ok || j.Closed || j.Ignored || j.CompanyDisabled {

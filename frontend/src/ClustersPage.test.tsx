@@ -15,6 +15,7 @@ const first = {
     {
       terms: ["golang", "postgres"],
       size: 7,
+      appliedCount: 2,
       jobs: [{ id: 3n, title: "Golang Engineer", companyName: "acme" }],
     },
   ],
@@ -68,7 +69,7 @@ test("the screen shows each cluster with its words, size and some Jobs", async (
     "/jobs/3",
   );
   const text = document.body.textContent;
-  expect(text).toContain("7 Jobs");
+  expect(text).toContain("7 Jobs, 2 applied");
   expect(text).toContain("and 6 more");
   expect(text).toContain("9 of 12 Jobs are in 2 clusters");
   expect(text).toContain("2 Jobs were not compared");

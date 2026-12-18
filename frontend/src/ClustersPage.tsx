@@ -26,6 +26,7 @@ function ClusterCard({ cluster }: { cluster: Cluster }) {
       <Title order={3}>{cluster.terms.join(", ") || "No distinctive words"}</Title>
       <Text size="xs" c="dimmed" mb="xs">
         {cluster.size} Jobs
+        {cluster.appliedCount > 0 && `, ${cluster.appliedCount} applied`}
       </Text>
       <ul className="list">
         {cluster.jobs.map((job) => (

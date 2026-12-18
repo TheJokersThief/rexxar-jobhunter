@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strconv"
 	"testing"
+	"time"
 
 	"connectrpc.com/connect"
 
@@ -44,8 +45,11 @@ func TestListClusters(t *testing.T) {
 		addVector(t, db, id, 1, 0)
 		large = append(large, id)
 	}
+	var small []int64
 	for i := range 2 {
-		addVector(t, db, addJob(t, db, acme, "designer "+strconv.Itoa(i), 1, 1), 0, 1)
+		id := addJob(t, db, acme, "designer "+strconv.Itoa(i), 1, 1)
+		addVector(t, db, id, 0, 1)
+		small = append(small, id)
 	}
 
 	if got := ask(0, ""); !got.GetPending() || len(got.GetClusters()) != 0 {
@@ -58,6 +62,12 @@ func TestListClusters(t *testing.T) {
 	if err := db.SetJobIgnored(t.Context(), large[6], true); err != nil {
 		t.Fatal(err)
 	}
+	// The count includes a Job that the cluster does not show.
+	for _, id := range []int64{large[0], large[5]} {
+		if err := db.SetJobApplied(t.Context(), id, true, time.Now()); err != nil {
+			t.Fatal(err)
+		}
+	}
 
 	got := ask(1, "")
 	if got.GetPending() || got.GetTotalClusterCount() != 2 || got.GetJobCount() != 9 ||
@@ -66,13 +76,26 @@ func TestListClusters(t *testing.T) {
 	}
 	first := got.GetClusters()[0]
 	want := []string{"engineer 5", "engineer 4", "engineer 3", "engineer 2", "engineer 1"}
-	if first.GetSize() != 7 || !slices.Equal(titles(first.GetJobs()), want) ||
+	if first.GetSize() != 7 || first.GetAppliedCount() != 2 || !slices.Equal(titles(first.GetJobs()), want) ||
 		!slices.Contains(first.GetTerms(), "engineer") {
 		t.Errorf("first cluster = %v", first)
 	}
 	next := ask(1, got.GetNextPageToken())
 	if len(next.GetClusters()) != 1 || next.GetClusters()[0].GetSize() != 2 || next.GetNextPageToken() != "" {
 		t.Errorf("second page = %v", next)
+	}
+
+	// The cluster with the most applied Jobs comes first, also across pages.
+	for _, id := range []int64{large[0], large[5]} {
+		if err := db.SetJobApplied(t.Context(), id, false, time.Now()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := db.SetJobApplied(t.Context(), small[0], true, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if top := ask(1, "").GetClusters()[0]; top.GetSize() != 2 || top.GetAppliedCount() != 1 {
+		t.Errorf("top cluster = %v", top)
 	}
 
 	saveSet(t, db, "mine", weight(1, "designer"))

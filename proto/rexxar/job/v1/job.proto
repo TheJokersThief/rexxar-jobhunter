@@ -316,6 +316,8 @@ message Cluster {
   // A few of the Jobs, the best of the result first. Jobs that are hidden by
   // now are left out.
   repeated Job jobs = 3;
+  // The number of the cluster's Jobs that are marked as applied now.
+  int32 applied_count = 4;
 }
 
 message SetJobAppliedRequest {
