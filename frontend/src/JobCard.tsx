@@ -167,8 +167,8 @@ function JobLink({ job, title }: { job: Job; title: string }) {
   );
 }
 
-// The line below the title, after the Company.
-function detailsOf(job: Job) {
+// The line of facts that follows the Company.
+export function detailsOf(job: Job) {
   return [
     job.ignored && "Not for me",
     job.companyDisabled && "Company disabled",

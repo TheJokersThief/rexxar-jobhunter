@@ -2,6 +2,7 @@ import { useQuery } from "@connectrpc/connect-query";
 import { Anchor, Text } from "@mantine/core";
 import { Link, useLocation } from "react-router";
 import { JobService } from "./gen/rexxar/job/v1/job_pb";
+import { detailsOf } from "./JobCard";
 import { openRow } from "./openRow";
 import { QueryState } from "./QueryState";
 
@@ -29,7 +30,12 @@ export function SimilarJobs({ id }: { id: bigint }) {
             >
               {job?.title || "Untitled posting"}
             </Anchor>{" "}
-            ({job?.companyName})
+            ({job?.companyName}){" "}
+            {job && (
+              <Text span size="sm" c="dimmed">
+                {detailsOf(job).join(" · ")}
+              </Text>
+            )}
           </li>
         ))}
       </ul>
