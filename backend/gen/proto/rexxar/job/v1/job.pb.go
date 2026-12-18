@@ -1880,7 +1880,9 @@ type Cluster struct {
 	Size int32 `protobuf:"varint,2,opt,name=size,proto3" json:"size,omitempty"`
 	// A few of the Jobs, the best of the result first. Jobs that are hidden by
 	// now are left out.
-	Jobs          []*Job `protobuf:"bytes,3,rep,name=jobs,proto3" json:"jobs,omitempty"`
+	Jobs []*Job `protobuf:"bytes,3,rep,name=jobs,proto3" json:"jobs,omitempty"`
+	// The number of the cluster's Jobs that are marked as applied now.
+	AppliedCount  int32 `protobuf:"varint,4,opt,name=applied_count,json=appliedCount,proto3" json:"applied_count,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1934,6 +1936,13 @@ func (x *Cluster) GetJobs() []*Job {
 		return x.Jobs
 	}
 	return nil
+}
+
+func (x *Cluster) GetAppliedCount() int32 {
+	if x != nil {
+		return x.AppliedCount
+	}
+	return 0
 }
 
 type SetJobAppliedRequest struct {
@@ -2170,11 +2179,12 @@ const file_rexxar_job_v1_job_proto_rawDesc = "" +
 	"\x13total_cluster_count\x18\x06 \x01(\x05R\x11totalClusterCount\x12\x1b\n" +
 	"\tjob_count\x18\a \x01(\x05R\bjobCount\x12%\n" +
 	"\x0ecompared_count\x18\b \x01(\x05R\rcomparedCount\x12'\n" +
-	"\x0fclustered_count\x18\t \x01(\x05R\x0eclusteredCount\"[\n" +
+	"\x0fclustered_count\x18\t \x01(\x05R\x0eclusteredCount\"\x80\x01\n" +
 	"\aCluster\x12\x14\n" +
 	"\x05terms\x18\x01 \x03(\tR\x05terms\x12\x12\n" +
 	"\x04size\x18\x02 \x01(\x05R\x04size\x12&\n" +
-	"\x04jobs\x18\x03 \x03(\v2\x12.rexxar.job.v1.JobR\x04jobs\"@\n" +
+	"\x04jobs\x18\x03 \x03(\v2\x12.rexxar.job.v1.JobR\x04jobs\x12#\n" +
+	"\rapplied_count\x18\x04 \x01(\x05R\fappliedCount\"@\n" +
 	"\x14SetJobAppliedRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x18\n" +
 	"\aapplied\x18\x02 \x01(\bR\aapplied\"\x17\n" +

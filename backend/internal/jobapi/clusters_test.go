@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strconv"
 	"testing"
+	"time"
 
 	"connectrpc.com/connect"
 
@@ -58,6 +59,12 @@ func TestListClusters(t *testing.T) {
 	if err := db.SetJobIgnored(t.Context(), large[6], true); err != nil {
 		t.Fatal(err)
 	}
+	// The count includes a Job that the cluster does not show.
+	for _, id := range []int64{large[0], large[5]} {
+		if err := db.SetJobApplied(t.Context(), id, true, time.Now()); err != nil {
+			t.Fatal(err)
+		}
+	}
 
 	got := ask(1, "")
 	if got.GetPending() || got.GetTotalClusterCount() != 2 || got.GetJobCount() != 9 ||
@@ -66,7 +73,7 @@ func TestListClusters(t *testing.T) {
 	}
 	first := got.GetClusters()[0]
 	want := []string{"engineer 5", "engineer 4", "engineer 3", "engineer 2", "engineer 1"}
-	if first.GetSize() != 7 || !slices.Equal(titles(first.GetJobs()), want) ||
+	if first.GetSize() != 7 || first.GetAppliedCount() != 2 || !slices.Equal(titles(first.GetJobs()), want) ||
 		!slices.Contains(first.GetTerms(), "engineer") {
 		t.Errorf("first cluster = %v", first)
 	}

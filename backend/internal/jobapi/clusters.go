@@ -93,6 +93,10 @@ func (s *service) clusterProtos(ctx context.Context, page []cluster.Cluster) ([]
 	if err != nil {
 		return nil, err
 	}
+	applied, err := s.db.AppliedTimes(ctx)
+	if err != nil {
+		return nil, err
+	}
 	byID := make(map[int64]store.ListedJob, len(jobs))
 	for _, j := range jobs {
 		byID[j.ID] = j
@@ -100,6 +104,13 @@ func (s *service) clusterProtos(ctx context.Context, page []cluster.Cluster) ([]
 	out := make([]*jobv1.Cluster, len(page))
 	for i, c := range page {
 		out[i] = &jobv1.Cluster{Terms: c.Terms, Size: count(len(c.Jobs))}
+		marked := 0
+		for _, id := range c.Jobs {
+			if _, ok := applied[id]; ok {
+				marked++
+			}
+		}
+		out[i].AppliedCount = count(marked)
 		for _, id := range c.Jobs {
 			j, ok := byID[id]
 			if !ok || j.Closed || j.Ignored || j.CompanyDisabled {

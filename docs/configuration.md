@@ -74,6 +74,6 @@ The model directory is `models/bge-small-en-v1.5` next to the database. Set `-mo
 
 If you turn embeddings off again, the vectors stay in the database. A saved "similar to shortlisted" Rule stays, and every Job is unknown to it.
 
-The Clusters screen groups similar Jobs of the default Rule Set's result, at most 5,000 of them. The server computes the groups again each day and when that Rule Set changes, after the waiting Jobs are embedded. Each group shows the words that set it apart.
+The Clusters screen groups similar Jobs of the default Rule Set's result, at most 5,000 of them. The server computes the groups again each day and when that Rule Set changes, after the waiting Jobs are embedded. Each group shows the words that set it apart, and the number of its Jobs that you marked as applied.
 
 The server embeds the Jobs in the background. It needs approximately 1 GB of memory. One embedding uses at most 3 processor cores. On an Apple M4 it embeds approximately 9 Jobs each second and uses approximately 2 cores.
