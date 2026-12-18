@@ -45,8 +45,11 @@ func TestListClusters(t *testing.T) {
 		addVector(t, db, id, 1, 0)
 		large = append(large, id)
 	}
+	var small []int64
 	for i := range 2 {
-		addVector(t, db, addJob(t, db, acme, "designer "+strconv.Itoa(i), 1, 1), 0, 1)
+		id := addJob(t, db, acme, "designer "+strconv.Itoa(i), 1, 1)
+		addVector(t, db, id, 0, 1)
+		small = append(small, id)
 	}
 
 	if got := ask(0, ""); !got.GetPending() || len(got.GetClusters()) != 0 {
@@ -80,6 +83,19 @@ func TestListClusters(t *testing.T) {
 	next := ask(1, got.GetNextPageToken())
 	if len(next.GetClusters()) != 1 || next.GetClusters()[0].GetSize() != 2 || next.GetNextPageToken() != "" {
 		t.Errorf("second page = %v", next)
+	}
+
+	// The cluster with the most applied Jobs comes first, also across pages.
+	for _, id := range []int64{large[0], large[5]} {
+		if err := db.SetJobApplied(t.Context(), id, false, time.Now()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := db.SetJobApplied(t.Context(), small[0], true, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if top := ask(1, "").GetClusters()[0]; top.GetSize() != 2 || top.GetAppliedCount() != 1 {
+		t.Errorf("top cluster = %v", top)
 	}
 
 	saveSet(t, db, "mine", weight(1, "designer"))
