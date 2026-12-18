@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.9.0](https://github.com/TheJokersThief/rexxar-jobhunter/compare/v0.8.0...v0.9.0) (2026-12-18)
+
+
+### Features
+
+* add an Applied mark and tab for Jobs ([#116](https://github.com/TheJokersThief/rexxar-jobhunter/issues/116)) ([d0e1dc6](https://github.com/TheJokersThief/rexxar-jobhunter/commit/d0e1dc61accc9385313042e14769a8de954603c4a10a7682dd23efc1177f1a25))
+* show and sort clusters by applied count ([#117](https://github.com/TheJokersThief/rexxar-jobhunter/issues/117)) ([5611633](https://github.com/TheJokersThief/rexxar-jobhunter/commit/5611633fa3bdefbdbdf17819c297f750b1db5fecab6fd627f81a03f6edd60dbd))
+
+
+### Bug Fixes
+
+* stop retrying job pages of closed jobs ([#114](https://github.com/TheJokersThief/rexxar-jobhunter/issues/114)) ([ee1cbd0](https://github.com/TheJokersThief/rexxar-jobhunter/commit/ee1cbd061eac230c955f7cb116bddb7094b3a7a5ec9e7eb4dd75ebd03cf638c3))
+
 ## [0.8.0](https://github.com/TheJokersThief/rexxar-jobhunter/compare/v0.7.0...v0.8.0) (2026-12-13)
 
 
