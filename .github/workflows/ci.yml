@@ -19,10 +19,31 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: jdx/mise-action@v5
+      # These tools run outside Bazel, so the Bazel caches do not help them.
+      # Without a cache they compile and type-check every dependency each time.
+      - name: Set the Go cache directories
+        run: |
+          {
+            echo "GOMODCACHE=$HOME/.cache/ci-go/mod"
+            echo "GOCACHE=$HOME/.cache/ci-go/build"
+            echo "GOLANGCI_LINT_CACHE=$HOME/.cache/ci-go/golangci-lint"
+          } >> "$GITHUB_ENV"
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/ci-go
+          key: go-${{ runner.os }}-${{ hashFiles('go.sum', 'mise.toml', '.golangci.yml', '.golangci.yaml') }}
+          restore-keys: go-${{ runner.os }}-
       - uses: bazel-contrib/setup-bazel@0.19.2
         with:
           bazelisk-cache: true
           disk-cache: ${{ github.workflow }}
           repository-cache: true
+          external-cache: true
       - run: just setup
+      - name: Mark the start of the checks
+        run: touch "$RUNNER_TEMP/checks-start"
       - run: just check
+      # A disk cache hit updates the time of its file. Files that this run did
+      # not use would fill the 10 GB cache limit of the repository.
+      - name: Drop unused Bazel disk cache entries
+        run: find "$HOME/.cache/bazel-disk" -type f ! -newer "$RUNNER_TEMP/checks-start" -delete

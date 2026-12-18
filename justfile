@@ -58,5 +58,10 @@ gen-check: gen
     git diff --exit-code
     @test -z "$(git ls-files --others --exclude-standard)" || { git ls-files --others --exclude-standard; exit 1; }
 
-# Everything CI runs
-check: gen-check lint build test
+# Everything CI runs. Generation writes files, so it finishes first.
+check: gen-check verify
+
+# `bazel test` also builds every target, so `build` is not necessary here
+[private]
+[parallel]
+verify: lint test
