@@ -40,7 +40,19 @@ function renderApp(path: string, embeddingsEnabled: boolean, saved = false) {
       },
       listSimilarJobs: () => {
         calls.push("similar");
-        return { jobs: [{ job: { id: 8n, title: "Developer" }, similarity: 0.912 }] };
+        return {
+          jobs: [
+            {
+              job: {
+                id: 8n,
+                title: "Developer",
+                department: "Engineering",
+                locations: ["Ireland"],
+              },
+              similarity: 0.912,
+            },
+          ],
+        };
       },
     });
   });
@@ -101,6 +113,7 @@ test("with embeddings, a Job can be shortlisted and shows similar Jobs", async (
   fireEvent.click(screen.getByText("Similar Jobs"));
   await screen.findByRole("link", { name: "Developer" });
   expect(screen.getByRole("link", { name: "Developer" }).getAttribute("href")).toBe("/jobs/8");
+  expect(document.body.textContent).toContain("Engineering · Ireland");
 });
 
 test("with embeddings, the editor offers the similarity Rule", async () => {
